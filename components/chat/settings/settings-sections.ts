@@ -177,7 +177,7 @@ export const SETTINGS_GROUPS = [
         label: "关于",
         icon: Info,
         description: "MarkAI 版本与应用信息",
-        keywords: "版本 下载 关于",
+        keywords: "版本 源码 文档 关于",
       },
     ],
   },

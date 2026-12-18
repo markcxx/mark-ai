@@ -1,4 +1,4 @@
 {
   "extends": "next",
-  "ignorePatterns": [".data/**", "lobehub/**", "bloub/**", "mobile/**"]
+  "ignorePatterns": [".data/**", "lobehub/**", "bloub/**"]
 }

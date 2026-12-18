@@ -112,9 +112,19 @@ export async function GET(request: Request) {
       .where(and(inArray(authSessions.userId, userIds), gt(authSessions.expiresAt, new Date())))
       .groupBy(authSessions.userId),
     db
-      .select()
+      .select({
+        userId: userPlatforms.userId,
+        platform: userPlatforms.platform,
+        firstSeenAt: userPlatforms.firstSeenAt,
+        lastSeenAt: userPlatforms.lastSeenAt,
+      })
       .from(userPlatforms)
-      .where(inArray(userPlatforms.userId, userIds))
+      .where(
+        and(
+          inArray(userPlatforms.userId, userIds),
+          inArray(userPlatforms.platform, [...CLIENT_PLATFORMS]),
+        ),
+      )
       .orderBy(desc(userPlatforms.lastSeenAt)),
   ]);
 

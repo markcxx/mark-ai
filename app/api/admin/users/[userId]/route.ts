@@ -1,8 +1,9 @@
-import { and, count, desc, eq, gt, ne } from "drizzle-orm";
+import { and, count, desc, eq, gt, inArray, ne } from "drizzle-orm";
 import { NextResponse } from "next/server";
 
 import { authorizeAdminApi } from "@/lib/admin/api";
 import { writeAdminAudit } from "@/lib/admin/auth";
+import { CLIENT_PLATFORMS } from "@/lib/client-platform";
 import { getDb } from "@/lib/db";
 import {
   accounts,
@@ -46,12 +47,16 @@ export async function GET(request: Request, context: { params: Promise<{ userId:
     db
       .select({
         platform: userPlatforms.platform,
-        appVersion: userPlatforms.appVersion,
         firstSeenAt: userPlatforms.firstSeenAt,
         lastSeenAt: userPlatforms.lastSeenAt,
       })
       .from(userPlatforms)
-      .where(eq(userPlatforms.userId, userId))
+      .where(
+        and(
+          eq(userPlatforms.userId, userId),
+          inArray(userPlatforms.platform, [...CLIENT_PLATFORMS]),
+        ),
+      )
       .orderBy(desc(userPlatforms.lastSeenAt)),
   ]);
   await writeAdminAudit({

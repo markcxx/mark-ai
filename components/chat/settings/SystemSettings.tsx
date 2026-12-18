@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Download, ExternalLink, Github, Globe, RotateCcw } from "lucide-react";
+import { ExternalLink, Github, Globe, RotateCcw } from "lucide-react";
 import AppImage from "@/components/ui/AppImage";
 import { AppNumberInput } from "@/components/ui/AppNumberInput";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
@@ -71,37 +71,24 @@ export function AboutSettings() {
   return (
     <SettingsGroup title="关于 MarkAI">
       <div className="py-5">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <AppImage src="/images/markai.svg" alt="MarkAI" width={48} height={48} />
-            <div>
-              <h3 className="font-jakarta text-2xl font-bold">MarkAI</h3>
-              <span className="mt-2 inline-flex rounded-md bg-gray-100 px-2 py-0.5 font-jakarta text-xs text-gray-500 dark:bg-white/5">
-                v{version}
-              </span>
-            </div>
+        <div className="flex items-center gap-4">
+          <AppImage src="/images/markai.svg" alt="MarkAI" width={48} height={48} />
+          <div>
+            <h3 className="font-jakarta text-2xl font-bold">MarkAI</h3>
+            <span className="mt-2 inline-flex rounded-md bg-gray-100 px-2 py-0.5 font-jakarta text-xs text-gray-500 dark:bg-white/5">
+              v{version}
+            </span>
           </div>
-          <a
-            href="/download"
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-gray-200 px-3 text-sm dark:border-white/10"
-          >
-            <Download size={15} />
-            下载客户端
-          </a>
         </div>
         <p className="my-5 text-sm leading-7 text-gray-500">
           MarkAI 是一个面向个人的 AI
-          效能工作空间。将多模型对话、联网检索、文件处理与任务工具集中在同一个界面，让网页与 Android
-          客户端共享会话和个人设置。
+          效能工作空间，将多模型对话、联网检索、文件处理与任务工具集中在同一个界面。
         </p>
         <div className="my-5 border-t border-gray-200 dark:border-white/10" />
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+        <div className="grid grid-cols-2 gap-2">
           {[
             { label: "项目源码", href: "https://github.com/markcxx/mark-ai", icon: Github },
             { label: "使用文档", href: "https://github.com/markcxx/mark-ai#readme", icon: Globe },
-            { label: "客户端", href: "/download", icon: Download },
           ].map((item) => (
             <a
               key={item.label}

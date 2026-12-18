@@ -45,7 +45,7 @@ The first version did not reproduce the settings layouts sufficiently. The follo
 | AI providers | 280px secondary navigation, 16px card inset, 24px brand marks, two-line 14px introduction, separated enable switch; enabled/custom/disabled groups, provider descriptions, detailed configuration and existing model discovery. |
 | Skills | 300px secondary list, search, selected-tool introduction, features and callable capabilities; existing install/uninstall API. Shared split-view component with providers. |
 | Statistics | Welcome/date metadata, cumulative cards and prior-month baselines, annual heatmap with token/message switch, peak/streak/duration summary, expandable model/assistant/topic rankings, month selector, model/provider breakdown, stacked daily trends and sorted/paginated records. |
-| About | Product introduction, version, client download, source/documentation and feedback links using MarkAI destinations. |
+| About | Product introduction, version, source/documentation and feedback links using MarkAI destinations. |
 
 Additional upstream references under the same pinned revision:
 
@@ -58,8 +58,6 @@ Additional upstream references under the same pinned revision:
 The local `SettingsGroup` also follows the filled-group structure documented in Lobe UI's `src/Form/components/FormGroup.tsx` and `src/Form/style.ts` (read-only reference). No runtime package imports were added.
 
 ### Shared backend and statistics contract
-
-Android already calls this repository's Next.js `/api` endpoints using its API client and session authentication; it is not a frontend-only project. The new `/api/settings/statistics` endpoint uses the same authorization and storage infrastructure and can be consumed by either client. No parallel backend or separate database was introduced.
 
 - `GET /api/settings/statistics`: overview, previous-month cumulative counts, annual activity and rankings.
 - `GET /api/settings/statistics?view=monthly&month=2026-10&page=1&pageSize=5&sort=time&direction=desc`: monthly daily aggregates and paginated records. Page sizes are 5/10/20/50; sort is time/tokens; direction is asc/desc. Invalid month/pagination values return 400.

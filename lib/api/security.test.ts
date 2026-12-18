@@ -11,7 +11,7 @@ beforeEach(() => {
 });
 it("records only authenticated non-banned cloud users using their session identity", async () => {
   const request = new NextRequest("https://example.invalid/api/models", {
-    headers: { "x-markai-platform": "android", "x-user-id": "spoof" },
+    headers: { "x-user-id": "spoof" },
   });
   mocks.session.mockResolvedValue(null);
   expect((await authorizeApiRequest(request)).authorized).toBe(false);

@@ -265,7 +265,7 @@ export function Sidebar({
                     历史对话
                   </p>
                   <p className="mt-1 text-xs leading-5 text-gray-400">
-                    登录后自动保存每一次对话，并在网页和手机端同步。
+                    登录后自动保存每一次对话，并在不同设备间同步。
                   </p>
                 </div>
               )}

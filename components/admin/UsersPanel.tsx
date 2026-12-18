@@ -233,7 +233,6 @@ export function UsersPanel() {
           {filterSelect("按使用平台筛选", platform, setPlatform, [
             { label: "全部平台", value: "all" },
             { label: "Web", value: "web" },
-            { label: "Android", value: "android" },
             { label: "未知平台", value: "unknown" },
           ])}
         </AdminToolbar>

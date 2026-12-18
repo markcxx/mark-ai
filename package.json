@@ -13,14 +13,10 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "clean": "next clean",
-    "android": "node mobile/tool/android.mjs",
-    "android:apk": "cd mobile && flutter build apk --release -t lib/main.dart --dart-define=MARKAI_API_URL=https://chatai.markqq.com",
-    "android:test": "cd mobile && flutter analyze && flutter test",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:push": "drizzle-kit push",
-    "db:studio": "drizzle-kit studio",
-    "mobile:highlight": "node mobile/tool/export-code-highlighter.mjs"
+    "db:studio": "drizzle-kit studio"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1086.0",

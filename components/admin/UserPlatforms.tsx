@@ -1,4 +1,4 @@
-import { Monitor, Smartphone, CircleHelp } from "lucide-react";
+import { Monitor, CircleHelp } from "lucide-react";
 
 import { CLIENT_PLATFORM_LABELS, type UserPlatformUsage } from "@/lib/client-platform";
 import { formatDateTime } from "./AdminPrimitives";
@@ -8,8 +8,7 @@ export function UserPlatformBadges({ platforms = [] }: { platforms?: UserPlatfor
   return (
     <div className="flex flex-wrap gap-1.5">
       {platforms.map(({ platform }) => {
-        const Icon =
-          platform === "android" ? Smartphone : platform === "web" ? Monitor : CircleHelp;
+        const Icon = platform === "web" ? Monitor : CircleHelp;
         return (
           <span
             key={platform}
@@ -37,14 +36,7 @@ export function UserPlatformHistory({ platforms = [] }: { platforms?: UserPlatfo
             key={usage.platform}
             className="flex flex-col gap-2 py-3 sm:flex-row sm:items-start sm:justify-between"
           >
-            <div className="flex flex-wrap items-center gap-2">
-              <UserPlatformBadges platforms={[usage]} />
-              {usage.platform === "android" && (
-                <span className="text-xs text-gray-500">
-                  最近版本：{usage.appVersion || "未知"}
-                </span>
-              )}
-            </div>
+            <UserPlatformBadges platforms={[usage]} />
             <div className="space-y-1 text-xs text-gray-500">
               <p>最近使用：{formatDateTime(usage.lastSeenAt)}</p>
               <p>首次记录：{formatDateTime(usage.firstSeenAt)}</p>

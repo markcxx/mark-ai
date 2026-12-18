@@ -192,7 +192,7 @@ export async function POST(req: NextRequest) {
     const retainReasoning = Boolean(
       thinkingPolicy && (thinkingEnabled ?? thinkingPolicy.defaultEnabled),
     );
-    // Also sanitize on the server for older web/mobile clients and already affected sessions.
+    // Also sanitize on the server for older clients and already affected sessions.
     const requestHistory = prepareRequestHistory(
       (messages as ChatMessage[]).map((message) => ({
         ...message,

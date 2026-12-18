@@ -122,7 +122,7 @@ function AnnouncementEditor({ scope }: { scope: AnnouncementScope }) {
             ? "配置登录和注册页面左侧的前沿模型示例，每行一个模型名称。请按本站实际提供的模型填写；留空或关闭后隐藏。"
             : registration
               ? "在注册与申请表单底部显示安静的文字提示。内容独立保存，不影响聊天页公告；留空或关闭后不显示。"
-              : "配置聊天页和下载页顶部的彩色公告栏。关闭显示后保留内容，方便下次启用。"}
+              : "配置聊天页顶部的彩色公告栏。关闭显示后保留内容，方便下次启用。"}
         </p>
       </div>
       <div className="divide-y divide-gray-200 dark:divide-white/10">
@@ -208,7 +208,7 @@ function AnnouncementEditor({ scope }: { scope: AnnouncementScope }) {
               disabled={saving}
               value={form.actionLabel}
               onChange={(e) => change({ actionLabel: e.target.value })}
-              placeholder={registration ? "联系管理员" : "立即下载"}
+              placeholder={registration ? "联系管理员" : "查看榜单"}
             />
           </div>
           <div>
@@ -222,7 +222,7 @@ function AnnouncementEditor({ scope }: { scope: AnnouncementScope }) {
               value={form.actionUrl}
               onChange={(e) => change({ actionUrl: e.target.value })}
               placeholder={
-                registration ? "mailto:你的联系邮箱" : "/download 或 https://example.com"
+                registration ? "mailto:你的联系邮箱" : "/rankings 或 https://example.com"
               }
             />
           </div>

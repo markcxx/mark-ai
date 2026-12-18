@@ -20,7 +20,7 @@ describe("cloud API authentication boundary", () => {
     },
   );
 
-  it("returns JSON 401 for native clients instead of redirecting to HTML", async () => {
+  it("returns JSON 401 for API requests instead of redirecting to HTML", async () => {
     const response = await middleware(new NextRequest("https://markai.test/api/sessions"));
     expect(response.status).toBe(401);
     expect(await response.json()).toEqual({ error: "请先登录" });
@@ -33,8 +33,8 @@ describe("cloud API authentication boundary", () => {
     expect(response.headers.get("location")).toContain("/login?callbackUrl=");
   });
 
-  it("allows guest and mobile capability endpoints", async () => {
-    for (const path of ["/", "/api/public/mobile-config", "/api/auth/get-session"]) {
+  it("allows guest and authentication endpoints", async () => {
+    for (const path of ["/", "/api/public/models", "/api/auth/get-session"]) {
       const response = await middleware(new NextRequest(`https://markai.test${path}`));
       expect(response.status).toBe(200);
     }

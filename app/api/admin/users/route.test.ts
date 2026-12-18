@@ -36,7 +36,7 @@ beforeEach(() => {
       };
     }
     if (query.includes('from "user_platforms"')) {
-      return { rows: [["u1", "android", "1.0.8", "2026-09-10T00:00:00Z", "2026-09-11T00:00:00Z"]] };
+      return { rows: [["u1", "web", "2026-09-10T00:00:00Z", "2026-09-11T00:00:00Z"]] };
     }
     return { rows: [] }; // No surviving login sessions.
   });
@@ -50,7 +50,7 @@ it("denies non-admin access without querying usage", async () => {
 
 it("filters both list and total by platform without duplicating multi-platform users", async () => {
   const response = await GET(
-    new Request("https://example.invalid/api/admin/users?platform=android&page=2&limit=20"),
+    new Request("https://example.invalid/api/admin/users?platform=web&page=2&limit=20"),
   );
   const data = await response.json();
   expect(data.page).toBe(2);
@@ -60,12 +60,11 @@ it("filters both list and total by platform without duplicating multi-platform u
   for (const [query, params] of userQueries) {
     expect(query).toContain("exists (select");
     expect(query).toContain('"user_platforms"."user_id" = "users"."id"');
-    expect(params).toContain("android");
+    expect(params).toContain("web");
   }
   expect(data.users[0].platforms).toEqual([
     {
-      platform: "android",
-      appVersion: "1.0.8",
+      platform: "web",
       firstSeenAt: "2026-09-10T00:00:00.000Z",
       lastSeenAt: "2026-09-11T00:00:00.000Z",
     },

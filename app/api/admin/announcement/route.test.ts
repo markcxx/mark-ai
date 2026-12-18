@@ -68,8 +68,8 @@ it("saves display and action settings and can withdraw without clearing text", a
         enabled: false,
         closable: false,
         actionEnabled: true,
-        actionLabel: "下载 App",
-        actionUrl: "/download",
+        actionLabel: "查看榜单",
+        actionUrl: "/rankings",
       }),
     }),
   );
@@ -79,7 +79,7 @@ it("saves display and action settings and can withdraw without clearing text", a
     enabled: false,
     closable: false,
     actionEnabled: true,
-    actionUrl: "/download",
+    actionUrl: "/rankings",
   });
   expect(mocks.values).toHaveBeenCalledWith(
     expect.objectContaining({ action: "announcement.withdraw" }),

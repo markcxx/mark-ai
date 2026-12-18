@@ -5,18 +5,17 @@ import { getDb } from "@/lib/db";
 import { userPlatforms } from "@/lib/db/schema";
 
 const UPDATE_INTERVAL = 5 * 60_000;
-const recent = new Map<string, { at: number; version: string | null }>();
+const recent = new Map<string, number>();
 const pending = new Map<string, Promise<void>>();
 
 export async function recordUserPlatform(userId: string, requestHeaders: Headers): Promise<void> {
-  const client = identifyClient(requestHeaders);
-  const key = `${userId}:${client.platform}`;
+  const platform = identifyClient(requestHeaders);
+  const key = `${userId}:${platform}`;
   const existing = pending.get(key);
   if (existing) await existing;
   const now = Date.now();
   const previous = recent.get(key);
-  if (previous && now - previous.at < UPDATE_INTERVAL && previous.version === client.appVersion)
-    return;
+  if (previous !== undefined && now - previous < UPDATE_INTERVAL) return;
 
   const write = (async () => {
     try {
@@ -25,20 +24,17 @@ export async function recordUserPlatform(userId: string, requestHeaders: Headers
         .insert(userPlatforms)
         .values({
           userId,
-          ...client,
+          platform,
           firstSeenAt: seenAt,
           lastSeenAt: seenAt,
         })
         .onConflictDoUpdate({
           target: [userPlatforms.userId, userPlatforms.platform],
-          set: { appVersion: client.appVersion, lastSeenAt: seenAt },
-          setWhere: sql`${userPlatforms.lastSeenAt} <= ${seenAt} and (
-          ${userPlatforms.lastSeenAt} <= ${new Date(now - UPDATE_INTERVAL)} or
-          ${userPlatforms.appVersion} is distinct from ${client.appVersion}
-        )`,
+          set: { lastSeenAt: seenAt },
+          setWhere: sql`${userPlatforms.lastSeenAt} <= ${new Date(now - UPDATE_INTERVAL)}`,
         });
       if (recent.size >= 10_000) recent.delete(recent.keys().next().value!);
-      recent.set(key, { at: now, version: client.appVersion });
+      recent.set(key, now);
     } catch {
       // Tracking must not prevent sign-in, chat, or other authenticated work.
       console.warn("用户平台使用记录写入失败");

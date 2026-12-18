@@ -13,15 +13,15 @@ it("supports existing announcements and disabling without erasing content", () =
 });
 it("validates optional actions and refuses executable or ambiguous URLs", () => {
   for (const actionUrl of [
-    "/download",
-    "https://example.com/download",
-    "http://localhost:3000/download",
+    "/rankings",
+    "https://example.com/rankings",
+    "http://localhost:3000/rankings",
   ]) {
     expect(
       parseAnnouncementConfig({
         content: "公告",
         actionEnabled: true,
-        actionLabel: "下载",
+        actionLabel: "查看榜单",
         actionUrl,
       }),
     ).not.toBeNull();
