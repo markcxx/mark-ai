@@ -18,15 +18,21 @@ export function MenuAction({
   return (
     <button
       className={cn(
-        "flex h-9 w-full items-center gap-2 rounded-md px-2.5 text-left text-sm transition-colors",
+        "flex min-h-10 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-[13.5px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 md:min-h-8 md:text-[13px]",
         danger
-          ? "text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/20"
-          : "text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/[0.06]",
+          ? "text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40"
+          : "text-gray-700 hover:bg-black/[0.045] hover:text-gray-950 dark:text-gray-200 dark:hover:bg-white/[0.07] dark:hover:text-white",
       )}
       onClick={onClick}
       type="button"
     >
-      <Icon size={15} />
+      <Icon
+        className={cn(
+          "shrink-0",
+          danger ? "text-red-500 dark:text-red-400" : "text-gray-400 dark:text-gray-500",
+        )}
+        size={15}
+      />
       <span className="min-w-0 flex-1 truncate">{label}</span>
     </button>
   );
@@ -45,22 +51,24 @@ export function MenuSwitchAction({
 }) {
   return (
     <button
-      className="flex h-9 w-full items-center gap-2 rounded-md px-2.5 text-left text-sm text-gray-700 transition-colors hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/[0.06]"
+      aria-checked={checked}
+      className="flex min-h-10 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-[13.5px] text-gray-700 transition-colors hover:bg-black/[0.045] hover:text-gray-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 dark:text-gray-200 dark:hover:bg-white/[0.07] dark:hover:text-white md:min-h-8 md:text-[13px]"
       onClick={onClick}
+      role="menuitemcheckbox"
       type="button"
     >
-      <Icon size={15} />
+      <Icon className="shrink-0 text-gray-400 dark:text-gray-500" size={15} />
       <span className="min-w-0 flex-1 truncate">{label}</span>
       <span
         className={cn(
-          "relative h-5 w-9 rounded-full transition-colors",
-          checked ? "bg-primary" : "bg-gray-300 dark:bg-gray-700",
+          "relative h-4.5 w-8 shrink-0 rounded-full transition-colors",
+          checked ? "bg-primary" : "bg-black/15 dark:bg-white/20",
         )}
       >
         <span
           className={cn(
-            "absolute top-0.5 h-4 w-4 rounded-full bg-white shadow-sm transition-transform",
-            checked ? "translate-x-4" : "translate-x-0.5",
+            "absolute top-0.5 h-3.5 w-3.5 rounded-full shadow-sm transition-transform",
+            checked ? "translate-x-4 bg-[var(--color-on-primary)]" : "translate-x-0.5 bg-white",
           )}
         />
       </span>

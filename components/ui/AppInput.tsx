@@ -7,7 +7,7 @@ import type { InputHTMLAttributes, TextareaHTMLAttributes } from "react";
 import { cn } from "@/lib/utils";
 
 const inputClassName =
-  "h-8 w-full rounded-md border border-gray-300 bg-white px-3 text-sm text-gray-900 shadow-sm outline-none transition-[border-color,box-shadow,background-color] placeholder:text-gray-400 hover:border-gray-400 focus:border-primary/60 focus:ring-2 focus:ring-primary/15 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-400 dark:border-white/[0.16] dark:bg-white/[0.06] dark:text-gray-100 dark:shadow-none dark:placeholder:text-gray-500 dark:hover:border-white/25 dark:focus:border-white/30 dark:focus:ring-white/[0.08] dark:disabled:bg-white/[0.035]";
+  "h-8 w-full rounded-lg border border-black/[0.1] bg-[var(--chat-panel-bg)] px-3 text-sm text-gray-900 shadow-[0_1px_2px_rgba(15,23,42,0.04)] outline-none transition-[border-color,box-shadow,background-color] placeholder:text-gray-400 hover:border-black/[0.18] focus:border-primary/50 focus:ring-2 focus:ring-primary/15 disabled:cursor-not-allowed disabled:bg-black/[0.03] disabled:text-gray-400 dark:border-white/[0.12] dark:bg-white/[0.05] dark:text-gray-100 dark:shadow-none dark:placeholder:text-gray-500 dark:hover:border-white/[0.22] dark:focus:border-white/30 dark:focus:ring-white/[0.08] dark:disabled:bg-white/[0.03]";
 
 export const AppInput = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(
   function AppInput({ className, ...props }, ref) {

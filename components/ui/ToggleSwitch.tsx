@@ -17,15 +17,15 @@ export function ToggleSwitch({
     <span
       className={cn(
         "relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors",
-        checked ? "bg-primary" : "bg-gray-300 dark:bg-gray-600",
+        checked ? "bg-primary" : "bg-black/15 dark:bg-white/20",
         disabled && "opacity-60",
         className,
       )}
     >
       <span
         className={cn(
-          "inline-block h-3.5 w-3.5 rounded-full bg-white shadow-sm transition-transform",
-          checked ? "translate-x-[18px]" : "translate-x-[3px]",
+          "inline-block h-3.5 w-3.5 rounded-full shadow-sm transition-transform",
+          checked ? "translate-x-[18px] bg-[var(--color-on-primary)]" : "translate-x-[3px] bg-white",
         )}
       />
     </span>

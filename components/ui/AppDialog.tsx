@@ -88,7 +88,7 @@ export function AppDialog({
           <Dialog.Popup
             aria-label={!showTitle ? "对话框" : undefined}
             className={cn(
-              "markai-dialog-panel border-gray-200 bg-white shadow-[0_24px_80px_rgba(15,23,42,0.22)] dark:border-white/15 dark:bg-[#191919] dark:shadow-[0_28px_90px_rgba(0,0,0,0.58)]",
+              "markai-dialog-panel border-black/[0.08] bg-[var(--chat-popover-bg)] shadow-[0_20px_60px_rgba(15,23,42,0.18),0_4px_14px_rgba(15,23,42,0.06)] dark:border-white/[0.12] dark:shadow-[0_24px_72px_rgba(0,0,0,0.58)]",
               denying && "markai-dialog-deny",
               panelClassName,
             )}
@@ -97,12 +97,12 @@ export function AppDialog({
             {showHeader && (
               <header
                 className={cn(
-                  "flex min-h-14 shrink-0 items-center justify-between border-b border-gray-100 px-4 py-3 dark:border-white/[0.08]",
+                  "flex min-h-13 shrink-0 items-center justify-between border-b border-black/[0.06] px-4 py-2.5 dark:border-white/[0.08]",
                   headerClassName,
                 )}
               >
                 {showTitle ? (
-                  <Dialog.Title className="m-0 min-w-0 flex-1 text-[17px] font-semibold leading-[1.4] text-gray-900 dark:text-gray-100">
+                  <Dialog.Title className="m-0 min-w-0 flex-1 text-[16px] font-semibold leading-[1.4] text-gray-900 dark:text-gray-100">
                     {title}
                   </Dialog.Title>
                 ) : (
@@ -111,7 +111,8 @@ export function AppDialog({
                 {closable && (
                   <Dialog.Close
                     aria-label="关闭"
-                    className="ml-3 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-gray-400 transition-all duration-150 hover:scale-[1.04] hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/25 disabled:pointer-events-none disabled:opacity-40 dark:hover:bg-white/[0.08] dark:hover:text-gray-100"
+                    data-markai-tooltip="关闭"
+                    className="ml-3 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-black/[0.05] hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/25 disabled:pointer-events-none disabled:opacity-40 dark:hover:bg-white/[0.08] dark:hover:text-gray-100"
                     disabled={closeDisabled}
                   >
                     <X size={16} />

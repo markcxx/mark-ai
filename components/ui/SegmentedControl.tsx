@@ -35,7 +35,7 @@ export function SegmentedControl<Value extends string | number>({
   return (
     <div
       className={cn(
-        "relative inline-grid min-h-8 select-none rounded-lg bg-gray-100 text-sm text-gray-500 dark:bg-white/[0.07] dark:text-gray-400",
+        "relative inline-grid min-h-8 select-none rounded-lg bg-black/[0.045] text-sm text-gray-500 dark:bg-white/[0.06] dark:text-gray-400",
         className,
       )}
       role="radiogroup"
