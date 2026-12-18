@@ -26,13 +26,14 @@ export function OverviewDistributionChart({
   const { resolvedTheme } = useTheme();
   const dark = resolvedTheme === "dark";
   const option = useMemo<EChartsOption>(() => {
-    const color = dark ? "#b4b4bc" : "#777781";
+    const color = dark ? "#9ca3af" : "#6b7280";
     const tooltip = {
       trigger: "item" as const,
       confine: true,
-      backgroundColor: dark ? "#191919" : "#fff",
-      borderColor: dark ? "#383838" : "#e5e7eb",
-      textStyle: { color },
+      backgroundColor: dark ? "#191919" : "#ffffff",
+      borderColor: dark ? "rgba(255,255,255,0.1)" : "#e5e7eb",
+      borderWidth: 1,
+      textStyle: { color: dark ? "#f3f4f6" : "#111827", fontSize: 12 },
       valueFormatter: (value: unknown) =>
         kind === "storage"
           ? `${(Number(value) / 1024 / 1024).toFixed(2)} MB`

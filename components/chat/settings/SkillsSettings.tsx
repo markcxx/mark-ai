@@ -70,15 +70,19 @@ export function SkillsSettings() {
         showDetail={Boolean(active)}
         sidebar={
           <>
-            <div className="sticky top-0 z-10 border-b border-gray-200/60 bg-white p-3 dark:border-white/10 dark:bg-[#111214]">
+            <div className="sticky top-0 z-10 border-b border-gray-200/70 bg-[var(--chat-panel-bg)] p-2.5 dark:border-white/[0.07]">
               <div className="relative">
-                <Search size={15} className="absolute left-3 top-3 text-gray-400" />
+                <Search
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+                  size={14}
+                />
                 <AppInput
-                  className="pl-9 text-sm"
                   aria-label="搜索技能"
+                  className="pl-8 text-sm"
+                  onChange={(e) => setQuery(e.target.value)}
                   placeholder="搜索技能…"
                   value={query}
-                  onChange={(e) => setQuery(e.target.value)}
                 />
               </div>
             </div>
@@ -156,26 +160,32 @@ export function SkillsSettings() {
           </>
         ) : (
           <>
-            <h3 className="mb-2 text-2xl font-semibold">技能与工具</h3>
-            <p className="mb-6 text-sm leading-6 text-gray-500">
+            <h3 className="mb-1.5 text-base font-semibold text-gray-900 dark:text-gray-100">
+              技能与工具
+            </h3>
+            <p className="mb-5 text-xs leading-5 text-gray-500 dark:text-gray-400">
               扩展 MarkAI 的任务能力。安装后，在对话中选择启用。
             </p>
-            <div className="grid gap-4 lg:grid-cols-2">
+            <div className="grid gap-3 lg:grid-cols-2">
               {visible.map((tool) => (
                 <article
                   key={tool.id}
-                  className="rounded-xl border border-gray-200 p-4 dark:border-white/10"
+                  className="rounded-xl border border-gray-200/80 bg-[var(--chat-panel-bg)] p-4 transition-colors hover:border-gray-300 dark:border-white/[0.08] dark:hover:border-white/20"
                 >
-                  <button className="w-full text-left" onClick={() => setSelected(tool.id)}>
-                    <span className="flex items-center gap-2 text-base font-medium">
-                      <Puzzle size={20} />
+                  <button
+                    className="w-full text-left"
+                    onClick={() => setSelected(tool.id)}
+                    type="button"
+                  >
+                    <span className="flex items-center gap-2 text-sm font-semibold text-gray-900 dark:text-gray-100">
+                      <Puzzle className="shrink-0 text-gray-400" size={16} />
                       {tool.name}
                     </span>
-                    <p className="mt-3 line-clamp-2 min-h-11 text-sm leading-[22px] text-gray-500">
+                    <p className="mt-2 line-clamp-2 min-h-10 text-xs leading-5 text-gray-500 dark:text-gray-400">
                       {tool.description}
                     </p>
                   </button>
-                  <div className="mt-4 flex justify-end border-t border-gray-100 pt-3 dark:border-white/10">
+                  <div className="mt-4 flex justify-end border-t border-gray-100 pt-3 dark:border-white/[0.06]">
                     {action(tool)}
                   </div>
                 </article>

@@ -176,7 +176,7 @@ export function CheckoutDialog({
           />
         ) : (
           <>
-            <div className="rounded-xl bg-gray-50 p-4 dark:bg-white/[0.04]">
+            <div className="rounded-xl border border-gray-200/80 bg-gray-50/60 p-4 dark:border-white/[0.08] dark:bg-white/[0.03]">
               <div className="flex items-baseline justify-between">
                 <span className="text-sm text-gray-600 dark:text-gray-300">{name} · 1 个月</span>
                 <span className="font-jakarta text-2xl font-semibold tabular-nums">

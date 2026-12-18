@@ -30,8 +30,9 @@ export function ProfileDialog({
       width={560}
       zIndex={1200}
     >
-      <div className="p-5">
+      <div className="px-4 py-3 sm:px-5 sm:py-4">
         <ProfileSettings
+          embedded
           email={email}
           fallbackAvatar={fallbackAvatar}
           fallbackName={fallbackName}

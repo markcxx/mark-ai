@@ -449,15 +449,37 @@ function Field({
 
 function PlansSkeleton() {
   return (
-    <div aria-busy="true" aria-label="正在加载套餐" className="animate-pulse space-y-4">
+    <div aria-busy="true" aria-label="正在加载套餐" className="animate-pulse space-y-4" role="status">
       <div className="grid gap-3 lg:grid-cols-3">
         {[0, 1, 2].map((key) => (
-          <div className="h-[300px] rounded-xl bg-gray-100 dark:bg-white/[0.04]" key={key} />
+          <AdminSurface className="h-[300px] p-5" key={key}>
+            <div className="h-4 w-20 rounded bg-gray-100 dark:bg-white/[0.06]" />
+            <div className="mt-4 h-8 w-28 rounded bg-gray-100 dark:bg-white/[0.06]" />
+            <div className="mt-6 grid grid-cols-2 gap-3">
+              <div className="h-9 rounded-md bg-gray-100 dark:bg-white/[0.06]" />
+              <div className="h-9 rounded-md bg-gray-100 dark:bg-white/[0.06]" />
+            </div>
+            <div className="mt-6 space-y-2">
+              <div className="h-3 w-full rounded bg-gray-100/80 dark:bg-white/[0.04]" />
+              <div className="h-3 w-5/6 rounded bg-gray-100/80 dark:bg-white/[0.04]" />
+            </div>
+          </AdminSurface>
         ))}
       </div>
+      <AdminSurface className="h-40 p-5">
+        <div className="h-4 w-24 rounded bg-gray-100 dark:bg-white/[0.06]" />
+        <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {[0, 1, 2, 3].map((key) => (
+            <div className="h-10 rounded-md bg-gray-100 dark:bg-white/[0.06]" key={key} />
+          ))}
+        </div>
+      </AdminSurface>
       <div className="grid gap-3 lg:grid-cols-2">
         {[0, 1].map((key) => (
-          <div className="h-36 rounded-xl bg-gray-100 dark:bg-white/[0.04]" key={key} />
+          <AdminSurface className="h-32 p-5" key={key}>
+            <div className="h-4 w-28 rounded bg-gray-100 dark:bg-white/[0.06]" />
+            <div className="mt-4 h-9 w-full rounded-md bg-gray-100 dark:bg-white/[0.06]" />
+          </AdminSurface>
         ))}
       </div>
     </div>

@@ -45,7 +45,7 @@ export function StorageSettings({ onOpenFiles }: { onOpenFiles: () => void }) {
   };
   return (
     <>
-      <SettingsGroup title="文件存储">
+      <SettingsGroup collapsibleOnMobile title="文件存储">
         {error ? (
           <div className="py-4">
             <SettingsError message={error} onRetry={retry} />
@@ -97,6 +97,7 @@ export function StorageSettings({ onOpenFiles }: { onOpenFiles: () => void }) {
         </SettingRow>
       </SettingsGroup>
       <SettingsGroup
+        collapsibleOnMobile
         title="设置备份"
         description="包含外观、对话、语音和自定义指令，不包含 API 密钥、聊天记录与上传文件。"
       >

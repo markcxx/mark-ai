@@ -7,11 +7,9 @@ import {
   Download,
   Eye,
   FileText,
-  Loader2,
   Save,
   Shield,
   Trash2,
-  UserRound,
   X,
 } from "lucide-react";
 import { createPortal } from "react-dom";
@@ -20,9 +18,10 @@ import toast from "react-hot-toast";
 import {
   AdminButton,
   AdminCheckbox,
+  AdminEmpty,
   AdminError,
   AdminLoading,
-  adminInputClass,
+  AdminSurface,
   formatBytes,
   formatDateTime,
   StatusBadge,
@@ -31,10 +30,11 @@ import dynamic from "next/dynamic";
 import type { Message } from "@/lib/chat/types";
 import { FilePreviewDialog } from "@/components/chat/FilePreviewDialog";
 import { AppDialog } from "@/components/ui/AppDialog";
+import { AppInput, AppTextArea } from "@/components/ui/AppInput";
+import { AppNumberInput } from "@/components/ui/AppNumberInput";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { AppSelect } from "@/components/ui/AppSelect";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
-import { cn } from "@/lib/utils";
 import type { UserPlatformUsage } from "@/lib/client-platform";
 import { UserPlatformHistory } from "./UserPlatforms";
 
@@ -310,9 +310,10 @@ export function UserManagementView({
         {showHeader && (
           <div className="mb-5 flex min-h-14 items-center gap-3">
             <button
+              aria-label="返回用户列表"
               className="flex h-8 w-8 items-center justify-center rounded-md text-gray-500 hover:bg-gray-100 dark:hover:bg-white/[0.07]"
+              data-markai-tooltip="返回用户列表"
               onClick={onBack}
-              title="返回用户列表"
               type="button"
             >
               <ArrowLeft size={17} />
@@ -386,14 +387,13 @@ export function UserManagementView({
                   </div>
                   {filesLoading ? (
                     <AdminLoading rows={7} />
+                  ) : !files.length ? (
+                    <AdminEmpty title="该用户没有上传文件" />
                   ) : (
-                    <div className="space-y-0.5">
-                      {files.map((file, index) => (
+                    <div className="divide-y divide-gray-100 border-t border-gray-100 dark:divide-white/[0.06] dark:border-white/[0.06]">
+                      {files.map((file) => (
                         <div
-                          className={cn(
-                            "grid grid-cols-[28px_minmax(0,1fr)_64px] items-center gap-2 rounded-lg px-2 py-2.5 transition-colors hover:bg-gray-100/80 sm:grid-cols-[28px_minmax(0,1fr)_110px_170px_92px] sm:gap-3 sm:px-3 dark:hover:bg-white/[0.06]",
-                            index % 2 === 0 && "bg-gray-50/55 dark:bg-white/[0.018]",
-                          )}
+                          className="grid grid-cols-[28px_minmax(0,1fr)_64px] items-center gap-2 px-2 py-2.5 transition-colors hover:bg-gray-50/80 sm:grid-cols-[28px_minmax(0,1fr)_110px_170px_92px] sm:gap-3 sm:px-3 dark:hover:bg-white/[0.03]"
                           key={file.id}
                         >
                           <AdminCheckbox
@@ -425,15 +425,18 @@ export function UserManagementView({
                           </span>
                           <div className="flex items-center justify-end gap-1">
                             <button
-                              className="flex h-7 w-7 items-center justify-center rounded-md text-gray-400 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-white/[0.07]"
+                              aria-label={`下载 ${file.originalName}`}
+                              className="flex h-8 w-8 items-center justify-center rounded-md text-gray-400 hover:bg-gray-100 hover:text-gray-700 md:h-7 md:w-7 dark:hover:bg-white/[0.07] dark:hover:text-gray-200"
+                              data-markai-tooltip={`下载 · ${formatBytes(file.size)}`}
                               onClick={() => void openFile(file, "download")}
-                              title={`下载 · ${formatBytes(file.size)}`}
                               type="button"
                             >
                               <Download size={14} />
                             </button>
                             <button
-                              className="flex h-7 w-7 items-center justify-center rounded-md text-gray-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-500/10"
+                              aria-label={`删除 ${file.originalName}`}
+                              className="flex h-8 w-8 items-center justify-center rounded-md text-gray-400 hover:bg-red-50 hover:text-red-600 md:h-7 md:w-7 dark:hover:bg-red-500/10 dark:hover:text-red-400"
+                              data-markai-tooltip="删除"
                               onClick={() =>
                                 setDeleteTarget({
                                   id: file.id,
@@ -441,7 +444,6 @@ export function UserManagementView({
                                   label: file.originalName,
                                 })
                               }
-                              title="删除"
                               type="button"
                             >
                               <Trash2 size={14} />
@@ -449,11 +451,6 @@ export function UserManagementView({
                           </div>
                         </div>
                       ))}
-                      {!files.length && (
-                        <p className="py-16 text-center text-sm text-gray-400">
-                          该用户没有上传文件
-                        </p>
-                      )}
                     </div>
                   )}
                 </div>
@@ -497,14 +494,13 @@ export function UserManagementView({
                   </div>
                   {conversationsLoading ? (
                     <AdminLoading rows={7} />
+                  ) : !conversations.length ? (
+                    <AdminEmpty title="暂无对话" />
                   ) : (
-                    <div className="space-y-0.5">
-                      {conversations.map((conversation, index) => (
+                    <div className="divide-y divide-gray-100 border-t border-gray-100 dark:divide-white/[0.06] dark:border-white/[0.06]">
+                      {conversations.map((conversation) => (
                         <div
-                          className={cn(
-                            "grid grid-cols-[28px_minmax(0,1fr)_42px] items-center gap-2 rounded-lg px-2 py-3 transition-colors hover:bg-gray-100/80 sm:grid-cols-[28px_minmax(0,1fr)_140px_170px] sm:gap-3 sm:px-3 dark:hover:bg-white/[0.06]",
-                            index % 2 === 0 && "bg-gray-50/55 dark:bg-white/[0.018]",
-                          )}
+                          className="grid grid-cols-[28px_minmax(0,1fr)_42px] items-center gap-2 px-2 py-3 transition-colors hover:bg-gray-50/80 sm:grid-cols-[28px_minmax(0,1fr)_140px_120px] sm:gap-3 sm:px-3 dark:hover:bg-white/[0.03]"
                           key={conversation.id}
                         >
                           <AdminCheckbox
@@ -535,23 +531,25 @@ export function UserManagementView({
                           <div className="flex justify-end">
                             <button
                               aria-label={`查看对话 ${conversation.title}`}
-                              className="flex h-8 w-8 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 sm:hidden dark:hover:bg-white/[0.07]"
+                              className="flex h-8 w-8 items-center justify-center rounded-md text-gray-500 hover:bg-gray-100 sm:hidden dark:hover:bg-white/[0.07]"
+                              data-markai-tooltip="查看对话"
                               onClick={() => void openConversation(conversation)}
                               type="button"
                             >
                               <Eye size={15} />
                             </button>
                             <span className="hidden sm:block">
-                              <AdminButton onClick={() => void openConversation(conversation)}>
+                              <AdminButton
+                                compact
+                                onClick={() => void openConversation(conversation)}
+                                secondary
+                              >
                                 查看对话
                               </AdminButton>
                             </span>
                           </div>
                         </div>
                       ))}
-                      {!conversations.length && (
-                        <p className="py-16 text-center text-sm text-gray-400">暂无对话</p>
-                      )}
                     </div>
                   )}
                 </div>
@@ -677,38 +675,43 @@ export function UserManagementDrawer({
             animate={{ y: 0 }}
             aria-label="用户详情"
             aria-modal="true"
-            className="absolute inset-0 flex min-h-0 flex-col overflow-hidden bg-[#f8f8f8] text-gray-950 shadow-[0_-24px_80px_rgba(0,0,0,0.18)] dark:bg-[#0e0f11] dark:text-gray-50"
+            className="absolute inset-0 flex min-h-0 flex-col overflow-hidden bg-[var(--chat-app-bg)] text-gray-900 shadow-[0_-24px_80px_rgba(0,0,0,0.18)] dark:text-gray-100"
             exit={{ y: "100%" }}
             initial={{ y: "100%" }}
             role="dialog"
             transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
           >
-            <header className="relative shrink-0 border-b border-gray-200/80 bg-white/90 px-4 pt-[env(safe-area-inset-top)] backdrop-blur-xl dark:border-white/[0.08] dark:bg-[#111214]/90 sm:px-6 sm:pt-0">
-              <div className="mx-auto flex h-16 max-w-7xl items-center pr-11 sm:h-[72px]">
+            <header className="relative shrink-0 border-b border-gray-200/70 bg-[var(--chat-header-bg)] px-4 pt-[env(safe-area-inset-top)] backdrop-blur-md dark:border-white/[0.07] sm:px-6 sm:pt-0">
+              <div className="mx-auto flex h-14 max-w-6xl items-center pr-11">
                 <div>
-                  <h2 className="text-base font-semibold sm:text-lg">用户详情</h2>
-                  <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
+                  <h2 className="text-[15px] font-semibold leading-6 text-gray-900 dark:text-gray-100">
+                    用户详情
+                  </h2>
+                  <p className="text-xs text-gray-500 dark:text-gray-400">
                     管理账户资料、安全、文件与对话
                   </p>
                 </div>
               </div>
               <button
-                className="absolute right-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 dark:hover:bg-white/[0.08] sm:right-5 sm:h-10 sm:w-10"
+                aria-label="关闭用户详情"
+                className="absolute right-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-md text-gray-500 hover:bg-gray-100 dark:hover:bg-white/[0.08] sm:right-5 sm:h-8 sm:w-8"
+                data-markai-tooltip="关闭用户详情"
                 onClick={onClose}
-                title="关闭用户详情"
                 type="button"
               >
-                <X size={19} />
+                <X size={18} />
               </button>
             </header>
             <main className="min-h-0 flex-1 overflow-y-auto">
-              <div className="mx-auto min-h-full max-w-7xl px-3 py-4 sm:px-6 sm:py-8">
-                <UserManagementView
-                  onBack={onClose}
-                  onChanged={onChanged}
-                  showHeader={false}
-                  userId={userId}
-                />
+              <div className="mx-auto min-h-full max-w-6xl px-3 py-4 pb-[max(24px,env(safe-area-inset-bottom))] sm:px-6 sm:py-6">
+                <AdminSurface className="p-4 sm:p-6">
+                  <UserManagementView
+                    onBack={onClose}
+                    onChanged={onChanged}
+                    showHeader={false}
+                    userId={userId}
+                  />
+                </AdminSurface>
               </div>
             </main>
           </motion.section>
@@ -761,30 +764,44 @@ function ProfileEditor({
       }}
     >
       <div>
-        <h3 className="text-base font-semibold">基本资料</h3>
-        <p className="mt-1 text-sm text-gray-400">修改用户公开资料与账户属性</p>
+        <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100">基本资料</h3>
+        <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">修改用户公开资料与账户属性</p>
       </div>
-      <div className="grid gap-x-6 gap-y-5 md:grid-cols-2">
-        {[
-          ["fullName", "昵称"],
-          ["username", "用户名"],
-          ["email", "邮箱"],
-          ["age", "年龄"],
-        ].map(([key, label]) => (
-          <label className="text-sm font-medium" key={key}>
+      <div className="grid gap-x-6 gap-y-4 md:grid-cols-2">
+        {(
+          [
+            ["fullName", "昵称"],
+            ["username", "用户名"],
+            ["email", "邮箱"],
+          ] as const
+        ).map(([key, label]) => (
+          <label className="block text-sm font-medium text-gray-900 dark:text-gray-100" key={key}>
             {label}
-            <input
-              className={`${adminInputClass} mt-2`}
+            <AppInput
+              className="mt-1.5 h-10 md:h-9"
               onChange={(event) =>
                 setForm((current) => ({ ...current, [key]: event.target.value }))
               }
-              value={form[key as keyof typeof form] as string}
+              value={form[key]}
             />
           </label>
         ))}
-        <label className="text-sm font-medium">
+        <label className="block text-sm font-medium text-gray-900 dark:text-gray-100">
+          年龄
+          <AppNumberInput
+            className="mt-1.5 w-full"
+            max={120}
+            min={6}
+            onChange={(value) =>
+              setForm((current) => ({ ...current, age: value === null ? "" : String(value) }))
+            }
+            value={form.age ? Number(form.age) : null}
+          />
+        </label>
+        <label className="block text-sm font-medium text-gray-900 dark:text-gray-100">
           角色
           <AppSelect
+            classNames={{ trigger: "min-h-10 md:min-h-9" }}
             onChange={(value) =>
               typeof value === "string" && setForm((current) => ({ ...current, role: value }))
             }
@@ -792,13 +809,14 @@ function ProfileEditor({
               { label: "普通用户", value: "user" },
               { label: "管理员", value: "admin" },
             ]}
-            style={{ marginTop: 8, width: "100%" }}
+            style={{ marginTop: 6, width: "100%" }}
             value={form.role}
           />
         </label>
-        <label className="text-sm font-medium">
+        <label className="block text-sm font-medium text-gray-900 dark:text-gray-100">
           账户状态
           <AppSelect
+            classNames={{ trigger: "min-h-10 md:min-h-9" }}
             onChange={(value) =>
               typeof value === "string" &&
               setForm((current) => ({ ...current, banned: value === "banned" }))
@@ -807,34 +825,34 @@ function ProfileEditor({
               { label: "正常", value: "active" },
               { label: "封禁", value: "banned" },
             ]}
-            style={{ marginTop: 8, width: "100%" }}
+            style={{ marginTop: 6, width: "100%" }}
             value={form.banned ? "banned" : "active"}
           />
         </label>
       </div>
       {form.banned && (
         <div className="grid gap-5 md:grid-cols-2">
-          <label className="block text-sm font-medium">
+          <label className="block text-sm font-medium text-gray-900 dark:text-gray-100">
             封禁原因
-            <textarea
-              className="mt-2 min-h-20 w-full rounded-lg border border-gray-200 bg-white p-3 text-sm outline-none focus:border-primary/50 focus:ring-2 focus:ring-primary/15 dark:border-white/10 dark:bg-[var(--chat-input-bg)]"
+            <AppTextArea
+              className="mt-1.5 min-h-20"
               onChange={(event) =>
                 setForm((current) => ({ ...current, banReason: event.target.value }))
               }
               value={form.banReason}
             />
           </label>
-          <label className="block text-sm font-medium">
+          <label className="block text-sm font-medium text-gray-900 dark:text-gray-100">
             封禁到期时间
-            <input
-              className={`${adminInputClass} mt-2`}
+            <AppInput
+              className="mt-1.5 h-10 md:h-9"
               onChange={(event) =>
                 setForm((current) => ({ ...current, banExpires: event.target.value }))
               }
               type="datetime-local"
               value={form.banExpires}
             />
-            <span className="mt-2 block text-xs font-normal text-gray-400">留空表示永久封禁</span>
+            <span className="mt-1.5 block text-xs font-normal text-gray-400">留空表示永久封禁</span>
           </label>
         </div>
       )}
@@ -885,16 +903,13 @@ function SecurityPanel({
       </div>
       <div>
         <h3 className="font-semibold">活跃登录会话</h3>
-        <div className="mt-3 space-y-0.5">
-          {detail.loginSessions.map((session, index) => (
+        <div className="mt-3 divide-y divide-gray-100 border-t border-gray-100 dark:divide-white/[0.06] dark:border-white/[0.06]">
+          {detail.loginSessions.map((session) => (
             <div
-              className={cn(
-                "flex items-start gap-2.5 rounded-lg px-2 py-3 transition-colors hover:bg-gray-100/80 sm:items-center sm:gap-3 dark:hover:bg-white/[0.06]",
-                index % 2 === 0 && "bg-gray-50/55 dark:bg-white/[0.018]",
-              )}
+              className="flex items-start gap-2.5 px-2 py-3 transition-colors hover:bg-gray-50/80 sm:items-center sm:gap-3 dark:hover:bg-white/[0.03]"
               key={session.id}
             >
-              <Shield className="text-gray-400" size={18} />
+              <Shield className="shrink-0 text-gray-400" size={16} />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm">{session.userAgent || "未知设备"}</p>
                 <p className="mt-0.5 text-xs text-gray-400">
@@ -902,15 +917,13 @@ function SecurityPanel({
                 </p>
               </div>
               <span className="shrink-0">
-                <AdminButton danger onClick={() => void revoke(session.id)}>
+                <AdminButton compact danger onClick={() => void revoke(session.id)}>
                   撤销
                 </AdminButton>
               </span>
             </div>
           ))}
-          {!detail.loginSessions.length && (
-            <p className="py-8 text-center text-sm text-gray-400">暂无活跃登录会话</p>
-          )}
+          {!detail.loginSessions.length && <AdminEmpty title="暂无活跃登录会话" />}
         </div>
       </div>
     </div>

@@ -157,7 +157,7 @@ export function PlansDialog({ onClose }: { onClose: () => void }) {
           <div className="mt-8 grid gap-4 md:grid-cols-3">
             {[0, 1, 2].map((i) => (
               <div
-                className="h-[520px] animate-pulse rounded-2xl bg-gray-100 dark:bg-white/5"
+                className="h-[480px] animate-pulse rounded-xl bg-gray-100 dark:bg-white/[0.04]"
                 key={i}
               />
             ))}
@@ -263,14 +263,14 @@ function PlanCard({
   return (
     <section
       className={cn(
-        "relative flex min-w-0 flex-col rounded-2xl border p-5 transition-shadow lg:p-6",
+        "relative flex min-w-0 flex-col rounded-xl border p-5 transition-colors lg:p-6",
         featured
-          ? "border-gray-900 bg-white shadow-[0_12px_40px_rgba(15,23,42,0.10)] dark:border-white/40 dark:bg-[#1c1c1e]"
-          : "border-gray-200 bg-white dark:border-white/10 dark:bg-[#161618]",
+          ? "border-gray-900/80 bg-[var(--chat-panel-bg)] dark:border-white/30"
+          : "border-gray-200/80 bg-[var(--chat-panel-bg)] dark:border-white/[0.08]",
       )}
     >
       {featured && (
-        <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-gray-900 px-3 py-1 text-[11px] font-medium text-white dark:bg-white dark:text-gray-900">
+        <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 rounded-md bg-gray-900 px-2.5 py-0.5 text-[11px] font-medium text-white dark:bg-gray-100 dark:text-gray-950">
           最受欢迎
         </span>
       )}
@@ -324,7 +324,7 @@ function PlanCard({
       </ul>
 
       {samples.length > 0 && (
-        <div className="mt-6 rounded-xl bg-gray-50 p-3.5 dark:bg-white/[0.04]">
+        <div className="mt-6 border-t border-gray-200/70 pt-4 dark:border-white/[0.07]">
           <p className="mb-2.5 text-[11px] text-gray-400">每月约可发送</p>
           <ul className="space-y-2">
             {samples.map((model) => (
@@ -370,13 +370,13 @@ function CompareTable({
         ]}
         value={category}
       />
-      <div className="mt-3 max-h-[420px] overflow-auto rounded-xl border border-gray-200 dark:border-white/10">
+      <div className="mt-3 max-h-[420px] overflow-auto rounded-xl border border-gray-200/80 dark:border-white/[0.08]">
         <table className="w-full min-w-[560px] text-left text-xs">
-          <thead className="sticky top-0 bg-gray-50 text-gray-500 dark:bg-[#1c1c1e] dark:text-gray-400">
+          <thead className="sticky top-0 border-b border-gray-200/70 bg-gray-50/90 text-gray-500 backdrop-blur-sm dark:border-white/[0.07] dark:bg-[#191919] dark:text-gray-400">
             <tr>
-              <th className="px-4 py-2.5 font-normal">模型</th>
+              <th className="px-4 py-2.5 font-medium">模型</th>
               {data.tiers.map((tier) => (
-                <th className="px-4 py-2.5 text-right font-normal" key={tier.id}>
+                <th className="px-4 py-2.5 text-right font-medium" key={tier.id}>
                   {PLAN_NAMES[tier.id]}
                 </th>
               ))}
