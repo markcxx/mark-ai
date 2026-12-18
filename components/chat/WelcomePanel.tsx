@@ -11,7 +11,7 @@ const WELCOME_TEXT = "你好，我是 MarkAI。今天想聊点什么？";
 function AnimatedAgentLogo() {
   const reduceMotion = useSettingsStore((state) => state.general.reduceMotion);
   return (
-    <div className="flex h-16 w-16 shrink-0 items-center justify-center md:h-20 md:w-20">
+    <div className="flex h-16 w-16 shrink-0 items-center justify-center md:h-18 md:w-18">
       <AgentAvatar
         ambient
         animate
@@ -20,7 +20,7 @@ function AnimatedAgentLogo() {
         interactive
         playful
         reduceMotion={reduceMotion}
-        size={72}
+        size={68}
         state="idle"
       />
     </div>
@@ -29,6 +29,7 @@ function AnimatedAgentLogo() {
 
 function TypewriterText({ text }: { text: string }) {
   const [visibleLength, setVisibleLength] = useState(0);
+  const done = visibleLength >= text.length;
 
   useEffect(() => {
     const interval = window.setInterval(() => {
@@ -40,29 +41,31 @@ function TypewriterText({ text }: { text: string }) {
 
         return length + 1;
       });
-    }, 58);
+    }, 52);
 
     return () => window.clearInterval(interval);
   }, [text]);
 
   return (
-    <p aria-label={text} className="mt-2 min-h-6 text-[15px] text-gray-500 dark:text-gray-400">
+    <p aria-label={text} className="mt-1.5 min-h-5 text-sm text-gray-500 dark:text-gray-400">
       <span aria-hidden="true">{text.slice(0, visibleLength)}</span>
-      <span
-        aria-hidden="true"
-        className="ml-0.5 inline-block h-4 w-px translate-y-0.5 animate-pulse bg-gray-400 dark:bg-gray-500"
-      />
+      {!done && (
+        <span
+          aria-hidden="true"
+          className="ml-0.5 inline-block h-3.5 w-px translate-y-0.5 bg-gray-400 dark:bg-gray-500"
+        />
+      )}
     </p>
   );
 }
 
 export function WelcomePanel({ children }: { children: ReactNode }) {
   return (
-    <div className="flex w-full max-w-[840px] flex-col items-center px-0 md:px-4">
-      <div className="mb-6 flex items-center gap-3 md:mb-8 md:gap-4">
+    <div className="flex w-full max-w-[740px] flex-col items-center px-0 md:px-4">
+      <div className="mb-6 flex items-center gap-3 md:mb-7 md:gap-3.5">
         <AnimatedAgentLogo />
         <div className="min-w-0">
-          <h1 className="font-jakarta text-2xl font-semibold text-gray-950 dark:text-gray-50 md:text-3xl">
+          <h1 className="font-jakarta text-2xl font-semibold tracking-tight text-gray-900 dark:text-gray-50 md:text-[28px]">
             MARKAI
           </h1>
           <TypewriterText text={WELCOME_TEXT} />

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { X } from "lucide-react";
+import { Check, X } from "lucide-react";
 import type { ConfiguredModel } from "@/lib/chat/types";
 import { getModelDisplayName, getModelKey } from "@/lib/chat/helpers";
 import { getNewModels, getNewModelToken, hasUndismissedModels } from "@/lib/model-presentation";
@@ -42,31 +42,38 @@ export function NewModelsBar({
   const modelsToShow = getNewModels(models, now);
   if (dismissed === null || !modelsToShow.length || !hasUndismissedModels(modelsToShow, dismissed))
     return null;
+
   return (
     <div
-      className="relative z-10 -mt-3 flex min-h-[54px] w-full min-w-0 items-center gap-2 rounded-b-xl border border-t-0 border-gray-200 bg-[var(--chat-input-bg)] px-3 pb-1 pt-4 text-sm dark:border-white/10"
+      className="mt-2.5 flex min-h-11 w-full min-w-0 items-center gap-2 rounded-xl border border-black/[0.06] bg-black/[0.02] px-2.5 py-1 text-sm dark:border-white/[0.07] dark:bg-white/[0.03] md:min-h-10"
       aria-label="上新模型"
     >
-      <span className="shrink-0 text-[13px] text-gray-500 dark:text-gray-400">上新</span>
+      <span className="shrink-0 rounded-md bg-blue-500/10 px-1.5 py-0.5 text-[11px] font-medium text-blue-600 dark:bg-blue-400/15 dark:text-blue-300">
+        上新
+      </span>
       <div className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto">
         {modelsToShow.map((model) => {
           const key = getModelKey(model);
-          const name = getModelDisplayName(model.id);
+          const name = model.presentation?.displayName || getModelDisplayName(model.id);
+          const selected = key === selectedModelKey;
           return (
             <button
               type="button"
               key={key}
               aria-label={`选择 ${name}（${model.provider}）`}
-              aria-pressed={key === selectedModelKey}
+              aria-pressed={selected}
               data-markai-tooltip={`${model.id} · ${model.provider}`}
               onClick={() => onSelect(key)}
               className={cn(
-                "flex min-h-11 max-w-[220px] shrink-0 items-center gap-2 rounded-lg px-2.5 text-gray-700 transition-colors hover:bg-gray-100 md:min-h-8 dark:text-gray-200 dark:hover:bg-white/[0.06]",
-                key === selectedModelKey && "bg-gray-100 dark:bg-white/[0.08]",
+                "flex min-h-10 max-w-[200px] shrink-0 items-center gap-1.5 rounded-lg px-2 text-gray-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 dark:text-gray-300 md:min-h-7",
+                selected
+                  ? "bg-primary/[0.08] font-medium text-gray-950 dark:bg-white/[0.1] dark:text-white"
+                  : "hover:bg-black/[0.045] hover:text-gray-950 dark:hover:bg-white/[0.07] dark:hover:text-white",
               )}
             >
-              <ModelBrandIcon model={model.id} provider={model.provider} size={20} />
-              <span className="truncate font-jakarta text-[13px] font-medium">{name}</span>
+              <ModelBrandIcon model={model.id} provider={model.provider} size={17} />
+              <span className="truncate font-jakarta text-[12.5px]">{name}</span>
+              {selected && <Check aria-hidden="true" className="shrink-0 text-primary" size={12} strokeWidth={2.4} />}
             </button>
           );
         })}
@@ -75,7 +82,7 @@ export function NewModelsBar({
         aria-label="关闭本批上新"
         data-markai-tooltip="关闭本批上新"
         shape="rounded"
-        size="sm"
+        size="xs"
         className="shrink-0"
         onClick={() => {
           const next = [...new Set([...dismissed, ...modelsToShow.map(getNewModelToken)])];
@@ -87,7 +94,7 @@ export function NewModelsBar({
           }
         }}
       >
-        <X size={15} />
+        <X size={14} />
       </IconButton>
     </div>
   );

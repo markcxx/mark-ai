@@ -29,13 +29,14 @@
   --font-plus-jakarta-sans: "Plus Jakarta Sans Variable";
   --chat-app-bg: #f8f8f8;
   --chat-panel-bg: #ffffff;
-  --chat-header-bg: rgba(255, 255, 255, 0.8);
+  --chat-header-bg: rgba(255, 255, 255, 0.86);
   --chat-input-bg: #ffffff;
   --chat-input-overlay-from: #ffffff;
-  --chat-input-overlay-via: rgba(255, 255, 255, 0.8);
+  --chat-input-overlay-via: rgba(255, 255, 255, 0.85);
   --chat-popover-bg: #ffffff;
   --chat-user-bubble-bg: #f3f4f5;
   --chat-font-size: 15px;
+  --color-on-primary: #ffffff;
 }
 
 html[data-reduce-motion="true"] *,
@@ -194,29 +195,35 @@ body {
   --color-outline-variant: #404452;
   --chat-app-bg: #0e0f11;
   --chat-panel-bg: #111214;
-  --chat-header-bg: rgba(17, 18, 20, 0.9);
+  --chat-header-bg: rgba(17, 18, 20, 0.86);
   --chat-input-bg: #191919;
   --chat-input-overlay-from: #111214;
-  --chat-input-overlay-via: rgba(17, 18, 20, 0.9);
+  --chat-input-overlay-via: rgba(17, 18, 20, 0.88);
   --chat-popover-bg: #191919;
   --chat-user-bubble-bg: #1f2023;
+  --color-on-primary: #111214;
 }
 
 html.dark[data-primary-color="black"] {
   --color-primary: #f5f5f5;
   --color-primary-container: #f5f5f5;
+  --color-on-primary: #111214;
+}
+
+html.dark[data-primary-color]:not([data-primary-color="black"]) {
+  --color-on-primary: #ffffff;
 }
 
 /* One neutral, overlay-style scrollbar for all scrollable app surfaces. */
 :root {
   --app-scrollbar-size: 4px;
-  --app-scrollbar-thumb: rgba(0, 0, 0, 0.18);
-  --app-scrollbar-thumb-hover: rgba(0, 0, 0, 0.32);
+  --app-scrollbar-thumb: rgba(0, 0, 0, 0.15);
+  --app-scrollbar-thumb-hover: rgba(0, 0, 0, 0.28);
   --settings-divider: #ededed;
 }
 .dark {
-  --app-scrollbar-thumb: rgba(255, 255, 255, 0.2);
-  --app-scrollbar-thumb-hover: rgba(255, 255, 255, 0.34);
+  --app-scrollbar-thumb: rgba(255, 255, 255, 0.16);
+  --app-scrollbar-thumb-hover: rgba(255, 255, 255, 0.3);
   --settings-divider: rgba(255, 255, 255, 0.09);
 }
 * {
@@ -507,30 +514,30 @@ button:disabled {
 }
 
 .markai-select-trigger {
-  border-color: #d1d5db !important;
-  background: #ffffff !important;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06) !important;
+  border-color: rgba(0, 0, 0, 0.1) !important;
+  background: var(--chat-panel-bg) !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
 }
 
 .markai-select-trigger:hover {
-  border-color: #9ca3af !important;
+  border-color: rgba(0, 0, 0, 0.18) !important;
 }
 
 .markai-select-trigger[data-popup-open],
 .markai-select-trigger[aria-expanded="true"] {
-  border-color: color-mix(in srgb, var(--color-primary) 55%, #d1d5db) !important;
+  border-color: color-mix(in srgb, var(--color-primary) 50%, rgba(0, 0, 0, 0.12)) !important;
   box-shadow:
-    0 0 0 3px color-mix(in srgb, var(--color-primary) 14%, transparent),
-    0 1px 2px rgba(15, 23, 42, 0.08) !important;
+    0 0 0 3px color-mix(in srgb, var(--color-primary) 12%, transparent),
+    0 1px 2px rgba(15, 23, 42, 0.06) !important;
 }
 
 .markai-select-popup {
-  border: 1px solid #d1d5db !important;
+  border: 1px solid rgba(0, 0, 0, 0.09) !important;
   border-radius: 12px !important;
-  background: #ffffff !important;
+  background: var(--chat-popover-bg) !important;
   box-shadow:
-    0 16px 40px rgba(15, 23, 42, 0.16),
-    0 4px 12px rgba(15, 23, 42, 0.08) !important;
+    0 12px 32px rgba(15, 23, 42, 0.12),
+    0 2px 8px rgba(15, 23, 42, 0.05) !important;
 }
 
 .markai-select-item {
@@ -543,64 +550,64 @@ button:disabled {
 
 .markai-select-item:not([data-disabled]):hover,
 .markai-select-item:not([data-disabled])[data-highlighted] {
-  background: #f3f4f6 !important;
+  background: rgba(0, 0, 0, 0.045) !important;
 }
 
 .markai-select-item:not([data-disabled]):active {
-  background: #e5e7eb !important;
+  background: rgba(0, 0, 0, 0.08) !important;
 }
 
 .markai-select-item[data-selected] {
-  background: color-mix(in srgb, var(--color-primary) 9%, white) !important;
+  background: color-mix(in srgb, var(--color-primary) 8%, transparent) !important;
 }
 
 .markai-select-item[data-selected]:not([data-disabled]):hover,
 .markai-select-item[data-selected]:not([data-disabled])[data-highlighted] {
-  background: color-mix(in srgb, var(--color-primary) 15%, white) !important;
+  background: color-mix(in srgb, var(--color-primary) 13%, transparent) !important;
 }
 
 .dark .markai-select-trigger {
-  border-color: rgba(255, 255, 255, 0.18) !important;
-  background: #202020 !important;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  background: #191919 !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.28) !important;
 }
 
 .dark .markai-select-trigger:hover {
-  border-color: rgba(255, 255, 255, 0.3) !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
 }
 
 .dark .markai-select-trigger[data-popup-open],
 .dark .markai-select-trigger[aria-expanded="true"] {
-  border-color: color-mix(in srgb, var(--color-primary) 70%, white) !important;
+  border-color: color-mix(in srgb, var(--color-primary) 60%, rgba(255, 255, 255, 0.2)) !important;
   box-shadow:
-    0 0 0 3px color-mix(in srgb, var(--color-primary) 20%, transparent),
-    0 1px 2px rgba(0, 0, 0, 0.4) !important;
+    0 0 0 3px color-mix(in srgb, var(--color-primary) 18%, transparent),
+    0 1px 2px rgba(0, 0, 0, 0.35) !important;
 }
 
 .dark .markai-select-popup {
-  border-color: rgba(255, 255, 255, 0.18) !important;
-  background: #202020 !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  background: var(--chat-popover-bg) !important;
   box-shadow:
-    0 18px 48px rgba(0, 0, 0, 0.55),
-    0 4px 14px rgba(0, 0, 0, 0.35) !important;
+    0 16px 44px rgba(0, 0, 0, 0.5),
+    0 4px 12px rgba(0, 0, 0, 0.3) !important;
 }
 
 .dark .markai-select-item:not([data-disabled]):hover,
 .dark .markai-select-item:not([data-disabled])[data-highlighted] {
-  background: rgba(255, 255, 255, 0.09) !important;
+  background: rgba(255, 255, 255, 0.07) !important;
 }
 
 .dark .markai-select-item:not([data-disabled]):active {
-  background: rgba(255, 255, 255, 0.14) !important;
+  background: rgba(255, 255, 255, 0.11) !important;
 }
 
 .dark .markai-select-item[data-selected] {
-  background: color-mix(in srgb, var(--color-primary) 17%, #202020) !important;
+  background: color-mix(in srgb, var(--color-primary) 14%, transparent) !important;
 }
 
 .dark .markai-select-item[data-selected]:not([data-disabled]):hover,
 .dark .markai-select-item[data-selected]:not([data-disabled])[data-highlighted] {
-  background: color-mix(in srgb, var(--color-primary) 25%, #202020) !important;
+  background: color-mix(in srgb, var(--color-primary) 20%, transparent) !important;
 }
 
 @keyframes fade-up {

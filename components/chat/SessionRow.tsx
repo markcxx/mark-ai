@@ -54,10 +54,10 @@ export function SessionRow({
     <div className="relative" ref={menuOpen ? menuRef : undefined}>
       <div
         className={cn(
-          "group flex min-h-11 min-w-0 items-center gap-1 overflow-hidden rounded-lg pl-3 pr-1 text-sm transition-colors md:min-h-10",
+          "group flex min-h-11 min-w-0 items-center gap-1 overflow-hidden rounded-lg pl-2.5 pr-0.5 text-[13.5px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 md:min-h-9",
           active
-            ? "bg-gray-200/50 text-gray-900 dark:bg-white/[0.08] dark:text-gray-100"
-            : "text-gray-800 hover:bg-gray-200/40 dark:text-gray-300 dark:hover:bg-white/[0.05]",
+            ? "bg-black/[0.06] font-medium text-gray-950 dark:bg-white/[0.09] dark:text-gray-50"
+            : "text-gray-700 hover:bg-black/[0.04] hover:text-gray-950 dark:text-gray-300 dark:hover:bg-white/[0.05] dark:hover:text-gray-100",
         )}
         onClick={onSelect}
         onKeyDown={(event) => {
@@ -71,18 +71,23 @@ export function SessionRow({
       >
         {editing ? (
           <InlineTextEdit
-            className="h-7 min-w-0 flex-1 px-2 text-sm"
+            className="h-7 min-w-0 flex-1 px-2 text-[13.5px]"
             onCancel={onCancelEditing}
             onChange={onEditingTitleChange}
             onSave={onSaveEditing}
             value={editingTitle}
           />
         ) : (
-          <span className="min-w-0 flex-1 truncate text-left">{session.title || "新对话"}</span>
+          <span className="min-w-0 flex-1 truncate text-left leading-snug">
+            {session.title || "新对话"}
+          </span>
         )}
 
         {session.favorite && (
           <IconButton
+            aria-label="取消收藏"
+            className="h-9 w-9 md:h-6.5 md:w-6.5"
+            data-markai-tooltip="取消收藏"
             onClick={(event) => {
               event.preventDefault();
               event.stopPropagation();
@@ -90,32 +95,35 @@ export function SessionRow({
             }}
             shape="rounded"
             size="xs"
-            title="取消收藏"
             variant="favorite"
           >
-            <Star fill="currentColor" size={14} />
+            <Star fill="currentColor" size={13} />
           </IconButton>
         )}
 
         {loading || generationStatus === "generating" ? (
           <span className="flex h-7 w-7 shrink-0 items-center justify-center">
-            <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-gray-300 border-t-gray-700" />
+            <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-black/15 border-t-gray-700 dark:border-white/20 dark:border-t-gray-200" />
           </span>
         ) : generationStatus === "unread" ? (
           <span
             aria-label="有新的模型回复"
-            className="mx-[9px] h-2.5 w-2.5 shrink-0 rounded-full bg-primary"
+            className="mx-[9px] h-2 w-2 shrink-0 rounded-full bg-primary"
           />
         ) : generationStatus === "failed" ? (
           <span className="flex h-7 w-7 shrink-0 items-center justify-center text-red-500">
-            <CircleAlert aria-label="生成失败" size={15} />
+            <CircleAlert aria-label="生成失败" size={14} />
           </span>
         ) : (
           <IconButton
+            aria-expanded={menuOpen}
+            aria-haspopup="menu"
+            aria-label="更多会话操作"
             className={cn(
               "h-10 w-10 opacity-100 transition-opacity md:h-7 md:w-7 md:group-hover:opacity-100 md:group-focus-within:opacity-100",
               !active && !menuOpen && "md:opacity-0 [@media(hover:none)]:opacity-100",
             )}
+            data-markai-tooltip="更多"
             onClick={(event) => {
               event.preventDefault();
               event.stopPropagation();
@@ -123,8 +131,6 @@ export function SessionRow({
             }}
             shape="rounded"
             size="xs"
-            aria-label="更多"
-            data-markai-tooltip="更多"
           >
             <MoreHorizontal size={15} />
           </IconButton>
@@ -132,7 +138,7 @@ export function SessionRow({
       </div>
 
       {menuOpen && (
-        <DropdownSurface className="absolute right-1 top-full mt-1 min-w-36 rounded-lg border-gray-200 bg-white py-1 text-sm shadow-[0_12px_32px_rgba(0,0,0,0.12)] dark:border-gray-700 dark:bg-gray-800">
+        <DropdownSurface className="absolute right-1 top-full mt-1 min-w-40">
           <MenuAction icon={Wand2} label="自动命名" onClick={onAutoRename} />
           <MenuAction icon={PencilLine} label="重命名" onClick={onStartRename} />
           <MenuAction
@@ -141,7 +147,7 @@ export function SessionRow({
             onClick={onToggleFavorite}
           />
           <MenuAction icon={Copy} label="复制 ID" onClick={onCopyId} />
-          <div className="my-1 h-px bg-gray-100 dark:bg-gray-700" />
+          <div className="my-1 h-px bg-black/[0.06] dark:bg-white/[0.08]" />
           <MenuAction danger icon={Trash2} label="删除" onClick={onDelete} />
         </DropdownSurface>
       )}

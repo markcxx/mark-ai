@@ -16,7 +16,7 @@ import { useToolStore } from "@/stores/useToolStore";
 import { useUIStore } from "@/stores/useUIStore";
 
 const rowClassName =
-  "flex min-h-11 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-sm text-gray-700 transition-colors hover:bg-gray-100 focus-visible:bg-gray-100 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:bg-transparent dark:text-gray-200 dark:hover:bg-white/[0.06] dark:focus-visible:bg-white/[0.06] md:min-h-9";
+  "flex min-h-10 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-[13.5px] text-gray-700 transition-colors hover:bg-black/[0.045] hover:text-gray-950 focus-visible:bg-black/[0.045] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:bg-transparent dark:text-gray-200 dark:hover:bg-white/[0.07] dark:hover:text-white dark:focus-visible:bg-white/[0.07] md:min-h-8 md:text-[13px]";
 
 function MenuRow({
   active,
@@ -156,18 +156,18 @@ export function ComposerMenu({
   }, [open, toolsOpen]);
 
   const chipClassName =
-    "group/chip flex h-9 min-w-0 max-w-[140px] items-center gap-1.5 rounded-lg px-2 text-[13px] text-primary transition-colors hover:bg-primary/[0.06] disabled:cursor-not-allowed disabled:opacity-60 dark:hover:bg-white/[0.06] md:h-8";
+    "group/chip flex h-9 min-w-0 max-w-[140px] items-center gap-1.5 rounded-lg bg-primary/[0.07] px-2 text-xs font-medium text-primary transition-colors hover:bg-primary/[0.12] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/25 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-white/[0.08] dark:text-gray-100 dark:hover:bg-white/[0.13] md:h-7";
 
   return (
-    <div className="flex min-w-0 items-center gap-0.5">
+    <div className="flex min-w-0 items-center gap-1">
       <div className="relative" ref={rootRef}>
         <button
           aria-expanded={open}
           aria-haspopup="menu"
           aria-label="添加内容与功能"
           className={cn(
-            "flex h-11 w-11 items-center justify-center rounded-lg text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-800 dark:text-gray-400 dark:hover:bg-white/[0.07] dark:hover:text-gray-100 md:h-9 md:w-9",
-            open && "bg-gray-100 text-gray-800 dark:bg-white/[0.07] dark:text-gray-100",
+            "flex h-10 w-10 items-center justify-center rounded-lg text-gray-500 transition-colors hover:bg-black/[0.05] hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 dark:text-gray-400 dark:hover:bg-white/[0.08] dark:hover:text-gray-100 md:h-8 md:w-8",
+            open && "bg-black/[0.06] text-gray-900 dark:bg-white/[0.09] dark:text-gray-100",
           )}
           data-markai-tooltip="添加内容与功能"
           onClick={() => setOpen((value) => !value)}
@@ -175,13 +175,13 @@ export function ComposerMenu({
         >
           <Plus
             className={cn("transition-transform duration-200", open && "rotate-45")}
-            size={20}
+            size={18}
           />
         </button>
 
         {open && (
           <div
-            className="fixed inset-x-3 bottom-[var(--composer-menu-bottom)] z-50 origin-bottom-left animate-[menu-in_150ms_cubic-bezier(0.22,1,0.36,1)] rounded-xl border border-gray-200 bg-[var(--chat-popover-bg)] p-1.5 shadow-[0_18px_60px_rgba(15,23,42,0.18)] dark:border-white/10 dark:shadow-[0_24px_70px_rgba(0,0,0,0.55)] sm:absolute sm:inset-x-auto sm:bottom-12 sm:left-0 sm:w-64"
+            className="fixed inset-x-3 bottom-[var(--composer-menu-bottom)] z-50 origin-bottom-left animate-[menu-in_150ms_cubic-bezier(0.22,1,0.36,1)] rounded-xl border border-black/[0.08] bg-[var(--chat-popover-bg)] p-1.5 shadow-[0_12px_36px_rgba(15,23,42,0.14),0_2px_8px_rgba(15,23,42,0.05)] dark:border-white/[0.1] dark:shadow-[0_18px_48px_rgba(0,0,0,0.54)] sm:absolute sm:inset-x-auto sm:bottom-10 sm:left-0 sm:w-60"
             ref={menuRef}
             role="menu"
             style={{ "--composer-menu-bottom": `${menuBottom}px` } as CSSProperties}
@@ -189,7 +189,7 @@ export function ComposerMenu({
             {toolsOpen && (
               // Desktop: flyout beside the main menu. Mobile: replaces it in place.
               <div
-                className="absolute inset-0 z-10 animate-[menu-in_120ms_cubic-bezier(0.22,1,0.36,1)] rounded-xl bg-[var(--chat-popover-bg)] p-1.5 sm:inset-auto sm:bottom-[-7px] sm:left-[calc(100%+6px)] sm:w-64 sm:border sm:border-gray-200 sm:shadow-[0_18px_60px_rgba(15,23,42,0.18)] sm:dark:border-white/10 sm:dark:shadow-[0_24px_70px_rgba(0,0,0,0.55)]"
+                className="absolute inset-0 z-10 animate-[menu-in_120ms_cubic-bezier(0.22,1,0.36,1)] rounded-xl bg-[var(--chat-popover-bg)] p-1.5 sm:inset-auto sm:bottom-[-7px] sm:left-[calc(100%+6px)] sm:w-60 sm:border sm:border-black/[0.08] sm:shadow-[0_12px_36px_rgba(15,23,42,0.14),0_2px_8px_rgba(15,23,42,0.05)] sm:dark:border-white/[0.1] sm:dark:shadow-[0_18px_48px_rgba(0,0,0,0.54)]"
                 onMouseEnter={cancelToolsClose}
                 onMouseLeave={scheduleToolsClose}
                 role="menu"

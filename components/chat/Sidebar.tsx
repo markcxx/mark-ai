@@ -50,8 +50,8 @@ function SessionSkeletonList() {
   return (
     <div className="flex flex-col gap-0.5">
       {Array.from({ length: 3 }).map((_, index) => (
-        <div className="flex h-11 items-center rounded-lg px-3 md:h-10" key={index}>
-          <div className="h-4 w-3/4 animate-pulse rounded-md bg-gray-200/70 dark:bg-gray-700/70" />
+        <div className="flex h-11 items-center rounded-lg px-2.5 md:h-9" key={index}>
+          <div className="h-3.5 w-3/4 animate-pulse rounded bg-black/[0.06] dark:bg-white/[0.08]" />
         </div>
       ))}
     </div>
@@ -176,7 +176,7 @@ export function Sidebar({
     <>
       <aside
         className={cn(
-          "absolute inset-y-0 left-0 z-40 flex h-full max-w-[86vw] shrink-0 flex-col bg-[#f8f8f8] shadow-[16px_0_40px_rgba(15,23,42,0.16)] will-change-transform dark:bg-[#000000] md:static md:z-30 md:h-full md:max-w-none md:shadow-none md:will-change-auto",
+          "absolute inset-y-0 left-0 z-40 flex h-full max-w-[86vw] shrink-0 flex-col bg-[var(--chat-app-bg)] shadow-[16px_0_40px_rgba(15,23,42,0.14)] will-change-transform dark:shadow-[16px_0_44px_rgba(0,0,0,0.5)] md:static md:z-30 md:h-full md:max-w-none md:shadow-none md:will-change-auto",
           !isResizing &&
             "transition-[width,margin,transform,opacity,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] md:duration-200",
           isOpen
@@ -186,16 +186,16 @@ export function Sidebar({
         style={isOpen ? { width } : undefined}
       >
         <div className="flex h-full w-full flex-col">
-          <div className="mb-2 flex items-center justify-between gap-2 px-4 py-4">
-            <div className="flex min-w-0 items-center gap-2.5">
-              <Image alt="MarkAI" height={32} priority src="/images/markai.svg" width={32} />
+          <div className="flex items-center justify-between gap-2 px-3.5 pb-2.5 pt-3.5">
+            <div className="flex min-w-0 items-center gap-2">
+              <Image alt="MarkAI" height={28} priority src="/images/markai.svg" width={28} />
               <div className="min-w-0">
-                <h1 className="truncate font-jakarta text-lg font-bold leading-tight text-gray-900 dark:text-gray-100">
+                <h1 className="truncate font-jakarta text-[16px] font-semibold tracking-tight leading-tight text-gray-900 dark:text-gray-100">
                   MarkAI
                 </h1>
               </div>
             </div>
-            <div className="flex shrink-0 items-center gap-1">
+            <div className="flex shrink-0 items-center gap-0.5">
               <IconButton
                 onClick={() => useUIStore.getState().setSessionSearchOpen(true)}
                 shape="rounded"
@@ -203,7 +203,7 @@ export function Sidebar({
                 aria-label="搜索会话"
                 data-markai-tooltip="搜索会话"
               >
-                <Search size={17} />
+                <Search size={16} />
               </IconButton>
               <IconButton
                 onClick={onClose}
@@ -212,32 +212,33 @@ export function Sidebar({
                 aria-label="收起侧栏"
                 data-markai-tooltip="收起侧栏"
               >
-                <PanelLeftClose size={18} />
+                <PanelLeftClose size={17} />
               </IconButton>
             </div>
           </div>
 
-          <div className="mb-4 px-3">
+          <div className="mb-2.5 px-2.5">
             <button
-              className="flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-gray-200/60 bg-white px-3 text-sm font-medium text-gray-900 shadow-sm transition-colors hover:bg-gray-50 dark:border-white/[0.08] dark:bg-[#191919] dark:text-gray-100 dark:hover:bg-white/[0.1]"
+              className="flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-black/[0.08] bg-[var(--chat-panel-bg)] px-3 text-[13.5px] font-medium text-gray-800 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-colors hover:border-black/[0.14] hover:bg-black/[0.015] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 dark:border-white/[0.09] dark:bg-white/[0.045] dark:text-gray-100 dark:shadow-none dark:hover:border-white/[0.15] dark:hover:bg-white/[0.08] md:h-9"
               onClick={onNewChat}
               type="button"
             >
-              <MessageCirclePlus size={19} />
+              <MessageCirclePlus size={16} className="text-gray-500 dark:text-gray-400" />
               <span>开启新对话</span>
             </button>
           </div>
 
-          <div className="mb-2 px-3">
-            <nav className="flex flex-col gap-1">
+          <div className="mb-2 px-2.5">
+            <nav className="flex flex-col gap-0.5">
               <Link
                 href="/rankings"
-                className="flex min-h-11 items-center gap-2 rounded-lg px-1 text-sm text-gray-700 hover:bg-[#f0f1f2] dark:text-gray-300 dark:hover:bg-gray-800/60 md:min-h-9"
+                className="group flex min-h-10 items-center gap-2.5 rounded-lg px-2.5 text-[13px] text-gray-600 transition-colors hover:bg-black/[0.045] hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 dark:text-gray-400 dark:hover:bg-white/[0.06] dark:hover:text-gray-100 md:min-h-8.5"
               >
-                <span className="flex h-7 w-7 items-center justify-center text-gray-400">
-                  <ChartNoAxesColumnIncreasing size={15} />
-                </span>
-                模型排名
+                <ChartNoAxesColumnIncreasing
+                  size={15}
+                  className="shrink-0 text-gray-400 transition-colors group-hover:text-gray-600 dark:text-gray-500 dark:group-hover:text-gray-300"
+                />
+                <span className="min-w-0 flex-1 truncate">模型排名</span>
               </Link>
               <SidebarNavItem
                 icon={Puzzle}
@@ -248,7 +249,7 @@ export function Sidebar({
           </div>
 
           <div
-            className="markai-scrollbar-auto-hide flex-1 overflow-y-auto px-3 pb-4"
+            className="markai-scrollbar-auto-hide flex-1 overflow-y-auto px-2.5 pb-4"
             onScroll={(event) => {
               const target = event.currentTarget;
               if (target.scrollHeight - target.scrollTop - target.clientHeight > 160) return;
@@ -257,21 +258,23 @@ export function Sidebar({
               }
             }}
           >
-            <div className="flex flex-col gap-4 pt-2">
+            <div className="flex flex-col gap-3 pt-1">
               {guest && (
-                <div className="mx-3 rounded-xl border border-dashed border-gray-200 px-3 py-3 dark:border-white/10">
+                <div className="mx-1 rounded-xl border border-dashed border-black/[0.1] px-3 py-3 dark:border-white/[0.1]">
                   <p className="flex items-center gap-1.5 text-xs font-medium text-gray-700 dark:text-gray-200">
-                    <History className="text-gray-400" size={14} />
+                    <History className="text-gray-400 dark:text-gray-500" size={14} />
                     历史对话
                   </p>
-                  <p className="mt-1 text-xs leading-5 text-gray-400">
+                  <p className="mt-1 text-xs leading-5 text-gray-400 dark:text-gray-500">
                     登录后自动保存每一次对话，并在不同设备间同步。
                   </p>
                 </div>
               )}
               {!guest && isLoadingSessions && <SessionSkeletonList />}
               {!guest && !isLoadingSessions && sessions.length === 0 && (
-                <div className="px-3 py-2 text-sm text-gray-400">暂无历史对话</div>
+                <div className="px-2.5 py-2 text-xs text-gray-400 dark:text-gray-500">
+                  暂无历史对话
+                </div>
               )}
               {groupedSessions.map((group) => {
                 const collapsed = collapsedGroups.includes(group.key);
@@ -302,25 +305,25 @@ export function Sidebar({
             </div>
           </div>
 
-          <div className="mt-auto border-t border-gray-200/50 p-3 dark:border-gray-700/50">
+          <div className="mt-auto border-t border-black/[0.06] p-2.5 dark:border-white/[0.07]">
             {guest ? (
-              <div className="rounded-xl border border-gray-200/80 bg-[var(--chat-panel-bg)] p-3 dark:border-white/[0.08]">
+              <div className="rounded-xl border border-black/[0.07] bg-[var(--chat-panel-bg)] p-3 dark:border-white/[0.08]">
                 <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">
                   开始使用 MarkAI
                 </p>
-                <p className="mt-0.5 text-xs leading-5 text-gray-400">
+                <p className="mt-0.5 text-xs leading-5 text-gray-400 dark:text-gray-500">
                   免费注册即可对话，同步会话、文件与设置
                 </p>
                 <div className="mt-3 grid grid-cols-2 gap-2">
                   <button
-                    className="min-h-10 rounded-lg border border-gray-200 text-sm font-medium text-gray-800 transition-colors hover:bg-gray-50 md:min-h-9 dark:border-white/15 dark:text-gray-100 dark:hover:bg-white/[0.05]"
+                    className="min-h-10 rounded-lg border border-black/[0.1] text-sm font-medium text-gray-800 transition-colors hover:bg-black/[0.03] md:min-h-9 dark:border-white/[0.12] dark:text-gray-100 dark:hover:bg-white/[0.05]"
                     onClick={onSignIn}
                     type="button"
                   >
                     登录
                   </button>
                   <button
-                    className="flex min-h-10 items-center justify-center rounded-lg bg-gray-900 text-sm font-medium text-white transition-colors hover:bg-gray-700 md:min-h-9 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-200"
+                    className="flex min-h-10 items-center justify-center rounded-lg bg-primary text-sm font-medium text-[var(--color-on-primary)] transition-opacity hover:opacity-90 md:min-h-9"
                     onClick={requestGuestRegister}
                     type="button"
                   >

@@ -9,7 +9,7 @@ import {
   ImageDown,
   Link2,
   LogIn,
-  MoreVertical,
+  MoreHorizontal,
   PanelLeftOpen,
   PencilLine,
   Share2,
@@ -116,44 +116,55 @@ export function TopHeader({
 
   return (
     <>
-      <header className="sticky top-0 z-20 flex h-14 w-full items-center justify-between bg-[var(--chat-header-bg)] px-2 backdrop-blur-md md:h-16 md:px-6">
-        <div className="flex min-w-0 items-center">
+      <header className="sticky top-0 z-20 flex h-12 w-full shrink-0 items-center justify-between gap-2 border-b border-black/[0.05] bg-[var(--chat-header-bg)] px-2.5 backdrop-blur-md dark:border-white/[0.06] md:h-[52px] md:px-4">
+        <div className="flex min-w-0 flex-1 items-center gap-1">
           {!isSidebarOpen && (
-            <IconButton className="mr-2" onClick={onOpenSidebar} title="展开侧栏">
-              <PanelLeftOpen size={18} />
+            <IconButton
+              aria-label="展开侧栏"
+              data-markai-tooltip="展开侧栏"
+              onClick={onOpenSidebar}
+              shape="rounded"
+              size="sm"
+            >
+              <PanelLeftOpen size={17} />
             </IconButton>
           )}
 
-          <div className="relative flex min-w-0 items-center gap-1" ref={menuRef}>
+          <div className="relative flex min-w-0 flex-1 items-center gap-1" ref={menuRef}>
             {editingTitle ? (
               <InlineTextEdit
-                className="h-9 max-w-[42vw] text-base font-semibold md:max-w-[52vw]"
+                className="h-8 min-w-0 flex-1 max-w-[360px] text-[14.5px] font-medium"
                 onCancel={() => setEditingTitle(false)}
                 onChange={setDraftTitle}
                 onSave={saveTitle}
                 value={draftTitle}
               />
             ) : (
-              <h2 className="max-w-[42vw] truncate px-2 text-base font-semibold text-gray-900 dark:text-gray-100 md:max-w-[52vw] md:px-3">
+              <h2 className="min-w-0 truncate px-1.5 text-[14.5px] font-medium text-gray-900 dark:text-gray-100 md:px-2">
                 {title}
               </h2>
             )}
 
             {!onSignIn && (
               <IconButton
+                active={menuOpen}
+                aria-expanded={menuOpen}
+                aria-haspopup="menu"
+                aria-label="会话操作"
+                data-markai-tooltip="会话操作"
                 onClick={() => {
                   setShareMenuOpen(false);
                   setMenuOpen((open) => !open);
                 }}
+                shape="rounded"
                 size="sm"
-                title="会话操作"
               >
-                <MoreVertical size={17} />
+                <MoreHorizontal size={16} />
               </IconButton>
             )}
 
             {menuOpen && !onSignIn && (
-              <DropdownSurface className="absolute left-0 top-11 w-56">
+              <DropdownSurface className="absolute left-0 top-[calc(100%+6px)] w-52">
                 <MenuAction
                   icon={Sparkles}
                   label="智能重命名"
@@ -187,7 +198,7 @@ export function TopHeader({
                   onClick={toggleWideChatMode}
                 />
 
-                <div className="my-1 h-px bg-gray-100 dark:bg-white/10" />
+                <div className="my-1 h-px bg-black/[0.06] dark:bg-white/[0.08]" />
                 <MenuAction
                   danger
                   icon={Trash2}
@@ -202,23 +213,23 @@ export function TopHeader({
           </div>
         </div>
 
-        <div className="flex items-center gap-1 md:gap-2">
+        <div className="flex shrink-0 items-center gap-1">
           <ThemeToggle />
           {onSignIn ? (
             <div className="flex items-center gap-1.5">
               <button
-                className="hidden h-9 items-center rounded-lg px-3 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-100 sm:inline-flex dark:text-gray-200 dark:hover:bg-white/[0.07]"
+                className="hidden h-8 items-center rounded-lg px-2.5 text-[13px] font-medium text-gray-600 transition-colors hover:bg-black/[0.05] hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 sm:inline-flex dark:text-gray-300 dark:hover:bg-white/[0.07] dark:hover:text-white"
                 onClick={onSignIn}
                 type="button"
               >
                 登录
               </button>
               <button
-                className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-gray-900 px-3.5 text-sm font-medium text-white transition-colors hover:bg-gray-700 md:h-9 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-200"
+                className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-primary px-3 text-[13px] font-medium text-[var(--color-on-primary)] transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 md:h-8"
                 onClick={() => (window.innerWidth < 640 ? onSignIn() : requestGuestRegister())}
                 type="button"
               >
-                <LogIn className="sm:hidden" size={16} />
+                <LogIn className="sm:hidden" size={15} />
                 <span className="sm:hidden">登录</span>
                 <span className="hidden sm:inline">免费注册</span>
               </button>
@@ -226,17 +237,23 @@ export function TopHeader({
           ) : (
             <div className="relative" ref={shareMenuRef}>
               <IconButton
+                active={shareMenuOpen}
+                aria-expanded={shareMenuOpen}
+                aria-haspopup="menu"
+                aria-label="分享与导出"
+                data-markai-tooltip="分享与导出"
                 onClick={() => {
                   setMenuOpen(false);
                   setShareMenuOpen((open) => !open);
                 }}
-                title="分享与导出"
+                shape="rounded"
+                size="sm"
               >
-                <Share2 size={20} />
+                <Share2 size={16} />
               </IconButton>
 
               {shareMenuOpen && (
-                <DropdownSurface className="absolute right-0 top-11 w-48">
+                <DropdownSurface className="absolute right-0 top-[calc(100%+6px)] w-44">
                   {activeSession && (
                     <MenuAction
                       icon={Link2}
