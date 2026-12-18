@@ -4,6 +4,7 @@ import { AppDialog } from "@/components/ui/AppDialog";
 import { AppInput } from "@/components/ui/AppInput";
 import { ToggleSwitch } from "@/components/ui/ToggleSwitch";
 import { AppSelect } from "@/components/ui/AppSelect";
+import { SettingsButton } from "./SettingsPrimitives";
 
 export function ModelDiscoveryDialog({
   models,
@@ -72,6 +73,7 @@ export function ModelDiscoveryDialog({
           <AppSelect
             aria-label="模型目录页码"
             size="small"
+            style={{ width: 96 }}
             value={page}
             options={Array.from({ length: pages }, (_, index) => ({
               value: index + 1,
@@ -81,14 +83,14 @@ export function ModelDiscoveryDialog({
           />
         </div>
         {!readOnly && (
-          <button
-            type="button"
+          <SettingsButton
+            className="w-full"
             disabled={!chosen.size || chosen.size > 100}
             onClick={() => onApply([...chosen])}
-            className="w-full rounded-lg bg-primary py-2 text-sm text-white disabled:opacity-40"
+            primary
           >
             确认选择
-          </button>
+          </SettingsButton>
         )}
       </div>
     </AppDialog>

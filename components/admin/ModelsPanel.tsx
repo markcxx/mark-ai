@@ -17,12 +17,14 @@ import {
   AdminFilterTabs,
   AdminLoading,
   AdminPagination,
+  AdminRefresh,
   AdminSearch,
   AdminSurface,
   AdminToolbar,
   adminRow,
   adminTd,
   adminTh,
+  adminThead,
 } from "./AdminPrimitives";
 import {
   baseQuota,
@@ -233,9 +235,6 @@ export function ModelsPanel() {
     [models],
   );
 
-  if (loading) return <AdminLoading rows={8} />;
-  if (error) return <AdminError message={error} onRetry={() => setRetry((v) => v + 1)} />;
-
   const search = keyword.trim().toLowerCase();
   const filtered = models.filter((m) => {
     const state = priceState(m.pricing);
@@ -265,7 +264,9 @@ export function ModelsPanel() {
   return (
     <>
       <AdminSurface>
-        <AdminToolbar>
+        <AdminToolbar
+          actions={<AdminRefresh loading={loading} onClick={() => setRetry((v) => v + 1)} />}
+        >
           <AdminSearch
             label="搜索模型"
             onChange={resetPage(setKeyword)}
@@ -274,7 +275,7 @@ export function ModelsPanel() {
           />
           <AppSelect
             aria-label="按模型原厂筛选"
-            classNames={{ trigger: "min-h-10 md:min-h-9" }}
+            classNames={{ trigger: "min-h-10 md:min-h-8" }}
             onChange={resetPage(setDeveloper)}
             options={[
               { value: "", label: "全部原厂" },
@@ -297,7 +298,11 @@ export function ModelsPanel() {
           />
         </AdminToolbar>
 
-        {!filtered.length ? (
+        {loading ? (
+          <AdminLoading rows={8} />
+        ) : error ? (
+          <AdminError message={error} onRetry={() => setRetry((v) => v + 1)} />
+        ) : !filtered.length ? (
           <AdminEmpty
             description={
               models.length ? "调整搜索词或筛选条件后再试" : "在环境配置中添加模型后显示"
@@ -308,7 +313,7 @@ export function ModelsPanel() {
           <>
             <div className="hidden overflow-x-auto md:block">
               <table className="w-full min-w-[960px] text-sm">
-                <thead>
+                <thead className={adminThead}>
                   <tr>
                     <th className={adminTh}>模型</th>
                     <th className={adminTh}>
@@ -462,8 +467,8 @@ export function ModelsPanel() {
                       <PriceStateBadge pricing={model.pricing} />
                     </div>
                     <div className="mt-2 flex items-center justify-between pl-11">
-                      <label className="flex min-h-10 items-center gap-1 text-xs text-gray-500">
-                        <Sparkles size={13} className={isNew ? "text-amber-500" : undefined} />
+                      <label className="flex min-h-10 items-center gap-1.5 text-xs text-gray-500">
+                        <Sparkles className="text-gray-400" size={13} />
                         上新标记
                         <ToggleSwitch
                           aria-label={`${modelName(model)} 上新标记`}

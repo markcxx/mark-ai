@@ -21,6 +21,7 @@ import {
   adminRow,
   adminTd,
   adminTh,
+  adminThead,
   formatBytes,
   formatDateTime,
   StatusBadge,
@@ -185,7 +186,7 @@ export function UsersPanel() {
     <div className="w-[calc(50%-4px)] shrink-0 sm:w-32">
       <AppSelect<string>
         aria-label={label}
-        classNames={{ trigger: "min-h-10 md:min-h-9" }}
+        classNames={{ trigger: "min-h-10 md:min-h-8" }}
         onChange={(next) => {
           setter(next);
           setPage(1);
@@ -283,7 +284,7 @@ export function UsersPanel() {
           <>
             <div className="hidden overflow-x-auto md:block">
               <table className="w-full min-w-[1080px] text-sm">
-                <thead>
+                <thead className={adminThead}>
                   <tr>
                     <th className={cn(adminTh, "w-10 pr-0")}>
                       <AdminCheckbox

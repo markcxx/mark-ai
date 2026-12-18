@@ -1,8 +1,9 @@
 "use client";
+
 import { BadgeCheck } from "lucide-react";
-import { ProviderBrandIcon } from "../ModelBrandIcon";
-import { ToggleSwitch } from "@/components/ui/ToggleSwitch";
 import AppImage from "@/components/ui/AppImage";
+import { ToggleSwitch } from "@/components/ui/ToggleSwitch";
+import { ProviderBrandIcon } from "../ModelBrandIcon";
 
 export function ProviderWordmark({
   name,
@@ -18,19 +19,22 @@ export function ProviderWordmark({
       {provider === "markai" ? (
         <AppImage
           alt="MarkAI"
+          height={large ? 28 : 22}
           src="/images/markai.svg"
-          width={large ? 32 : 24}
-          height={large ? 32 : 24}
+          width={large ? 28 : 22}
         />
       ) : (
-        <ProviderBrandIcon name={name} provider={provider} size={large ? 32 : 24} />
+        <ProviderBrandIcon name={name} provider={provider} size={large ? 28 : 22} />
       )}
-      <span className={`${large ? "text-2xl" : "text-base"} truncate font-jakarta font-semibold`}>
+      <span
+        className={`${large ? "text-xl" : "text-sm"} truncate font-jakarta font-semibold text-gray-900 dark:text-gray-100`}
+      >
         {name}
       </span>
     </span>
   );
 }
+
 function BrandProviderCard({
   description,
   onSelect,
@@ -39,21 +43,26 @@ function BrandProviderCard({
   onSelect: () => void;
 }) {
   return (
-    <article className="markai-provider-brand-card min-h-[172px] min-w-0 rounded-xl border border-black/[0.06] bg-white p-4 transition-colors hover:border-black/15 dark:border-white/10 dark:bg-[#111214] dark:hover:border-white/25">
+    <article className="min-h-[164px] min-w-0 rounded-xl border border-gray-200/90 bg-[var(--chat-panel-bg)] p-4 transition-colors hover:border-gray-300 dark:border-white/[0.1] dark:hover:border-white/20">
       <button
-        type="button"
-        onClick={onSelect}
-        className="flex h-full w-full flex-col items-start justify-start text-left"
         aria-label="查看 MarkAI 服务"
+        className="flex h-full w-full flex-col items-start justify-between text-left"
+        onClick={onSelect}
+        type="button"
       >
-        <span className="flex items-center gap-2">
-          <ProviderWordmark name="MarkAI" provider="markai" />
-          <BadgeCheck size={16} className="shrink-0 text-emerald-600" aria-label="站点官方服务" />
-        </span>
-        <p className="mt-5 min-h-11 text-sm leading-[22px] text-gray-500 dark:text-gray-400">
-          {description}
-        </p>
-        <span className="block h-10" aria-hidden="true" />
+        <div className="w-full">
+          <div className="flex items-center justify-between gap-2">
+            <ProviderWordmark name="MarkAI" provider="markai" />
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-emerald-50 px-1.5 py-0.5 text-[11px] font-medium text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400">
+              <BadgeCheck aria-hidden="true" size={12} />
+              官方服务
+            </span>
+          </div>
+          <p className="mt-3 line-clamp-3 text-xs leading-5 text-gray-500 dark:text-gray-400">
+            {description}
+          </p>
+        </div>
+        <span className="mt-4 text-xs text-gray-400">由站点管理员维护</span>
       </button>
     </article>
   );
@@ -78,18 +87,18 @@ export function ProviderCard({
 }) {
   if (id === "markai") return <BrandProviderCard description={description} onSelect={onSelect} />;
   return (
-    <article className="min-h-[172px] min-w-0 rounded-xl border border-black/[0.06] bg-white p-4 transition-colors hover:border-black/15 dark:border-white/10 dark:bg-[#111214] dark:hover:border-white/25">
-      <button type="button" onClick={onSelect} className="block w-full text-left">
+    <article className="flex min-h-[164px] min-w-0 flex-col justify-between rounded-xl border border-gray-200/80 bg-[var(--chat-panel-bg)] p-4 transition-colors hover:border-gray-300 dark:border-white/[0.08] dark:hover:border-white/20">
+      <button className="block w-full text-left" onClick={onSelect} type="button">
         <ProviderWordmark name={name} provider={id} />
         <p
-          className="mt-3 line-clamp-2 min-h-11 text-sm leading-[22px] text-gray-500 dark:text-gray-400"
+          className="mt-3 line-clamp-2 min-h-10 text-xs leading-5 text-gray-500 dark:text-gray-400"
           data-markai-tooltip={description}
         >
           {description}
         </p>
       </button>
-      <div className="mb-4 mt-5 border-t border-[var(--settings-divider)]" />
-      <div className="flex justify-end">
+      <div className="mt-4 flex items-center justify-between border-t border-gray-100 pt-3 dark:border-white/[0.06]">
+        <span className="text-[11px] text-gray-400">{enabled ? "已启用" : "未启用"}</span>
         <ToggleSwitch
           aria-label={`启用 ${name}`}
           checked={enabled}

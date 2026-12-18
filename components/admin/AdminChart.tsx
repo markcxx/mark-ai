@@ -2,7 +2,6 @@
 
 import type { EChartsOption } from "echarts";
 import type { EChartsType } from "echarts/core";
-import { Loader2 } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
@@ -79,12 +78,15 @@ export function AdminChart({
     >
       <div className="h-full w-full" ref={containerRef} />
       {loading && (
-        <div className="absolute inset-0 flex items-center justify-center bg-white/70 text-gray-400 dark:bg-[var(--chat-input-bg)]/70">
-          <Loader2 className="animate-spin" size={18} />
-        </div>
+        <div
+          aria-busy="true"
+          aria-label="正在加载图表"
+          className="absolute inset-0 animate-pulse rounded-lg bg-gray-100/75 dark:bg-white/[0.04]"
+          role="status"
+        />
       )}
       {failed && (
-        <div className="absolute inset-0 flex items-center justify-center text-sm text-gray-400">
+        <div className="absolute inset-0 flex items-center justify-center rounded-lg border border-dashed border-gray-200 text-xs text-gray-400 dark:border-white/[0.08]">
           图表加载失败
         </div>
       )}

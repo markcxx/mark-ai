@@ -11,6 +11,7 @@ import {
   AdminError,
   AdminFilterTabs,
   AdminLoading,
+  AdminPagination,
   AdminRefresh,
   AdminRowMenu,
   AdminSearch,
@@ -20,10 +21,12 @@ import {
   adminRow,
   adminTd,
   adminTh,
+  adminThead,
   formatDateTime,
   StatusBadge,
 } from "@/components/admin/AdminPrimitives";
 import { AppDialog } from "@/components/ui/AppDialog";
+import { AppTextArea } from "@/components/ui/AppInput";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { cn } from "@/lib/utils";
 
@@ -52,6 +55,9 @@ export function WaitlistPanel() {
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("all");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
+  const [total, setTotal] = useState(0);
   const [selected, setSelected] = useState<WaitlistEntry>();
   const [reviewNote, setReviewNote] = useState("");
   const [actionLoading, setActionLoading] = useState(false);
@@ -66,20 +72,21 @@ export function WaitlistPanel() {
     setLoading(true);
     setError("");
     try {
-      const params = new URLSearchParams({ limit: "100" });
+      const params = new URLSearchParams({ limit: String(pageSize), page: String(page) });
       if (search.trim()) params.set("search", search.trim());
       if (status !== "all") params.set("status", status);
       const response = await fetch(`/api/admin/waitlist?${params}`, { cache: "no-store" });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "等候名单加载失败");
       setEntries(data.entries || []);
+      setTotal(Number(data.total || 0));
       setSelectedIds([]);
     } catch (loadError) {
       setError(loadError instanceof Error ? loadError.message : "等候名单加载失败");
     } finally {
       setLoading(false);
     }
-  }, [search, status]);
+  }, [page, pageSize, search, status]);
 
   useEffect(() => void load(), [load]);
 
@@ -129,7 +136,8 @@ export function WaitlistPanel() {
       if (deleting) {
         toast.success(`已删除 ${data.deleted} 条等候名单记录`);
         setQuickAction(undefined);
-        await load();
+        if (page > 1 && entries.length <= quickAction.ids.length) setPage(page - 1);
+        else await load();
         return;
       }
       const suffix = [
@@ -194,13 +202,19 @@ export function WaitlistPanel() {
         <AdminToolbar actions={<AdminRefresh loading={loading} onClick={() => void load()} />}>
           <AdminSearch
             label="搜索等候名单"
-            onChange={setSearch}
+            onChange={(value) => {
+              setSearch(value);
+              setPage(1);
+            }}
             placeholder="搜索邮箱或姓名"
             value={search}
           />
           <AdminFilterTabs
             label="申请状态"
-            onChange={setStatus}
+            onChange={(value) => {
+              setStatus(value);
+              setPage(1);
+            }}
             options={[
               { label: "全部", value: "all" },
               { label: "待审批", value: "pending" },
@@ -239,7 +253,7 @@ export function WaitlistPanel() {
           <>
             <div className="hidden overflow-x-auto md:block">
               <table className="w-full min-w-[860px] text-sm">
-                <thead>
+                <thead className={adminThead}>
                   <tr>
                     <th className={cn(adminTh, "w-10 pr-0")}>
                       <AdminCheckbox
@@ -368,6 +382,17 @@ export function WaitlistPanel() {
                 ))}
               </ul>
             </div>
+            <AdminPagination
+              onPageChange={setPage}
+              onPageSizeChange={(size) => {
+                setPageSize(size);
+                setPage(1);
+              }}
+              page={page}
+              pageSize={pageSize}
+              total={total}
+              unit="条申请"
+            />
           </>
         )}
       </AdminSurface>
@@ -395,10 +420,10 @@ export function WaitlistPanel() {
                 </p>
               )}
             </div>
-            <label className="block text-sm font-medium">
+            <label className="block text-sm font-medium text-gray-900 dark:text-gray-100">
               审核备注
-              <textarea
-                className="mt-2 min-h-24 w-full resize-none rounded-lg border border-gray-200 bg-white p-3 text-sm outline-none focus:border-primary/50 focus:ring-2 focus:ring-primary/15 dark:border-white/10 dark:bg-[var(--chat-input-bg)]"
+              <AppTextArea
+                className="mt-2 min-h-24 resize-none"
                 maxLength={500}
                 onChange={(event) => setReviewNote(event.target.value)}
                 placeholder="选填，仅管理员可见"

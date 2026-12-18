@@ -14,54 +14,64 @@ import {
   X,
 } from "lucide-react";
 import { FloatingMenu } from "@/components/chat/FloatingMenu";
+import { AppInput } from "@/components/ui/AppInput";
 import { AppSelect } from "@/components/ui/AppSelect";
 import type { MenuItem } from "@/lib/chat/types";
 
 import { cn } from "@/lib/utils";
 
 export const adminInputClass =
-  "h-9 w-full rounded-lg border border-gray-200 bg-white px-3 text-sm outline-none transition-colors placeholder:text-gray-400 focus:border-primary/50 focus:ring-2 focus:ring-primary/15 dark:border-white/10 dark:bg-[var(--chat-input-bg)] dark:text-gray-100";
+  "h-9 w-full rounded-md border border-gray-300 bg-white px-3 text-sm text-gray-900 shadow-sm outline-none transition-[border-color,box-shadow,background-color] placeholder:text-gray-400 hover:border-gray-400 focus:border-primary/60 focus:ring-2 focus:ring-primary/15 dark:border-white/[0.16] dark:bg-white/[0.06] dark:text-gray-100 dark:shadow-none dark:placeholder:text-gray-500 dark:hover:border-white/25 dark:focus:border-white/30 dark:focus:ring-white/[0.08]";
 
 export function AdminButton({
   children,
+  className,
   compact,
   danger,
   disabled,
   loading,
   onClick,
   primary,
+  secondary,
   success,
   type = "button",
 }: {
   children: ReactNode;
+  className?: string;
   compact?: boolean;
   danger?: boolean;
   disabled?: boolean;
   loading?: boolean;
   onClick?: () => void;
   primary?: boolean;
+  secondary?: boolean;
   success?: boolean;
   type?: "button" | "submit";
 }) {
   return (
     <button
       className={cn(
-        "inline-flex h-9 items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-50",
-        compact && "gap-1 px-2",
-        primary && "bg-primary text-white hover:brightness-95",
+        "inline-flex h-10 items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 md:h-8",
+        compact && "h-9 gap-1 px-2.5 text-xs md:h-8",
+        primary &&
+          "bg-primary text-white hover:opacity-90 dark:bg-primary [html.dark[data-primary-color='black']_&]:text-gray-950",
+        secondary &&
+          "border border-gray-200/90 bg-white text-gray-700 hover:bg-gray-50 dark:border-white/[0.12] dark:bg-white/[0.04] dark:text-gray-200 dark:hover:bg-white/[0.08]",
         danger && "text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/10",
         success &&
           "text-emerald-700 hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-500/10",
         !primary &&
+          !secondary &&
           !danger &&
           !success &&
           "text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/[0.07]",
+        className,
       )}
       disabled={disabled || loading}
       onClick={onClick}
       type={type}
     >
-      {loading && <LoaderCircle className="animate-spin" size={15} />}
+      {loading && <LoaderCircle className="animate-spin" size={14} />}
       {children}
     </button>
   );
@@ -86,9 +96,9 @@ export function AdminCheckbox({
       aria-checked={indeterminate ? "mixed" : checked}
       aria-label={label}
       className={cn(
-        "flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[4px] border-[1.5px] transition-all disabled:cursor-not-allowed disabled:opacity-40",
+        "flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[5px] border-[1.5px] transition-all disabled:cursor-not-allowed disabled:opacity-40",
         active
-          ? "border-primary bg-primary text-white shadow-sm"
+          ? "border-primary bg-primary text-white shadow-sm [html.dark[data-primary-color='black']_&]:text-gray-950"
           : "border-gray-300 bg-white text-transparent hover:border-gray-500 dark:border-gray-600 dark:bg-transparent dark:hover:border-gray-400",
       )}
       disabled={disabled}
@@ -143,14 +153,23 @@ export const formatBytes = (bytes: number) => {
   return `${(bytes / 1024 ** index).toFixed(index ? 1 : 0)} ${units[index]}`;
 };
 
-export function AdminLoading({ rows = 5 }: { rows?: number }) {
+export function AdminLoading({ rows = 6 }: { rows?: number }) {
   return (
-    <div className="animate-pulse space-y-1">
+    <div
+      aria-busy="true"
+      aria-label="正在加载数据"
+      className="animate-pulse divide-y divide-gray-100 dark:divide-white/[0.06]"
+      role="status"
+    >
       {Array.from({ length: rows }).map((_, index) => (
-        <div className="flex h-14 items-center gap-4 px-4" key={index}>
-          <div className="h-8 w-8 rounded-md bg-gray-100 dark:bg-white/[0.06]" />
-          <div className="h-3 flex-1 rounded bg-gray-100 dark:bg-white/[0.06]" />
-          <div className="h-3 w-24 rounded bg-gray-100 dark:bg-white/[0.06]" />
+        <div className="flex h-[54px] items-center gap-4 px-4" key={index}>
+          <div className="h-7 w-7 shrink-0 rounded-md bg-gray-100 dark:bg-white/[0.06]" />
+          <div className="min-w-0 flex-1 space-y-1.5">
+            <div className="h-3 w-40 max-w-full rounded bg-gray-100 dark:bg-white/[0.06]" />
+            <div className="h-2.5 w-24 max-w-full rounded bg-gray-100/80 dark:bg-white/[0.04]" />
+          </div>
+          <div className="hidden h-3 w-20 rounded bg-gray-100 sm:block dark:bg-white/[0.06]" />
+          <div className="h-3 w-16 rounded bg-gray-100 dark:bg-white/[0.06]" />
         </div>
       ))}
     </div>
@@ -159,10 +178,10 @@ export function AdminLoading({ rows = 5 }: { rows?: number }) {
 
 export function AdminError({ message, onRetry }: { message: string; onRetry: () => void }) {
   return (
-    <div className="flex min-h-48 flex-col items-center justify-center px-5 text-center">
+    <div className="flex min-h-52 flex-col items-center justify-center px-5 py-10 text-center">
       <p className="text-sm text-gray-500 dark:text-gray-400">{message}</p>
       <div className="mt-3">
-        <AdminButton onClick={onRetry}>
+        <AdminButton onClick={onRetry} secondary>
           <RefreshCw size={14} /> 重新加载
         </AdminButton>
       </div>
@@ -170,12 +189,12 @@ export function AdminError({ message, onRetry }: { message: string; onRetry: () 
   );
 }
 
-/** Bordered white work surface used by every list panel. */
+/** Single-layer bordered white work surface used by admin panels. */
 export function AdminSurface({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <section
       className={cn(
-        "min-w-0 overflow-hidden rounded-xl border border-gray-200/70 bg-[var(--chat-panel-bg)] dark:border-white/[0.07]",
+        "min-w-0 overflow-hidden rounded-xl border border-gray-200/80 bg-[var(--chat-panel-bg)] dark:border-white/[0.08]",
         className,
       )}
     >
@@ -197,7 +216,7 @@ export function AdminToolbar({
   return (
     <div
       className={cn(
-        "flex flex-wrap items-center gap-2 border-b border-gray-100 px-3 py-3 md:px-4 dark:border-white/[0.06]",
+        "flex flex-wrap items-center gap-2 border-b border-gray-200/70 px-3 py-2.5 md:px-4 dark:border-white/[0.07]",
         className,
       )}
     >
@@ -219,15 +238,15 @@ export function AdminSearch({
   label: string;
 }) {
   return (
-    <div className="relative min-w-0 flex-1 basis-56 md:max-w-80">
+    <div className="relative min-w-0 flex-1 basis-52 md:max-w-72">
       <Search
         aria-hidden="true"
         className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
-        size={15}
+        size={14}
       />
-      <input
+      <AppInput
         aria-label={label}
-        className={cn(adminInputClass, "h-10 pl-9 pr-8 md:h-9")}
+        className="h-10 pl-9 pr-8 md:h-8"
         onChange={(event) => onChange(event.target.value)}
         placeholder={placeholder}
         type="search"
@@ -236,11 +255,12 @@ export function AdminSearch({
       {value && (
         <button
           aria-label="清空搜索"
-          className="absolute right-1 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
+          className="absolute right-1 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
+          data-markai-tooltip="清空搜索"
           onClick={() => onChange("")}
           type="button"
         >
-          <X size={14} />
+          <X size={13} />
         </button>
       )}
     </div>
@@ -286,7 +306,7 @@ export function AdminFilterTabs<Value extends string>({
       <div className="w-32 shrink-0 lg:hidden">
         <AppSelect<Value>
           aria-label={label}
-          classNames={{ trigger: "min-h-10 md:min-h-9" }}
+          classNames={{ trigger: "min-h-10 md:min-h-8" }}
           onChange={onChange}
           options={options.map((option) => ({
             value: option.value,
@@ -351,11 +371,14 @@ export function AdminEmpty({
   );
 }
 
-/** Table header cell with consistent spacing. */
-export const adminTh = "whitespace-nowrap px-4 py-2.5 text-left text-xs font-normal text-gray-400";
-export const adminTd = "px-4 py-3 align-middle";
+/** Table styles shared across all admin list views. */
+export const adminThead =
+  "border-b border-gray-200/70 bg-gray-50/70 dark:border-white/[0.07] dark:bg-white/[0.025]";
+export const adminTh =
+  "whitespace-nowrap px-4 py-2.5 text-left text-xs font-medium text-gray-500 dark:text-gray-400";
+export const adminTd = "px-4 py-3 align-middle text-sm";
 export const adminRow =
-  "border-t border-gray-100 transition-colors hover:bg-gray-50/80 dark:border-white/[0.05] dark:hover:bg-white/[0.03]";
+  "border-t border-gray-100 transition-colors hover:bg-gray-50/70 first:border-t-0 dark:border-white/[0.06] dark:hover:bg-white/[0.025]";
 
 export function AdminPagination({
   page,
@@ -445,7 +468,7 @@ export function AdminRefresh({ loading, onClick }: { loading?: boolean; onClick:
   return (
     <button
       aria-label="刷新"
-      className="flex h-10 w-10 items-center justify-center rounded-md text-gray-500 hover:bg-gray-100 hover:text-gray-800 md:h-9 md:w-9 dark:text-gray-400 dark:hover:bg-white/[0.07] dark:hover:text-gray-200"
+      className="flex h-10 w-10 items-center justify-center rounded-md text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-800 md:h-8 md:w-8 dark:text-gray-400 dark:hover:bg-white/[0.07] dark:hover:text-gray-200"
       data-markai-tooltip="刷新"
       onClick={onClick}
       type="button"

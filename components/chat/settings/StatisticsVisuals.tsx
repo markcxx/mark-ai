@@ -14,7 +14,7 @@ import {
   type StatMetric,
 } from "@/lib/settings/statistics";
 import { cn } from "@/lib/utils";
-import { SettingsDivider, SettingsGroup } from "./SettingsPrimitives";
+import { SettingsButton, SettingsDivider, SettingsGroup } from "./SettingsPrimitives";
 
 export const formatStat = (value: number | null) =>
   value === null ? "—" : new Intl.NumberFormat("zh-CN").format(value);
@@ -338,13 +338,9 @@ export function StatisticsOverviewPanel({ data }: { data: StatisticsOverview }) 
               description={`${compactStat(data.metrics.tokens.value)} Tokens`}
             />
           </div>
-          <button
-            type="button"
-            onClick={copy}
-            className="w-full rounded-lg bg-primary px-4 py-2 text-sm text-white"
-          >
+          <SettingsButton className="w-full" onClick={copy} primary>
             复制统计摘要
-          </button>
+          </SettingsButton>
         </div>
       </AppDialog>
     </SettingsGroup>

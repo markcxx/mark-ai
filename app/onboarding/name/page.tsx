@@ -47,7 +47,7 @@ export default function NameOnboardingPage() {
     >
       <label className="block text-sm font-medium text-gray-700 dark:text-gray-200">
         你的昵称
-        <div className="mt-2 flex items-center rounded-lg border border-gray-200 bg-white px-3 focus-within:border-blue-400 focus-within:ring-2 focus-within:ring-blue-500/10 dark:border-white/10 dark:bg-white/[0.04]">
+        <div className="mt-2 flex items-center rounded-lg border border-gray-200 bg-white px-3 transition-[border-color,box-shadow] focus-within:border-primary/60 focus-within:ring-2 focus-within:ring-primary/15 dark:border-white/15 dark:bg-white/[0.05] dark:focus-within:border-white/30 dark:focus-within:ring-white/[0.08]">
           <Sparkles className="mr-3 shrink-0 text-gray-400" size={20} />
           <input
             autoFocus

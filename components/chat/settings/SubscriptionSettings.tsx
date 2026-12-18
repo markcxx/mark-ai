@@ -22,32 +22,34 @@ export function SubscriptionSettings({
           </SettingRow>
         </SettingsGroup>
         <div className="grid gap-4 sm:grid-cols-2">
-          <div className="rounded-xl border border-gray-200 p-5 dark:border-white/10">
-            <p className="text-sm font-semibold">当前工作空间</p>
-            <p className="mt-2 text-xs leading-6 text-gray-500">继续使用现有账户权限与模型配置。</p>
-            <ul className="my-5 space-y-3 text-sm text-gray-600 dark:text-gray-300">
+          <div className="rounded-xl border border-gray-200/80 bg-[var(--chat-panel-bg)] p-5 dark:border-white/[0.08]">
+            <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">当前工作空间</p>
+            <p className="mt-1.5 text-xs leading-5 text-gray-500 dark:text-gray-400">
+              继续使用现有账户权限与模型配置。
+            </p>
+            <ul className="my-5 space-y-2.5 text-sm text-gray-600 dark:text-gray-300">
               {["对话与历史记录", "个人模型服务配置", "文件与技能工具", "外观与个性化设置"].map(
                 (text) => (
                   <li className="flex items-center gap-2" key={text}>
-                    <Check size={14} />
+                    <Check className="shrink-0 text-gray-400" size={14} />
                     {text}
                   </li>
                 ),
               )}
             </ul>
-            <SettingsButton disabled className="w-full">
+            <SettingsButton className="w-full" disabled>
               当前服务
             </SettingsButton>
           </div>
-          <div className="rounded-xl border border-gray-200 p-5 dark:border-white/10">
-            <p className="text-sm font-semibold">付费订阅</p>
-            <p className="mt-2 text-xs leading-6 text-gray-500">
+          <div className="rounded-xl border border-gray-200/80 bg-[var(--chat-panel-bg)] p-5 dark:border-white/[0.08]">
+            <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">付费订阅</p>
+            <p className="mt-1.5 text-xs leading-5 text-gray-500 dark:text-gray-400">
               套餐、价格与权益尚未公布。开放后可在此查看并升级。
             </p>
             <div className="flex min-h-36 items-center justify-center text-gray-300 dark:text-gray-600">
-              <CreditCard size={36} strokeWidth={1.3} />
+              <CreditCard size={34} strokeWidth={1.3} />
             </div>
-            <SettingsButton disabled className="w-full">
+            <SettingsButton className="w-full" disabled>
               暂未开放
             </SettingsButton>
           </div>

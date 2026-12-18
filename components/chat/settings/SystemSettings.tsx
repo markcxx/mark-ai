@@ -15,35 +15,35 @@ export function AdvancedSettings() {
   const [confirm, setConfirm] = useState(false);
   return (
     <>
-      <SettingsGroup title="工作区布局">
-        <SettingRow title="侧栏默认宽度" description="单位：像素">
+      <SettingsGroup collapsibleOnMobile title="工作区布局">
+        <SettingRow title="侧栏默认宽度" description="单位：像素（220～380）">
           <AppNumberInput
             aria-label="侧栏默认宽度"
-            min={220}
+            className="w-28"
             max={380}
+            min={220}
+            onChange={(value) => update({ sidebarWidth: Number(value ?? 260) })}
             value={general.sidebarWidth}
-            onChange={(value) => update({ sidebarWidth: Number(value) })}
-            style={{ width: 110 }}
           />
         </SettingRow>
-        <SettingRow title="预览面板默认宽度" description="占工作区的百分比">
+        <SettingRow title="预览面板默认宽度" description="占工作区的百分比（30%～70%）">
           <AppNumberInput
             aria-label="预览面板默认宽度"
-            min={30}
+            className="w-28"
             max={70}
+            min={30}
+            onChange={(value) => update({ previewWidth: Number(value ?? 50) })}
             value={general.previewWidth}
-            onChange={(value) => update({ previewWidth: Number(value) })}
-            style={{ width: 110 }}
           />
         </SettingRow>
       </SettingsGroup>
-      <SettingsGroup title="恢复默认">
+      <SettingsGroup collapsibleOnMobile title="恢复默认">
         <SettingRow
           title="重置个人偏好"
           description="恢复外观、对话、语音和个性化设置，不删除会话、文件或模型服务配置"
         >
           <SettingsButton
-            className="text-red-600 dark:text-red-400"
+            danger
             disabled={saveState === "saving"}
             onClick={() => setConfirm(true)}
           >
@@ -84,8 +84,8 @@ export function AboutSettings() {
           MarkAI 是一个面向个人的 AI
           效能工作空间，将多模型对话、联网检索、文件处理与任务工具集中在同一个界面。
         </p>
-        <div className="my-5 border-t border-gray-200 dark:border-white/10" />
-        <div className="grid grid-cols-2 gap-2">
+        <div className="my-5 border-t border-gray-200/70 dark:border-white/[0.07]" />
+        <div className="grid grid-cols-2 gap-2.5">
           {[
             { label: "项目源码", href: "https://github.com/markcxx/mark-ai", icon: Github },
             { label: "使用文档", href: "https://github.com/markcxx/mark-ai#readme", icon: Globe },
@@ -95,14 +95,14 @@ export function AboutSettings() {
               href={item.href}
               target="_blank"
               rel="noreferrer"
-              className="flex min-h-20 flex-col items-center justify-center gap-2 rounded-lg border border-gray-200 text-sm text-gray-600 transition-colors hover:bg-gray-50 dark:border-white/10 dark:text-gray-300 dark:hover:bg-white/5"
+              className="flex min-h-20 flex-col items-center justify-center gap-2 rounded-lg border border-gray-200/80 text-sm text-gray-600 transition-colors hover:bg-gray-50 dark:border-white/[0.08] dark:text-gray-300 dark:hover:bg-white/[0.04]"
             >
-              <item.icon size={20} />
+              <item.icon className="text-gray-400" size={18} />
               {item.label}
             </a>
           ))}
         </div>
-        <div className="my-5 border-t border-gray-200 dark:border-white/10" />
+        <div className="my-5 border-t border-gray-200/70 dark:border-white/[0.07]" />
         <h4 className="mb-3 text-sm font-semibold text-gray-600 dark:text-gray-300">反馈与帮助</h4>
         <div className="flex flex-wrap gap-6 text-sm text-gray-500">
           <a

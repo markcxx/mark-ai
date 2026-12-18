@@ -146,33 +146,35 @@ export function MonthlyUsagePanel() {
               days={chart.days}
             />
           )}
-          <div className="mt-8 overflow-x-auto">
-            <table className="w-full min-w-[940px] text-left text-sm">
-              <thead className="bg-gray-50 text-xs text-gray-500 dark:bg-white/[0.025]">
+          <div className="mt-8 overflow-x-auto rounded-lg border border-gray-200/70 dark:border-white/[0.07]">
+            <table className="w-full min-w-[820px] text-left text-sm">
+              <thead className="border-b border-gray-200/70 bg-gray-50/70 text-xs text-gray-500 dark:border-white/[0.07] dark:bg-white/[0.025] dark:text-gray-400">
                 <tr>
-                  <th className="px-4 py-3 font-normal">
+                  <th className="px-4 py-2.5 font-medium">
                     <button
                       className="inline-flex items-center gap-1"
                       onClick={() => sortBy("time")}
+                      type="button"
                     >
                       时间
                       <ArrowDownUp size={12} />
                     </button>
                   </th>
-                  <th className="px-3 font-normal">类型</th>
-                  <th className="px-3 font-normal">模型</th>
-                  <th className="px-3 font-normal">
+                  <th className="px-3 py-2.5 font-medium">类型</th>
+                  <th className="px-3 py-2.5 font-medium">模型</th>
+                  <th className="px-3 py-2.5 font-medium">
                     <button
                       className="inline-flex items-center gap-1"
                       onClick={() => sortBy("tokens")}
+                      type="button"
                     >
                       Token 使用量
                       <ArrowDownUp size={12} />
                     </button>
                   </th>
-                  <th className="px-3 text-right font-normal">花费</th>
-                  <th className="px-3 text-right font-normal">tok/s</th>
-                  <th className="px-4 text-right font-normal">TTFT</th>
+                  <th className="px-3 py-2.5 text-right font-medium">花费</th>
+                  <th className="px-3 py-2.5 text-right font-medium">tok/s</th>
+                  <th className="px-4 py-2.5 text-right font-medium">TTFT</th>
                 </tr>
               </thead>
               <tbody>
@@ -184,10 +186,14 @@ export function MonthlyUsagePanel() {
                     <td className="px-3">
                       <span
                         aria-label={row.interrupted ? "已中断的对话" : "对话"}
+                        className={
+                          row.interrupted
+                            ? "inline-flex text-amber-500"
+                            : "inline-flex text-gray-400"
+                        }
                         data-markai-tooltip={row.interrupted ? "已中断的对话" : "对话"}
-                        className="inline-flex text-blue-500"
                       >
-                        {row.interrupted ? <CircleAlert size={16} /> : <MessageSquare size={16} />}
+                        {row.interrupted ? <CircleAlert size={15} /> : <MessageSquare size={15} />}
                       </span>
                     </td>
                     <td className="w-[200px] max-w-[200px] px-3">
@@ -245,6 +251,7 @@ export function MonthlyUsagePanel() {
               <AppSelect
                 aria-label="每页条数"
                 size="small"
+                style={{ width: 96 }}
                 value={pagination.pageSize}
                 options={[5, 10, 20, 50].map((n) => ({ value: n, label: `${n} 条/页` }))}
                 onChange={(pageSize) => setPagination({ page: 1, pageSize })}

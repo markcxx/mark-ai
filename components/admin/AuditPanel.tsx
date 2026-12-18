@@ -15,6 +15,7 @@ import {
   adminRow,
   adminTd,
   adminTh,
+  adminThead,
   formatDateTime,
 } from "@/components/admin/AdminPrimitives";
 import { cn } from "@/lib/utils";
@@ -182,7 +183,7 @@ export function AuditPanel() {
         <>
           <div className="hidden overflow-x-auto md:block">
             <table className="w-full min-w-[820px] text-sm">
-              <thead>
+              <thead className={adminThead}>
                 <tr>
                   <th className={cn(adminTh, "w-8 pr-0")}>
                     <span className="sr-only">展开</span>

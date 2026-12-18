@@ -317,7 +317,7 @@ export function ModelPriceDialog({
           </div>
         </label>
 
-        <div className="flex items-center justify-between gap-3 rounded-lg border border-gray-200 px-3 py-2.5 dark:border-white/10">
+        <div className="flex items-center justify-between gap-3 rounded-lg border border-gray-200/80 px-3 py-2.5 dark:border-white/[0.08]">
           <div className="min-w-0">
             <p className="text-sm font-medium">对免费版开放</p>
             <p className="mt-0.5 text-[11px] text-gray-400">
@@ -332,7 +332,7 @@ export function ModelPriceDialog({
           />
         </div>
 
-        <div className="rounded-lg border border-gray-200 dark:border-white/10">
+        <div className="rounded-lg border border-gray-200/80 dark:border-white/[0.08]">
           <div className="flex items-center justify-between border-b border-gray-100 px-3 py-2 text-xs dark:border-white/[0.06]">
             <span className="font-medium">每月可用{image ? "张数" : "消息数"}预估</span>
             {!sitePrice && (

@@ -14,16 +14,19 @@ export default function DiagramThemePreview() {
   return (
     <div className="space-y-3 pb-5">
       <div className="flex justify-end">
-        <AppSelect
-          aria-label="预览图表类型"
-          value={sample}
-          onChange={setSample}
-          options={[
-            { label: "流程图", value: "flow" },
-            { label: "时序图", value: "sequence" },
-            { label: "脑图", value: "mindmap" },
-          ]}
-        />
+        <div className="w-full sm:w-[160px]">
+          <AppSelect
+            aria-label="预览图表类型"
+            onChange={setSample}
+            options={[
+              { label: "流程图", value: "flow" },
+              { label: "时序图", value: "sequence" },
+              { label: "脑图", value: "mindmap" },
+            ]}
+            style={{ width: "100%" }}
+            value={sample}
+          />
+        </div>
       </div>
       <MermaidPreviewBlock>{samples[sample]}</MermaidPreviewBlock>
     </div>

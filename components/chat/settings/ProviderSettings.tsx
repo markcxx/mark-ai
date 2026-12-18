@@ -14,6 +14,7 @@ import {
   Video,
 } from "lucide-react";
 import { SettingsSplitView } from "./SettingsSplitView";
+import { SettingRow, SettingsButton, SettingsGroup } from "./SettingsPrimitives";
 import { ProviderCard, ProviderWordmark } from "./ProviderCard";
 import { ModelDiscoveryDialog } from "./ModelDiscoveryDialog";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -381,11 +382,7 @@ export function ProviderSettings() {
     }
   };
   const detail = selected !== null || form !== null;
-  const controlClass = "w-full lg:max-w-[360px]";
-  const rowClass =
-    "grid gap-3 border-b border-gray-100 py-4 last:border-0 dark:border-white/[0.07] lg:grid-cols-[minmax(140px,1fr)_minmax(220px,1fr)] lg:items-center lg:gap-8";
-  const buttonClass =
-    "rounded-lg border border-gray-200 px-3 py-2 text-xs font-medium transition-colors hover:bg-gray-50 disabled:opacity-40 dark:border-white/10 dark:hover:bg-white/5";
+  const controlClass = "w-full sm:w-[280px]";
   return (
     <>
       <SettingsSplitView
@@ -481,9 +478,8 @@ export function ProviderSettings() {
         ) : loadError ? (
           <div className="py-16 text-center text-sm text-gray-500">
             加载提供商失败
-            <button
-              type="button"
-              className={cn(buttonClass, "ml-3")}
+            <SettingsButton
+              className="ml-3"
               onClick={() => {
                 setLoading(true);
                 void load()
@@ -493,7 +489,7 @@ export function ProviderSettings() {
               }}
             >
               重试
-            </button>
+            </SettingsButton>
           </div>
         ) : !detail ? (
           <>
@@ -507,14 +503,14 @@ export function ProviderSettings() {
               );
               if (!group.length && category !== "enabled") return null;
               return (
-                <div className="mb-9" key={category}>
-                  <h3 className="mb-6 flex items-center gap-2 text-lg font-semibold">
+                <div className="mb-7 last:mb-0" key={category}>
+                  <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-gray-900 dark:text-gray-100">
                     {category === "enabled"
                       ? "已启用的 AI 服务商"
                       : category === "custom"
                         ? "自定义 AI 服务商"
                         : "未启用的 AI 服务商"}
-                    <span className="rounded-md bg-gray-100 px-2 py-0.5 text-xs font-normal text-gray-500 dark:bg-white/5">
+                    <span className="rounded-md bg-gray-100 px-1.5 py-0.5 font-jakarta text-xs font-normal tabular-nums text-gray-500 dark:bg-white/[0.06] dark:text-gray-400">
                       {group.length}
                     </span>
                   </h3>
@@ -575,103 +571,96 @@ export function ProviderSettings() {
                 "配置服务名称、API 地址和访问密钥，将个人模型服务接入 MarkAI。"}
             </p>
             {form ? (
-              <fieldset
-                className="rounded-lg border border-gray-200 px-4 dark:border-white/10"
-                disabled={saving || discovering}
-              >
-                <div className={rowClass}>
-                  <label htmlFor="provider-name" className="text-sm font-medium">
-                    显示名称
-                  </label>
-                  <AppInput
-                    id="provider-name"
-                    className={controlClass}
-                    value={form.name}
-                    onChange={(event) => setForm({ ...form, name: event.target.value })}
-                  />
-                </div>
-                <div className={rowClass}>
-                  <div>
-                    <label htmlFor="provider-id" className="text-sm font-medium">
-                      提供商 ID
-                    </label>
-                    <p className="mt-1 text-xs text-gray-400">用于区分不同模型服务</p>
-                  </div>
-                  <AppInput
-                    id="provider-id"
-                    className={controlClass}
-                    disabled={
-                      Boolean(currentProvider) ||
-                      templates.some((item) => item.id === form.provider)
-                    }
-                    value={form.provider}
-                    onChange={(event) =>
-                      setForm({
-                        ...form,
-                        provider: event.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-"),
-                      })
-                    }
-                  />
-                </div>
-                <div className={rowClass}>
-                  <label htmlFor="provider-runtime" className="text-sm font-medium">
-                    接口协议
-                  </label>
-                  <AppSelect<ModelRuntime>
-                    id="provider-runtime"
-                    className={controlClass}
-                    disabled={templates.some((item) => item.id === form.provider)}
-                    value={form.runtime}
-                    onChange={(runtime) => setForm({ ...form, runtime })}
-                    options={[
-                      { label: "OpenAI Chat Completions", value: "openai-compatible" },
-                      { label: "Anthropic Messages", value: "anthropic" },
-                      { label: "Google Gemini", value: "gemini" },
-                    ]}
-                  />
-                </div>
-                <div className={rowClass}>
-                  <div>
-                    <label htmlFor="provider-key" className="text-sm font-medium">
-                      API Key
-                    </label>
-                    <p className="mt-1 text-xs text-gray-400">填写个人密钥以使用自己的模型服务</p>
-                  </div>
-                  <AppPasswordInput
-                    id="provider-key"
-                    autoComplete="off"
-                    className={controlClass}
-                    value={form.apiKey}
-                    placeholder={currentProvider?.hasApiKey ? "留空保留现有密钥" : "请输入 API Key"}
-                    onChange={(event) => setForm({ ...form, apiKey: event.target.value })}
-                  />
-                </div>
-                <div className={rowClass}>
-                  <div>
-                    <label htmlFor="provider-url" className="text-sm font-medium">
-                      API 地址
-                    </label>
-                    <p className="mt-1 text-xs text-gray-400">服务商提供的完整接口地址</p>
-                  </div>
-                  <AppInput
-                    id="provider-url"
-                    className={controlClass}
-                    value={form.baseUrl}
-                    placeholder="https://api.example.com/v1"
-                    onChange={(event) => setForm({ ...form, baseUrl: event.target.value })}
-                  />
-                </div>
+              <fieldset disabled={saving || discovering}>
+                <SettingsGroup title="连接配置">
+                  <SettingRow htmlFor="provider-name" title="显示名称">
+                    <AppInput
+                      className={controlClass}
+                      id="provider-name"
+                      onChange={(event) => setForm({ ...form, name: event.target.value })}
+                      value={form.name}
+                    />
+                  </SettingRow>
+                  <SettingRow
+                    description="用于区分不同模型服务，仅支持小写字母、数字和连字符"
+                    htmlFor="provider-id"
+                    title="提供商 ID"
+                  >
+                    <AppInput
+                      className={controlClass}
+                      disabled={
+                        Boolean(currentProvider) ||
+                        templates.some((item) => item.id === form.provider)
+                      }
+                      id="provider-id"
+                      onChange={(event) =>
+                        setForm({
+                          ...form,
+                          provider: event.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-"),
+                        })
+                      }
+                      value={form.provider}
+                    />
+                  </SettingRow>
+                  <SettingRow htmlFor="provider-runtime" title="接口协议">
+                    <div className={controlClass}>
+                      <AppSelect<ModelRuntime>
+                        disabled={templates.some((item) => item.id === form.provider)}
+                        id="provider-runtime"
+                        onChange={(runtime) => setForm({ ...form, runtime })}
+                        options={[
+                          { label: "OpenAI Chat Completions", value: "openai-compatible" },
+                          { label: "Anthropic Messages", value: "anthropic" },
+                          { label: "Google Gemini", value: "gemini" },
+                        ]}
+                        style={{ width: "100%" }}
+                        value={form.runtime}
+                      />
+                    </div>
+                  </SettingRow>
+                  <SettingRow
+                    description="填写个人密钥以使用自己的模型服务"
+                    htmlFor="provider-key"
+                    title="API Key"
+                  >
+                    <AppPasswordInput
+                      autoComplete="off"
+                      className={controlClass}
+                      id="provider-key"
+                      onChange={(event) => setForm({ ...form, apiKey: event.target.value })}
+                      placeholder={
+                        currentProvider?.hasApiKey ? "留空保留现有密钥" : "请输入 API Key"
+                      }
+                      value={form.apiKey}
+                    />
+                  </SettingRow>
+                  <SettingRow
+                    description="服务商提供的完整接口地址"
+                    htmlFor="provider-url"
+                    title="API 地址"
+                  >
+                    <AppInput
+                      className={controlClass}
+                      id="provider-url"
+                      onChange={(event) => setForm({ ...form, baseUrl: event.target.value })}
+                      placeholder="https://api.example.com/v1"
+                      value={form.baseUrl}
+                    />
+                  </SettingRow>
+                </SettingsGroup>
               </fieldset>
             ) : (
               <p className="py-6 text-sm leading-6 text-gray-500">
                 此服务由管理员统一配置。你可以查看可用模型，并控制是否在自己的模型选择器中显示。
               </p>
             )}
-            <div className="mt-6 border-t border-gray-100 pt-6 dark:border-white/10">
-              <div className="mb-4 flex flex-wrap items-center gap-3">
+            <div className="mt-6 border-t border-gray-100 pt-6 dark:border-white/[0.07]">
+              <div className="mb-4 flex flex-wrap items-center gap-2.5">
                 <h4 className="mr-auto text-sm font-semibold">
                   模型列表{" "}
-                  <span className="ml-1 text-xs font-normal text-gray-400">{modelIds.length}</span>
+                  <span className="ml-1 font-jakarta text-xs font-normal tabular-nums text-gray-400">
+                    {modelIds.length}
+                  </span>
                 </h4>
                 <div className="relative w-full sm:w-48">
                   <Search
@@ -689,23 +678,21 @@ export function ProviderSettings() {
                     }}
                   />
                 </div>
-                <button
-                  type="button"
-                  className={buttonClass}
+                <SettingsButton
+                  className="text-xs"
                   disabled={discovering || saving || (form ? !form.provider : !selected)}
                   onClick={() => void discoverModels()}
                 >
                   {discovering ? "正在获取…" : "获取模型列表"}
-                </button>
+                </SettingsButton>
                 {form && (
-                  <button
-                    type="button"
-                    className={buttonClass}
+                  <SettingsButton
+                    className="text-xs"
                     onClick={() => setEditingModels(!editingModels)}
                   >
-                    <Pencil size={13} className="mr-1.5 inline" />
+                    <Pencil size={13} />
                     {editingModels ? "完成编辑" : "编辑模型"}
-                  </button>
+                  </SettingsButton>
                 )}
               </div>
               {editingModels && form && (
@@ -727,7 +714,7 @@ export function ProviderSettings() {
                 {filteredModels.slice((currentPage - 1) * 10, currentPage * 10).map((id) => {
                   const metadata = metadataForId(id);
                   return (
-                    <div key={id} className="flex min-w-0 items-center gap-3 py-4">
+                    <div key={id} className="flex min-w-0 items-center gap-3 py-3.5">
                       <ProviderBrandIcon
                         colorful
                         provider={form?.provider || selected || ""}
@@ -735,15 +722,11 @@ export function ProviderSettings() {
                         size={26}
                       />
                       <div className="min-w-0 flex-1">
-                        <div className="truncate text-sm font-medium">
-                          {metadata?.displayName && metadata.displayName !== id
-                            ? metadata.displayName
-                            : active?.name || form?.name}
+                        <div className="truncate text-sm font-medium text-gray-900 dark:text-gray-100">
+                          {metadata?.displayName || id}
                         </div>
-                        <div className="mt-1 truncate font-mono text-[11px] text-gray-400">
-                          {metadata?.displayName && metadata.displayName !== id
-                            ? metadata.displayName
-                            : active?.name || form?.name}
+                        <div className="mt-0.5 truncate font-mono text-[11px] text-gray-400">
+                          {id}
                         </div>
                       </div>
                       <div className="flex shrink-0 items-center gap-2 text-gray-400">
@@ -801,6 +784,7 @@ export function ProviderSettings() {
                     <AppSelect
                       aria-label="模型列表页码"
                       size="small"
+                      style={{ width: 92 }}
                       value={currentPage}
                       options={Array.from({ length: pages }, (_, index) => ({
                         value: index + 1,
@@ -822,27 +806,25 @@ export function ProviderSettings() {
               )}
             </div>
             {form && (
-              <footer className="sticky -bottom-5 mt-5 flex items-center justify-end gap-2 border-t border-gray-100 bg-[var(--chat-panel-bg)] py-4 dark:border-white/10">
+              <footer className="sticky -bottom-5 mt-5 flex items-center justify-end gap-2 border-t border-gray-200/70 bg-[var(--chat-panel-bg)] py-4 dark:border-white/[0.07]">
                 {currentProvider && (
-                  <button
-                    type="button"
-                    className={cn(buttonClass, currentProvider.isCustom && "text-red-500")}
+                  <SettingsButton
+                    danger={currentProvider.isCustom}
                     disabled={saving || discovering}
                     onClick={() => setRemoveTarget(currentProvider)}
                   >
                     {currentProvider.isCustom ? "删除提供商" : "恢复默认配置"}
-                  </button>
+                  </SettingsButton>
                 )}
-                <button
-                  type="button"
-                  className="rounded-lg bg-primary px-5 py-2 text-sm font-medium text-white disabled:opacity-40"
+                <SettingsButton
                   disabled={
                     saving || !form.provider.trim() || !form.name.trim() || !modelIds.length
                   }
                   onClick={save}
+                  primary
                 >
                   {saving ? "保存中…" : "保存配置"}
-                </button>
+                </SettingsButton>
               </footer>
             )}
           </>
