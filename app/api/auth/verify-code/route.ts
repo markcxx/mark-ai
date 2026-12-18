@@ -16,9 +16,9 @@ export async function POST(req: NextRequest) {
   if (getRegistrationMode() !== "open") {
     return NextResponse.json({ error: "当前未开放直接注册" }, { status: 403 });
   }
-  const body = await req.json().catch(() => ({}));
-  const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
-  const code = typeof body.code === "string" ? body.code.trim() : "";
+  const body = await req.json().catch(() => null);
+  const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
+  const code = typeof body?.code === "string" ? body.code.trim() : "";
 
   if (!email || !code) {
     return NextResponse.json({ error: "请输入邮箱和验证码" }, { status: 400 });

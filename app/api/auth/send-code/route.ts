@@ -6,7 +6,7 @@ import { getDb } from "@/lib/db";
 import { verifications } from "@/lib/db/schema";
 import { sendVerificationCode } from "@/lib/email";
 import { getRegistrationMode } from "@/lib/registration";
-import { eq, and, gt } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -19,8 +19,8 @@ export async function POST(req: NextRequest) {
   if (getRegistrationMode() !== "open") {
     return NextResponse.json({ error: "当前未开放直接注册" }, { status: 403 });
   }
-  const body = await req.json().catch(() => ({}));
-  const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+  const body = await req.json().catch(() => null);
+  const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
 
   if (!email || !email.includes("@")) {
     return NextResponse.json({ error: "请输入有效的邮箱地址" }, { status: 400 });

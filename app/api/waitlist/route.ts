@@ -23,10 +23,10 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "当前未开放等候名单申请" }, { status: 403 });
   }
 
-  const body = await request.json().catch(() => ({}));
-  const email = normalizeEmail(typeof body.email === "string" ? body.email : "");
-  const fullName = typeof body.fullName === "string" ? body.fullName.trim().slice(0, 60) : "";
-  const message = typeof body.message === "string" ? body.message.trim().slice(0, 1000) : "";
+  const body = await request.json().catch(() => null);
+  const email = normalizeEmail(typeof body?.email === "string" ? body.email : "");
+  const fullName = typeof body?.fullName === "string" ? body.fullName.trim().slice(0, 60) : "";
+  const message = typeof body?.message === "string" ? body.message.trim().slice(0, 1000) : "";
   if (!email || !email.includes("@") || email.length > 254) {
     return NextResponse.json({ error: "请输入有效的邮箱地址" }, { status: 400 });
   }

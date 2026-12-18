@@ -1,6 +1,4 @@
-import { generateAnthropicText } from "./server/anthropic-runtime";
 import { readProviderResponseError } from "./generation-error";
-import { GoogleGenAI } from "@google/genai";
 
 import type { ConfiguredModel } from "@/lib/models";
 import { toOpenAIChatEndpoint } from "@/lib/chat/server/openai-helpers";
@@ -27,6 +25,7 @@ export const generateTranslation = async ({
   const task = `<target_language>${language}</target_language>\n<source_text>\n${content}\n</source_text>`;
 
   if (model.runtime === "anthropic") {
+    const { generateAnthropicText } = await import("./server/anthropic-runtime");
     const translated = extractTranslation(
       await generateAnthropicText(
         model,
@@ -66,6 +65,7 @@ export const generateTranslation = async ({
     return translated;
   }
 
+  const { GoogleGenAI } = await import("@google/genai");
   const ai = new GoogleGenAI({
     apiKey: model.apiKey,
     ...(model.baseUrl ? { httpOptions: { baseUrl: model.baseUrl } } : {}),

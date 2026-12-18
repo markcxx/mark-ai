@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 
-import { getCurrentUserId } from "@/lib/auth-helpers";
+import { getCurrentStorageOwnerId } from "@/lib/auth-helpers";
 import {
   hasInvalidExpectedRevision,
   isMessage,
@@ -25,7 +25,8 @@ const revisionConflictResponse = (error: ChatRevisionConflictError) =>
 export async function PUT(req: NextRequest, context: { params: Promise<{ sessionId: string }> }) {
   try {
     const { sessionId } = await context.params;
-    const userId = await getCurrentUserId();
+    const userId = await getCurrentStorageOwnerId();
+    if (!userId) return NextResponse.json({ error: "请先登录" }, { status: 401 });
     if (!(await getChatSession(sessionId, userId))) {
       return NextResponse.json({ error: "会话不存在或无权访问" }, { status: 404 });
     }
@@ -73,7 +74,8 @@ export async function PUT(req: NextRequest, context: { params: Promise<{ session
 export async function POST(req: NextRequest, context: { params: Promise<{ sessionId: string }> }) {
   try {
     const { sessionId } = await context.params;
-    const userId = await getCurrentUserId();
+    const userId = await getCurrentStorageOwnerId();
+    if (!userId) return NextResponse.json({ error: "请先登录" }, { status: 401 });
     if (!(await getChatSession(sessionId, userId))) {
       return NextResponse.json({ error: "会话不存在或无权访问" }, { status: 404 });
     }

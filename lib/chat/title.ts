@@ -1,6 +1,4 @@
-import { generateAnthropicText } from "./server/anthropic-runtime";
 import { describeGenerationError, readProviderResponseError } from "./generation-error";
-import { GoogleGenAI } from "@google/genai";
 
 import { findConfiguredModel, getConfiguredModels } from "@/lib/models";
 import { fetchWithDevelopmentProxy } from "@/lib/server/development-proxy";
@@ -17,14 +15,6 @@ Rules:
 - Use the language specified by the locale code: zh-CN
 - The title should accurately reflect the main topic of the conversation
 - Keep it short and to the point`;
-
-const toOpenAIChatEndpoint = (baseUrl?: string) => {
-  if (!baseUrl) return undefined;
-
-  const trimmed = baseUrl.replace(/\/+$/, "");
-  if (trimmed.endsWith("/chat/completions")) return trimmed;
-  return `${trimmed}/chat/completions`;
-};
 
 type TitleModelResolution = {
   matchedBy?: "exact" | "provider-group" | "model-id";
@@ -122,6 +112,7 @@ ${transcript}
 
   try {
     if (selectedModel.runtime === "anthropic") {
+      const { generateAnthropicText } = await import("./server/anthropic-runtime");
       const title = sanitizeTitle(
         await generateAnthropicText(
           selectedModel,
@@ -135,6 +126,7 @@ ${transcript}
       return { title: title || fallback, titleModel: { ...titleModel, used: Boolean(title) } };
     }
     if (selectedModel.runtime === "openai-compatible") {
+      const { toOpenAIChatEndpoint } = await import("./server/openai-helpers");
       const endpoint = toOpenAIChatEndpoint(selectedModel.baseUrl);
       if (!endpoint)
         return { title: fallback, titleModel: { ...titleModel, reason: "No endpoint configured" } };
@@ -174,6 +166,7 @@ ${transcript}
       return { title: title || fallback, titleModel: { ...titleModel, used: Boolean(title) } };
     }
 
+    const { GoogleGenAI } = await import("@google/genai");
     const ai = new GoogleGenAI({
       apiKey: selectedModel.apiKey,
       ...(selectedModel.baseUrl ? { httpOptions: { baseUrl: selectedModel.baseUrl } } : {}),

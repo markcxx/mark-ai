@@ -12,8 +12,8 @@ export async function POST(req: NextRequest) {
     const limited = enforceRateLimit({ key: authorization.key, limit: 30, scope: "search" });
     if (limited) return limited;
 
-    const body = await req.json().catch(() => ({}));
-    const query = typeof body.query === "string" ? body.query.trim() : "";
+    const body = await req.json().catch(() => null);
+    const query = typeof body?.query === "string" ? body.query.trim() : "";
 
     if (!query || query.length > 500) {
       return NextResponse.json({ error: "请输入不超过 500 个字符的搜索内容" }, { status: 400 });
@@ -50,7 +50,10 @@ export async function POST(req: NextRequest) {
       error instanceof Error && "detail" in error
         ? (error as Error & { detail?: string }).detail
         : undefined;
-    const message = error instanceof Error ? error.message : "联网搜索失败，请稍后重试";
+    const message =
+      error instanceof Error && /[一-龥]/.test(error.message)
+        ? error.message
+        : "联网搜索失败，请稍后重试";
 
     if (status >= 500) console.error("Tavily search error:", error);
 

@@ -14,7 +14,6 @@ import {
   waitlistEntries,
 } from "@/lib/db/schema";
 import { isBootstrapAdminEmail, normalizeEmail } from "@/lib/registration";
-import { deleteStoredFile, toStoredFileRecord } from "@/lib/storage/file-storage";
 
 const findUser = async (userId: string) => {
   const [user] = await getDb().select().from(users).where(eq(users.id, userId)).limit(1);
@@ -167,6 +166,7 @@ export async function DELETE(request: Request, context: { params: Promise<{ user
     return NextResponse.json({ error: "不能删除环境变量指定的管理员" }, { status: 400 });
   }
   const files = await getDb().select().from(storageFiles).where(eq(storageFiles.userId, userId));
+  const { deleteStoredFile, toStoredFileRecord } = await import("@/lib/storage/file-storage");
   for (const file of files) await deleteStoredFile(toStoredFileRecord(file));
   const relatedWaitlist = await getDb()
     .select({ id: waitlistEntries.id })
