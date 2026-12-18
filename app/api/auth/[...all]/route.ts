@@ -10,10 +10,8 @@ export const POST = async (req: Request) => {
   try {
     await cloned.json();
   } catch {
-    return new Response(
-      JSON.stringify({ code: "INVALID_JSON", message: "Malformed JSON request body" }),
-      { status: 400, headers: { "Content-Type": "application/json" } },
-    );
+    const message = "请求内容不是有效的 JSON，请检查后重试";
+    return Response.json({ code: "INVALID_JSON", message, error: message }, { status: 400 });
   }
   return handler.POST(req);
 };

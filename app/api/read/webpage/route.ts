@@ -13,8 +13,8 @@ export async function POST(req: NextRequest) {
     const limited = enforceRateLimit({ key: authorization.key, limit: 20, scope: "read-webpage" });
     if (limited) return limited;
 
-    const body = await req.json().catch(() => ({}));
-    const url = typeof body.url === "string" ? body.url.trim() : "";
+    const body = await req.json().catch(() => null);
+    const url = typeof body?.url === "string" ? body.url.trim() : "";
 
     if (!url || url.length > 2_048) {
       return NextResponse.json({ error: "请输入有效的网页地址" }, { status: 400 });
@@ -33,7 +33,10 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "网页读取已取消" }, { status: 499 });
     }
 
-    const message = error instanceof Error ? error.message : "网页读取失败，请稍后重试";
+    const message =
+      error instanceof Error && /[一-龥]/.test(error.message)
+        ? error.message
+        : "网页读取失败，请稍后重试";
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }

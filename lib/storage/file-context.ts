@@ -1,10 +1,6 @@
-import mammoth from "mammoth";
-
 import type { ChatMessage, ModelImageInput } from "@/lib/chat/server/types";
 import { getStoredFileBytes, getStoredFilesByIds, type StoredFileRecord } from "./file-storage";
 import { extractPdfContent } from "./pdf";
-import { extractSpreadsheetContent } from "./spreadsheet";
-import { extractLegacyWordText } from "./word";
 
 const MAX_FILE_CONTEXT_CHARS = 120_000;
 const MAX_TOTAL_CONTEXT_CHARS = 180_000;
@@ -43,11 +39,14 @@ const extractFileContent = async (file: StoredFileRecord) => {
   let content = "";
 
   if (extension === "doc") {
+    const { extractLegacyWordText } = await import("./word");
     content = await extractLegacyWordText(bytes);
   } else if (extension === "docx") {
+    const { default: mammoth } = await import("mammoth");
     const result = await mammoth.extractRawText({ buffer: Buffer.from(bytes) });
     content = result.value;
   } else if (extension === "xlsx") {
+    const { extractSpreadsheetContent } = await import("./spreadsheet");
     content = extractSpreadsheetContent(bytes, MAX_FILE_CONTEXT_CHARS);
   } else if (extension === "pdf" || file.contentType === "application/pdf") {
     content = (await extractPdfContent(bytes)).content;

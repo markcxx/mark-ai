@@ -15,7 +15,6 @@ import {
 } from "@/lib/db/schema";
 import { CLIENT_PLATFORMS, type ClientPlatform } from "@/lib/client-platform";
 import { isBootstrapAdminEmail } from "@/lib/registration";
-import { deleteStoredFile, toStoredFileRecord } from "@/lib/storage/file-storage";
 
 export async function GET(request: Request) {
   const { response } = await authorizeAdminApi(request);
@@ -244,6 +243,7 @@ export async function DELETE(request: Request) {
       .select()
       .from(storageFiles)
       .where(inArray(storageFiles.userId, deletableIds));
+    const { deleteStoredFile, toStoredFileRecord } = await import("@/lib/storage/file-storage");
     for (const file of files) await deleteStoredFile(toStoredFileRecord(file));
     filesDeleted = files.length;
     const relatedWaitlist = await getDb()

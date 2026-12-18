@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { getCurrentUserId, LOCAL_STORAGE_OWNER_ID } from "@/lib/auth-helpers";
+import { getCurrentStorageOwnerId } from "@/lib/auth-helpers";
 import {
   deleteChatSession,
   findReferencedChatFileIds,
@@ -10,14 +10,14 @@ import {
   updateChatSessionTitle,
 } from "@/lib/chat/storage";
 import { collectMessageFileIds } from "@/lib/chat/message-file-references";
-import { deleteStoredFile, getStoredFilesByIds } from "@/lib/storage/file-storage";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 export async function GET(_req: Request, context: { params: Promise<{ sessionId: string }> }) {
   const { sessionId } = await context.params;
-  const userId = await getCurrentUserId();
+  const userId = await getCurrentStorageOwnerId();
+  if (!userId) return NextResponse.json({ error: "请先登录" }, { status: 401 });
   const session = await getChatSession(sessionId, userId);
 
   if (!session) {
@@ -40,13 +40,13 @@ export async function GET(_req: Request, context: { params: Promise<{ sessionId:
 
 export async function DELETE(_req: Request, context: { params: Promise<{ sessionId: string }> }) {
   const { sessionId } = await context.params;
-  const userId = await getCurrentUserId();
+  const userId = await getCurrentStorageOwnerId();
+  if (!userId) return NextResponse.json({ error: "请先登录" }, { status: 401 });
   if (!(await getChatSession(sessionId, userId))) {
     return NextResponse.json({ error: "会话不存在或无权访问" }, { status: 404 });
   }
 
   try {
-    const storageOwnerId = userId || LOCAL_STORAGE_OWNER_ID;
     const messages = await getChatMessages(sessionId, userId);
     const candidateFileIds = [...collectMessageFileIds(messages)];
     const referencedElsewhere = await findReferencedChatFileIds(
@@ -55,7 +55,8 @@ export async function DELETE(_req: Request, context: { params: Promise<{ session
       userId,
     );
     const exclusiveFileIds = candidateFileIds.filter((fileId) => !referencedElsewhere.has(fileId));
-    const files = (await getStoredFilesByIds(exclusiveFileIds, storageOwnerId)).filter(
+    const { deleteStoredFile, getStoredFilesByIds } = await import("@/lib/storage/file-storage");
+    const files = (await getStoredFilesByIds(exclusiveFileIds, userId)).filter(
       (file) => file.kind === "attachment",
     );
 
@@ -73,12 +74,16 @@ export async function DELETE(_req: Request, context: { params: Promise<{ session
 
 export async function PATCH(req: Request, context: { params: Promise<{ sessionId: string }> }) {
   const { sessionId } = await context.params;
-  const userId = await getCurrentUserId();
+  const userId = await getCurrentStorageOwnerId();
+  if (!userId) return NextResponse.json({ error: "请先登录" }, { status: 401 });
   if (!(await getChatSession(sessionId, userId))) {
     return NextResponse.json({ error: "会话不存在或无权访问" }, { status: 404 });
   }
 
-  const body = await req.json().catch(() => ({}));
+  const body = await req.json().catch(() => null);
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return NextResponse.json({ error: "请求内容格式无效，请检查后重试" }, { status: 400 });
+  }
   if (typeof body.favorite === "boolean") {
     const session = await updateChatSessionFavorite(sessionId, body.favorite, userId);
     return NextResponse.json({ session });

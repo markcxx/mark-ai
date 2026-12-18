@@ -5,7 +5,6 @@ import { authorizeAdminApi, getPagination } from "@/lib/admin/api";
 import { writeAdminAudit } from "@/lib/admin/auth";
 import { getDb } from "@/lib/db";
 import { storageFiles } from "@/lib/db/schema";
-import { deleteStoredFile, toStoredFileRecord } from "@/lib/storage/file-storage";
 
 export async function GET(request: Request, context: { params: Promise<{ userId: string }> }) {
   const { response } = await authorizeAdminApi(request);
@@ -62,6 +61,7 @@ export async function DELETE(request: Request, context: { params: Promise<{ user
     .select()
     .from(storageFiles)
     .where(and(eq(storageFiles.userId, userId), inArray(storageFiles.id, ids)));
+  const { deleteStoredFile, toStoredFileRecord } = await import("@/lib/storage/file-storage");
   for (const file of files) await deleteStoredFile(toStoredFileRecord(file));
   await writeAdminAudit({
     action: "file.batch_delete",

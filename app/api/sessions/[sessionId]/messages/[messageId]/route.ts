@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 
-import { getCurrentUserId } from "@/lib/auth-helpers";
+import { getCurrentStorageOwnerId } from "@/lib/auth-helpers";
 import {
   hasInvalidExpectedRevision,
   isMessage,
@@ -29,7 +29,8 @@ export async function PATCH(
 ) {
   try {
     const { messageId, sessionId } = await context.params;
-    const userId = await getCurrentUserId();
+    const userId = await getCurrentStorageOwnerId();
+    if (!userId) return NextResponse.json({ error: "请先登录" }, { status: 401 });
     if (!(await getChatSession(sessionId, userId))) {
       return NextResponse.json({ error: "会话不存在或无权访问" }, { status: 404 });
     }
@@ -70,7 +71,8 @@ export async function DELETE(
 ) {
   try {
     const { messageId, sessionId } = await context.params;
-    const userId = await getCurrentUserId();
+    const userId = await getCurrentStorageOwnerId();
+    if (!userId) return NextResponse.json({ error: "请先登录" }, { status: 401 });
     if (!(await getChatSession(sessionId, userId))) {
       return NextResponse.json({ error: "会话不存在或无权访问" }, { status: 404 });
     }

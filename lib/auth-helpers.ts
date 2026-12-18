@@ -6,8 +6,10 @@ import { recordUserPlatform } from "@/lib/server/user-platforms";
 
 export const LOCAL_STORAGE_OWNER_ID = "local";
 
+type UserLookupOptions = { deferPlatformRecord?: (work: () => Promise<void>) => void };
+
 export const getCurrentUserId = async (
-  options: { deferPlatformRecord?: (work: () => Promise<void>) => void } = {},
+  options: UserLookupOptions = {},
 ): Promise<string | undefined> => {
   if (!isCloudMode()) return undefined;
 
@@ -26,15 +28,9 @@ export const getCurrentUserId = async (
   return session.user.id;
 };
 
-export const requireUserId = async (): Promise<string> => {
-  const userId = await getCurrentUserId();
-  if (!userId) {
-    throw new Error("Unauthorized");
-  }
-  return userId;
-};
-
-export const getCurrentStorageOwnerId = async (): Promise<string | undefined> => {
+export const getCurrentStorageOwnerId = async (
+  options?: UserLookupOptions,
+): Promise<string | undefined> => {
   if (isLocalMode()) return LOCAL_STORAGE_OWNER_ID;
-  return getCurrentUserId();
+  return getCurrentUserId(options);
 };

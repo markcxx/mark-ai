@@ -1,6 +1,6 @@
 import { after, NextRequest, NextResponse } from "next/server";
 
-import { getCurrentUserId } from "@/lib/auth-helpers";
+import { getCurrentStorageOwnerId } from "@/lib/auth-helpers";
 import { createChatSession, listChatSessions } from "@/lib/chat/storage";
 import type { SessionListCursor } from "@/lib/chat/storage-adapter";
 
@@ -29,7 +29,8 @@ const encodeCursor = (cursor: SessionListCursor) =>
   Buffer.from(JSON.stringify(cursor), "utf8").toString("base64url");
 
 export async function GET(req: NextRequest) {
-  const userId = await getCurrentUserId();
+  const userId = await getCurrentStorageOwnerId();
+  if (!userId) return NextResponse.json({ error: "请先登录" }, { status: 401 });
   const requestedLimit = Number(req.nextUrl.searchParams.get("limit"));
   const limit = Number.isFinite(requestedLimit)
     ? Math.max(10, Math.min(50, Math.round(requestedLimit)))
@@ -54,8 +55,12 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  const userId = await getCurrentUserId({ deferPlatformRecord: after });
-  const body = await req.json().catch(() => ({}));
+  const userId = await getCurrentStorageOwnerId({ deferPlatformRecord: after });
+  if (!userId) return NextResponse.json({ error: "请先登录" }, { status: 401 });
+  const body = req.body === null ? {} : await req.json().catch(() => null);
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return NextResponse.json({ error: "请求内容格式无效，请检查后重试" }, { status: 400 });
+  }
   const session = await createChatSession({
     initialMessage: typeof body.initialMessage === "string" ? body.initialMessage : undefined,
     model: typeof body.model === "string" ? body.model : undefined,

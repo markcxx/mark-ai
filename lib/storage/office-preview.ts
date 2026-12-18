@@ -1,8 +1,4 @@
-import mammoth from "mammoth";
-
 import type { StoredFileRecord } from "@/lib/storage/file-storage";
-import { renderSpreadsheetPreview } from "@/lib/storage/spreadsheet";
-import { extractLegacyWordText } from "@/lib/storage/word";
 
 const DOC_CONTENT_TYPE = "application/msword";
 const DOCX_CONTENT_TYPE = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
@@ -36,6 +32,7 @@ export const createOfficePreviewResponse = async (file: StoredFileRecord, bytes:
   if (!kind) return undefined;
 
   if (kind === "xlsx") {
+    const { renderSpreadsheetPreview } = await import("./spreadsheet");
     const html = renderSpreadsheetPreview(bytes, file.originalName);
     return new Response(html, {
       headers: {
@@ -50,6 +47,7 @@ export const createOfficePreviewResponse = async (file: StoredFileRecord, bytes:
   }
 
   if (kind === "doc") {
+    const { extractLegacyWordText } = await import("./word");
     const content = escapeHtml(await extractLegacyWordText(bytes));
     const title = escapeHtml(file.originalName);
     const html = `<!doctype html>
@@ -82,6 +80,7 @@ export const createOfficePreviewResponse = async (file: StoredFileRecord, bytes:
     });
   }
 
+  const { default: mammoth } = await import("mammoth");
   const result = await mammoth.convertToHtml({ buffer: Buffer.from(bytes) });
   const title = escapeHtml(file.originalName);
   const html = `<!doctype html>
