@@ -85,13 +85,14 @@ export function AppSelect<Value extends string | number = string>({
         aria-label={ariaLabel}
         className={cn(
           "markai-select-trigger inline-flex w-full select-none items-center gap-2 rounded-md border font-sans text-gray-900 outline-none transition-all focus-visible:ring-2 focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50 dark:text-gray-100",
+          typeof style?.width === "number" ? "min-w-0" : "min-w-[160px]",
           size === "small" && "min-h-6 px-2 text-xs leading-[18px]",
           size === "middle" && "min-h-8 px-[11px] py-1 text-sm leading-5",
           size === "large" && "min-h-10 px-3 py-1.5 text-base leading-6",
           className,
           classNames?.trigger,
         )}
-        style={{ width: 240, ...style }}
+        style={{ maxWidth: "100%", ...style }}
       >
         <Select.Value
           className={cn(

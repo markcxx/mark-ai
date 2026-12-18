@@ -182,6 +182,7 @@ body {
 /* Dark mode overrides */
 .dark {
   --color-primary: #f5f5f5;
+  --color-on-primary: #111827;
   --color-primary-container: #f5f5f5;
   --color-on-primary-container: #e8f1ff;
   --color-surface-container-low: #1a1b1e;
@@ -201,13 +202,11 @@ body {
   --chat-input-overlay-via: rgba(17, 18, 20, 0.88);
   --chat-popover-bg: #191919;
   --chat-user-bubble-bg: #1f2023;
-  --color-on-primary: #111214;
 }
 
 html.dark[data-primary-color="black"] {
   --color-primary: #f5f5f5;
   --color-primary-container: #f5f5f5;
-  --color-on-primary: #111214;
 }
 
 html.dark[data-primary-color]:not([data-primary-color="black"]) {
@@ -290,35 +289,6 @@ html.dark[data-primary-color]:not([data-primary-color="black"]) {
 }
 .markai-settings-divider[data-dashed="true"] {
   border-top-style: dashed;
-}
-
-/* The first-party provider uses a distinct brand surface, matching the reference. */
-.markai-provider-brand-card {
-  isolation: isolate;
-  position: relative;
-  overflow: hidden;
-}
-.markai-provider-brand-card::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: -36px -16px auto 26%;
-  height: 80px;
-  opacity: 0.62;
-  filter: blur(20px);
-  background: linear-gradient(
-    100deg,
-    #d8eaff,
-    #7cc8ff 22%,
-    #80dfba 43%,
-    #f9e55b 64%,
-    #ffb77b 84%,
-    #ffb4aa
-  );
-  pointer-events: none;
-}
-.dark .markai-provider-brand-card::before {
-  opacity: 0.3;
 }
 
 ::selection {
