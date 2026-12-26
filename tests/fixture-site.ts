@@ -5,6 +5,7 @@ import { drizzle } from "drizzle-orm/pglite";
 import { hashPassword } from "better-auth/crypto";
 import { initializeDatabase } from "../server/db";
 import { migrate } from "../server/storage/postgres";
+import type { AccountEmail } from "../server/identity/email-template";
 import { createDirectory } from "../server/identity/directory";
 import { users, accounts } from "../server/identity/schema";
 import type { AccountConfig } from "../server/identity/config";
@@ -25,10 +26,21 @@ export async function fixtureSite() {
     verify: false,
     ttl: 48,
     social: {},
-    mode: "open",
+    mode: "waitlist",
+    email: {
+      host: "smtp.example.test",
+      secure: true,
+      port: 465,
+      from: "markai@example.test",
+      user: "",
+      pass: "",
+    },
   };
   await initializeDatabase(pg, site.secret);
-  const directory = createDirectory(site, pg, async () => {});
+  const inbox = new Map<string, AccountEmail>();
+  const directory = createDirectory(site, pg, async (to, message) => {
+    inbox.set(to, message);
+  });
   const data = new Map<string, Buffer>();
   const objects: Objects = {
     async get(key) {
@@ -67,16 +79,14 @@ export async function fixtureSite() {
     await pg
       .insert(users)
       .values({ id, email, emailVerified: true, fullName: name, profileCompleted: true });
-    await pg
-      .insert(accounts)
-      .values({
-        id: randomUUID(),
-        accountId: id,
-        userId: id,
-        providerId: "credential",
-        password: hash,
-      });
+    await pg.insert(accounts).values({
+      id: randomUUID(),
+      accountId: id,
+      userId: id,
+      providerId: "credential",
+      password: hash,
+    });
     return { email, password };
   }
-  return { pg, site, directory, archive, provision, objects, close: () => engine.close() };
+  return { pg, site, directory, archive, provision, objects, inbox, close: () => engine.close() };
 }

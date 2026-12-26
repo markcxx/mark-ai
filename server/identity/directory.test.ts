@@ -7,6 +7,7 @@ import { drizzle } from "drizzle-orm/pglite";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { users, accounts, authSessions, verifications } from "./schema";
+import { renderAccountEmail } from "./email-template";
 import { hashPassword } from "better-auth/crypto";
 import type { FastifyInstance } from "fastify";
 import type { AccountConfig } from "./config";
@@ -81,8 +82,8 @@ beforeAll(async () => {
   await migrate(pg);
   await initializeDatabase(pg, site.secret);
   await saveConfig("model-aliases", { "vendor/foo/bar": "openai/imported" });
-  const dir = createDirectory(site, pg, async (_email, _title, text) => {
-    mail.push(text);
+  const dir = createDirectory(site, pg, async (_email, template) => {
+    mail.push(renderAccountEmail(template).text);
   });
   const { cloudArchive } = await import("../storage/cloud");
   const archive = cloudArchive(
@@ -382,4 +383,185 @@ it("publishes only the sanitized avatar and updates the signed-in legacy account
     { user_id: "old-member", bucket: "avatars", kind: "avatar", status: "ready" },
   ]);
   expect((await get("files", cookie)).json()).toHaveLength(0);
+});
+
+it("keeps registration behind review, rotates single-use invitations and preserves existing logins", async () => {
+  const adminCookie = session(await post("login", { email, password }));
+  const put = (path: string, payload: object, cookie = adminCookie) =>
+    app.inject({
+      method: "PUT",
+      url: "/api/admin/" + path,
+      headers: { ...headers, cookie },
+      payload,
+    });
+  const candidate = "applicant@example.test";
+  const apply = (email: string, message = "试用模型对比") =>
+    app.inject({
+      method: "POST",
+      url: "/api/waitlist",
+      headers,
+      payload: { email, fullName: "小陈", message },
+    });
+  site.email = {
+    host: "example.test",
+    port: 465,
+    secure: true,
+    user: "",
+    pass: "",
+    from: "owner@example.test",
+  };
+  const initial = await get("admin/registration", adminCookie);
+  const updated = await put("registration", {
+    mode: "waitlist",
+    inviteHours: 56,
+    revision: initial.json().revision,
+    requireMessage: true,
+  });
+  expect(updated.statusCode, updated.body).toBe(200);
+  expect(updated.json()).toMatchObject({ mode: "waitlist", enabled: false, inviteHours: 56 });
+  expect(
+    (await put("registration", { mode: "open", revision: initial.json().revision })).statusCode,
+  ).toBe(409);
+  expect((await get("bootstrap")).json()).toMatchObject({
+    registration: false,
+    directory: { mode: "waitlist", requireMessage: true },
+  });
+  const signUp = { email: candidate, name: "申请人", password, code: "000000" };
+  expect((await post("code", { email: candidate })).statusCode).toBe(403);
+  expect((await post("register", signUp)).statusCode).toBe(403);
+  expect((await apply(candidate, "")).statusCode).toBe(400);
+  expect((await apply(email)).statusCode).toBe(200);
+  const before = mail.length;
+  const response = await apply(candidate.toUpperCase());
+  expect(response.statusCode, response.body).toBe(200);
+  expect((await apply(candidate)).body).toBe(response.body);
+  expect(mail).toHaveLength(before + 1);
+  expect(mail.at(-1)).toContain("/admin/members");
+  const list = async () => (await get("admin/waitlist", adminCookie)).json();
+  const rows = await list();
+  expect(rows).toHaveLength(1);
+  const { id } = rows[0];
+  expect(rows[0]).toMatchObject({ email: candidate, status: "pending" });
+  expect((await put("waitlist", { id, action: "reject", note: "之后可以再申请" })).statusCode).toBe(
+    200,
+  );
+  expect((await apply(candidate)).statusCode).toBe(200);
+  expect((await list())[0]).toMatchObject({ status: "pending", note: null });
+  const send = async () => {
+    const result = await put("waitlist", { id, action: "invite" });
+    expect(result.statusCode, result.body).toBe(200);
+    expect(result.json().delivery).toBe("sent");
+    expect(mail.at(-1)).toContain(result.json().url);
+    expect(Date.parse(result.json().expiresAt) - Date.now()).toBeGreaterThan(55 * 3600000);
+    return new URL(result.json().url).searchParams.get("invite")!;
+  };
+  const check = (t: string) => get("waitlist/invitations/" + t);
+  const abandoned = await send();
+  await connection.query(
+    "UPDATE waitlist_invitations SET expires_at = now() - interval '2 seconds'",
+  );
+  expect((await check(abandoned)).statusCode).toBe(404);
+  expect((await list())[0].status).toBe("expired");
+  const revoked = await send();
+  await put("waitlist", { id, action: "revoke" });
+  expect((await check(revoked)).statusCode).toBe(404);
+  const prior = await send(),
+    invitation = await send();
+  expect((await check(prior)).statusCode).toBe(404);
+  expect((await check(invitation)).json()).toMatchObject({ email: candidate });
+  expect((await post("code", { email: "another@example.test", invitation })).statusCode).toBe(403);
+  expect((await post("code", { email: candidate, invitation })).statusCode).toBe(200);
+  const code = mail.at(-1)!.match(/\d{6}/)![0];
+  expect((await post("register", { ...signUp, invitation })).statusCode).toBe(400);
+  const result = await post("register", { ...signUp, code, invitation });
+  expect(result.statusCode, result.body).toBe(200);
+  expect((await get("bootstrap", session(result))).json().actor.email).toBe(candidate);
+  expect((await list())[0].status).toBe("registered");
+  expect((await check(invitation)).statusCode).toBe(404);
+  expect((await put("waitlist", { id, action: "invite" })).statusCode).toBe(409);
+  expect((await put("registration", { mode: "closed" })).statusCode).toBe(200);
+  expect((await post("code", { email: candidate })).statusCode).toBe(403);
+  expect((await put("registration", { mode: "open" }, session(result))).statusCode).toBe(403);
+  const signIn = await app.inject({
+    method: "POST",
+    url: "/api/auth/login",
+    headers: { ...headers, host: "site.example.test", origin: site.origin },
+    remoteAddress: "192.0.2.18",
+    payload: { email: candidate, password },
+  });
+  expect(signIn.statusCode, signIn.body).toBe(200);
+  await put("registration", { mode: "waitlist" });
+  delete site.email;
+});
+
+it("keeps verification and password recovery available for a legacy account in waitlist mode", async () => {
+  const previous = site.email;
+  const verify = site.verify;
+  site.verify = true;
+  site.email = {
+    host: "smtp.example.test",
+    port: 465,
+    secure: true,
+    user: "",
+    pass: "",
+    from: email,
+  };
+  const member = "unverified@example.test";
+  const origin = "http://localhost:4826";
+  const local = { ...headers, host: "localhost:4826", origin };
+  const request = (url: string, payload?: Record<string, string>) =>
+    app.inject({
+      method: payload ? "POST" : "GET",
+      url,
+      // A real link opened from webmail is a cross-site navigation, not an API fetch.
+      headers: payload
+        ? local
+        : { host: local.host, "sec-fetch-site": "cross-site", "sec-fetch-mode": "navigate" },
+      payload,
+      remoteAddress: "::1",
+    });
+  const findLink = () => {
+    const url = new URL(mail.at(-1)!.match(/https?:\/\/[^\s]+/)![0]);
+    expect(url.origin).toBe(origin);
+    return url.pathname + url.search;
+  };
+  try {
+    await connection.query(
+      "INSERT INTO users(id,email,full_name,email_verified) VALUES ('unverified',$1,'未验证用户',false)",
+      [member],
+    );
+    await connection.query(
+      "INSERT INTO accounts(id,account_id,provider_id,user_id,password) VALUES ('unverified','unverified','credential','unverified',$1)",
+      [await hashPassword(password)],
+    );
+    const pending = await request("/api/auth/login", { email: member, password });
+    expect(pending.statusCode, pending.body).toBe(403);
+    expect(mail.at(-1)).toContain("确认你的邮箱");
+    const link = findLink();
+    const fetchResponse = await app.inject({
+      url: link,
+      headers: { host: local.host, "sec-fetch-mode": "cors", "sec-fetch-site": "cross-site" },
+    });
+    expect(fetchResponse.statusCode).toBe(403);
+    const confirm = await request(link);
+    expect(confirm.headers.location).toBe(origin + "/login?verified=1");
+    expect((await request("/api/auth/login", { email: member, password })).statusCode).toBe(200);
+    const forgot = await request("/api/auth/forgot", { email: member });
+    expect(forgot.statusCode).toBe(200);
+    expect(mail.at(-1)).toContain("重置你的密码");
+    const next = await request(findLink());
+    const location = new URL(next.headers.location!);
+    expect(location.origin + location.pathname).toBe(origin + "/reset");
+    const token = location.searchParams.get("token")!;
+    const replacement = randomUUID();
+    expect((await request("/api/auth/reset", { token, newPassword: replacement })).statusCode).toBe(
+      200,
+    );
+    expect(
+      (await request("/api/auth/login", { email: member, password: replacement })).statusCode,
+    ).toBe(200);
+  } finally {
+    site.verify = verify;
+    site.email = previous;
+  }
 });

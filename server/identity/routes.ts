@@ -7,11 +7,11 @@ import { ensure } from "../errors";
 import { audit } from "../db";
 import { type Directory, cookiesFrom } from "./directory";
 
-import { authSessions, verifications } from "./schema";
+import { authSessions, verifications, users } from "./schema";
 import { registerDirectoryAdmin } from "./admin";
 import { canJoin, finishInvitation, registerWaitlist } from "./waitlist";
 
-const email = z.string().email().toLowerCase().max(200);
+const email = z.string().trim().email().toLowerCase().max(200);
 const pass = z.string().min(8).max(64);
 const rate = { config: { rateLimit: { max: 10, timeWindow: "1 minute" } } };
 const otpKey = (email: string) => "workbench-registration:" + email;
@@ -26,7 +26,19 @@ export function registerDirectoryRoutes(app: FastifyInstance, dir: Directory) {
   app.post("/api/auth/login", rate, async (req, res) => {
     const { auth, headers } = client(req);
     const body = z.object({ email, password: z.string().min(1).max(128) }).parse(req.body);
-    const result = await auth.api.signInEmail({ headers, body, asResponse: true });
+    const result = await auth.api.signInEmail({
+      headers,
+      body: { ...body, callbackURL: "/login?verified=1" },
+      asResponse: true,
+    });
+    if (!result.ok && site.verify && site.email && result.status === 403) {
+      const reason = await result.json().catch(() => null);
+      ensure(
+        reason?.code !== "EMAIL_NOT_VERIFIED",
+        "请先使用刚发到邮箱的链接验证账号，再回来登录。",
+        403,
+      );
+    }
     ensure(result.ok, "请检查邮箱和密码，确认账号已验证且未被停用", 401);
     cookiesFrom(result.headers, res);
     return { ok: true };
@@ -60,11 +72,7 @@ export function registerDirectoryRoutes(app: FastifyInstance, dir: Directory) {
         expiresAt: new Date(now + 600000),
       });
       try {
-        await mail(
-          input.email,
-          "注册验证码",
-          "你的验证码为 " + code + "，10 分钟内有效。请勿转发给他人。",
-        );
+        await mail(input.email, { kind: "code", code });
       } catch (e) {
         await pg.delete(verifications).where(eq(verifications.id, id));
         throw e;
@@ -82,28 +90,37 @@ export function registerDirectoryRoutes(app: FastifyInstance, dir: Directory) {
         invitation: z.string().max(300).optional(),
       })
       .parse(req.body);
-    const invitation = await canJoin(dir, input);
-    const { auth, headers } = client(req);
-    const verified = await pg
-      .delete(verifications)
-      .where(
-        and(
-          eq(verifications.identifier, otpKey(input.email)),
-          eq(verifications.value, input.code),
-          gt(verifications.expiresAt, new Date()),
-        ),
-      )
-      .returning({ id: verifications.id });
-    ensure(verified.length, "验证码不正确或已过期");
-    headers.set("x-verified-registration", input.email);
-    const result = await auth.api.signUpEmail({
-      headers,
-      body: { email: input.email, password: input.password, name: input.name },
-      asResponse: true,
+    const result = await pg.transaction(async (tx) => {
+      const invitation = await canJoin(dir, input, tx);
+      const verified = await tx
+        .delete(verifications)
+        .where(
+          and(
+            eq(verifications.identifier, otpKey(input.email)),
+            eq(verifications.value, input.code),
+            gt(verifications.expiresAt, new Date()),
+          ),
+        )
+        .returning({ id: verifications.id });
+      ensure(verified.length, "验证码不正确或已过期");
+      const [existing] = await tx
+        .select({ id: users.id })
+        .from(users)
+        .where(eq(users.email, input.email));
+      ensure(!existing, "该邮箱已注册，请直接登录", 409);
+      const { auth, headers } = client(req, tx);
+      headers.set("x-verified-registration", input.email);
+      const signup = await auth.api.signUpEmail({
+        headers,
+        body: { email: input.email, password: input.password, name: input.name },
+        asResponse: true,
+      });
+      ensure(signup.ok, "该邮箱已注册或暂时无法注册，请尝试登录", 409);
+      if (invitation) await finishInvitation(tx, invitation, input.email);
+      return signup;
     });
-    ensure(result.ok, "该邮箱已注册或暂时无法注册，请尝试登录", 409);
-    if (invitation) await finishInvitation(dir, invitation, input.email);
     if (!result.headers.getSetCookie().length) {
+      const { auth, headers } = client(req);
       const login = await auth.api.signInEmail({
         headers,
         body: { email: input.email, password: input.password },
@@ -132,7 +149,7 @@ export function registerDirectoryRoutes(app: FastifyInstance, dir: Directory) {
     cookiesFrom(result.headers, res);
     return { url: result.response.url };
   });
-  for (const path of ["callback/:provider", "reset-password/:token"]) {
+  for (const path of ["callback/:provider", "reset-password/:token", "verify-email"]) {
     app.get("/api/auth/" + path, async (req, res) => {
       const { auth, headers, origin } = client(req);
       const incoming = new URL(req.url, origin);

@@ -4,8 +4,9 @@ import type { FastifyInstance, FastifyRequest } from "fastify";
 import { admin } from "../auth";
 import { ensure } from "../errors";
 import { users, authSessions } from "./schema";
-import { restricted, roleFor } from "./config";
-import { audit, saveConfig } from "../db";
+import { restricted, roleFor, registrationSettings } from "./config";
+import { audit, editConfig } from "../db";
+import { registrationLabels } from "../../shared/registration";
 import type { Directory } from "./directory";
 
 export function verifiedAdmin(req: FastifyRequest) {
@@ -84,16 +85,40 @@ export function registerDirectoryAdmin(app: FastifyInstance, { pg, site }: Direc
     await audit(user.id, input.enabled ? "更新用户" : "停用用户", target.name || target.id);
     return { ok: true };
   });
+  app.get("/api/admin/registration", async (req) => {
+    verifiedAdmin(req);
+    return registrationSettings(site);
+  });
   app.put("/api/admin/registration", async (req) => {
     const actor = verifiedAdmin(req);
     ensure(actor.role === "owner", "仅所有者可设置注册方式", 403);
-    const { mode } = z.object({ mode: z.enum(["open", "waitlist", "closed"]) }).parse(req.body);
-    await saveConfig("registrationMode", mode);
-    await audit(
-      actor.id,
-      "注册方式",
-      { open: "公开注册", waitlist: "邀请注册", closed: "关闭注册" }[mode],
-    );
-    return { mode, enabled: mode === "open" };
+    const input = z
+      .object({
+        mode: z.enum(["open", "waitlist", "closed"]),
+        revision: z.number().int().nonnegative().optional(),
+        inviteHours: z.number().int().min(1).max(720).optional(),
+        requireMessage: z.boolean().optional(),
+        notifyAdmins: z.boolean().optional(),
+        emailInvites: z.boolean().optional(),
+      })
+      .parse(req.body);
+    await editConfig(async (set, tx) => {
+      const previous = registrationSettings(site);
+      ensure(
+        input.revision === undefined || input.revision === previous.revision,
+        "注册设置已更改，请刷新后重试",
+        409,
+      );
+      const { inviteHours, requireMessage, notifyAdmins, emailInvites } = { ...previous, ...input };
+      set("registrationMode", input.mode);
+      set("registrationOptions", { inviteHours, requireMessage, notifyAdmins, emailInvites });
+      await audit(
+        actor.id,
+        "更新注册设置",
+        registrationLabels[input.mode] + " · 邀请有效 " + inviteHours + " 小时",
+        tx,
+      );
+    });
+    return { ...registrationSettings(site), enabled: input.mode === "open" };
   });
 }

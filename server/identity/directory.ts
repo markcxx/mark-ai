@@ -15,7 +15,7 @@ export function createDirectory(
   pg: AccountsDatabase,
   mail: Mailer = mailerFor(site),
 ) {
-  const makeAuth = (origin: string) =>
+  const makeAuth = (origin: string, database = pg) =>
     betterAuth({
       appName: "MarkAI",
       baseURL: origin,
@@ -23,7 +23,7 @@ export function createDirectory(
       trustedOrigins: [origin],
       // Retain the original site cookie name, with server-side session validation.
       logger: { disabled: true },
-      database: drizzleAdapter(pg, {
+      database: drizzleAdapter(database, {
         provider: "pg",
         schema: {
           user: users,
@@ -57,12 +57,14 @@ export function createDirectory(
         maxPasswordLength: 64,
         requireEmailVerification: site.verify,
         revokeSessionsOnPasswordReset: true,
-        sendResetPassword: async ({ user, url }) =>
-          mail(
-            user.email,
-            "重置密码",
-            "在浏览器打开以下链接设置新密码。\n" + url + "\n如果没有申请重置密码，请忽略此邮件。",
-          ),
+        resetPasswordTokenExpiresIn: 3600,
+        sendResetPassword: async ({ user, url }) => mail(user.email, { kind: "reset", url }),
+      },
+      emailVerification: {
+        sendOnSignUp: false,
+        sendOnSignIn: site.verify && !!site.email,
+        expiresIn: 3600,
+        sendVerificationEmail: async ({ user, url }) => mail(user.email, { kind: "verify", url }),
       },
       socialProviders: site.social,
       session: { cookieCache: { enabled: false }, expiresIn: 2 * 86400, updateAge: 12 * 3600 },
@@ -78,7 +80,7 @@ export function createDirectory(
       plugins: [admin({ defaultRole: "user", adminRole: "admin" })],
     });
   const cache = new Map<string, ReturnType<typeof makeAuth>>();
-  function client(req: FastifyRequest) {
+  function client(req: FastifyRequest, transaction?: AccountsDatabase) {
     const configured = site.origin;
     const host = req.headers.host || "";
     const local =
@@ -91,7 +93,9 @@ export function createDirectory(
         : "";
     ensure(origin && new URL(origin).host === host, "请使用工作台配置的站点域名登录", 403);
     if (!cache.has(origin)) cache.set(origin, makeAuth(origin));
-    const auth = cache.get(origin)!;
+    // Registration passes its transaction so creating the account, redeeming the
+    // invitation and consuming the code either all commit or all roll back.
+    const auth = transaction ? makeAuth(origin, transaction) : cache.get(origin)!;
     const headers = new Headers({
       origin,
       "user-agent": req.headers["user-agent"] || "",

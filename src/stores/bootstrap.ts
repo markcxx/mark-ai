@@ -105,7 +105,10 @@ export function restore(data: Bootstrap) {
   if ((!actor && protectedPath) || (entering && (!actor || (directory && local))))
     useRuntime.setState({
       auth:
-        location.pathname === "/register" && (registration || location.search.includes("invite"))
+        location.pathname === "/register" &&
+        (registration ||
+          new URLSearchParams(location.search).has("invite") ||
+          new URLSearchParams(location.search).has("invitation"))
           ? "register"
           : "login",
     });

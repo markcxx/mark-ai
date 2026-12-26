@@ -1,141 +1,155 @@
-import { createHash, randomBytes, randomUUID } from "node:crypto";
-import { and, desc, eq, gt, isNull, inArray } from "drizzle-orm";
+import { randomUUID } from "node:crypto";
+import { and, eq, gt, isNull, inArray, sql } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { ensure } from "../errors";
-import { audit } from "../db";
-import { registrationMode } from "./config";
-import { verifiedAdmin } from "./admin";
+import { registrationMode, registrationSettings, tokenDigest } from "./config";
 import type { Directory } from "./directory";
+import type { Database } from "../storage/postgres";
 import { users, waitlistEntries as entries, waitlistInvitations as invitations } from "./schema";
-const tokenDigest = (token: string) => createHash("sha256").update(token).digest("hex");
-async function invite(dir: Directory, token: string) {
-  const [row] = await dir.pg
+import { registerReviews } from "./reviews";
+
+async function invite(pg: Database, token: string, lock: boolean) {
+  const query = pg
     .select({
       id: invitations.id,
       entry: entries.id,
       email: entries.email,
+      name: entries.fullName,
       expires: invitations.expiresAt,
     })
-    .from(invitations)
-    .innerJoin(entries, eq(entries.id, invitations.waitlistEntryId))
+    .from(entries)
+    .innerJoin(invitations, eq(entries.id, invitations.waitlistEntryId))
     .where(
       and(
         eq(invitations.tokenHash, tokenDigest(token)),
         gt(invitations.expiresAt, new Date()),
         isNull(invitations.revokedAt),
         isNull(invitations.usedAt),
+        isNull(entries.registeredUserId),
         inArray(entries.status, ["invited", "approved"]),
       ),
     )
     .limit(1);
+  // Review and registration serialize on the same application row.
+  const [row] = await (lock ? query.for("update", { of: entries }) : query);
   ensure(row, "邀请已失效，请联系管理员重新获取邀请", 404);
   return row;
 }
-export async function canJoin(dir: Directory, input: { email: string; invitation?: string }) {
+
+export async function canJoin(
+  dir: Directory,
+  input: { email: string; invitation?: string },
+  tx?: Database,
+) {
   const mode = registrationMode(dir.site);
   ensure(mode !== "closed", "站点当前未开放注册", 403);
   if (!input.invitation) {
-    ensure(mode === "open", "当前仅允许邀请注册", 403);
+    ensure(mode === "open", "请先申请加入等候名单，审核通过后使用邀请链接注册", 403);
     return;
   }
-  const invitation = await invite(dir, input.invitation);
+  const invitation = await invite(tx ?? dir.pg, input.invitation, !!tx);
   ensure(invitation.email === input.email, "请使用收到邀请的邮箱", 403);
   return invitation;
 }
+
 export async function finishInvitation(
-  dir: Directory,
+  pg: Database,
   invitation: Awaited<ReturnType<typeof invite>>,
   email: string,
 ) {
-  const { pg } = dir;
   const [user] = await pg.select({ id: users.id }).from(users).where(eq(users.email, email));
-  if (!user) return;
+  ensure(user, "未能完成注册，请重试", 409);
   const now = new Date();
-  await pg.update(invitations).set({ usedAt: now }).where(eq(invitations.id, invitation.id));
+  const redeemed = await pg
+    .update(invitations)
+    .set({ usedAt: now })
+    .where(
+      and(
+        eq(invitations.id, invitation.id),
+        isNull(invitations.usedAt),
+        isNull(invitations.revokedAt),
+        gt(invitations.expiresAt, now),
+      ),
+    )
+    .returning({ id: invitations.id });
+  ensure(redeemed.length, "邀请已失效，请联系管理员重新获取邀请", 409);
   await pg
     .update(entries)
     .set({ status: "registered", registeredUserId: user.id, updatedAt: now })
     .where(eq(entries.id, invitation.entry));
 }
+
+const application = z.object({
+  email: z.string().trim().email().max(200).toLowerCase(),
+  fullName: z.string().trim().max(40).optional(),
+  message: z.string().trim().max(800).optional(),
+});
 export function registerWaitlist(app: FastifyInstance, dir: Directory) {
   const { pg, site } = dir;
   const limited = { config: { rateLimit: { max: 5, timeWindow: "10 minutes" } } };
   app.post("/api/waitlist", limited, async (req) => {
-    ensure(registrationMode(site) === "waitlist", "当前不接收申请", 403);
-    const applicant = z
-      .object({
-        email: z.string().email().max(200).toLowerCase(),
-        fullName: z.string().trim().min(1).max(40),
-        message: z.string().trim().max(800).optional(),
-      })
-      .parse(req.body);
-    await pg
+    const settings = registrationSettings(site);
+    ensure(settings.mode === "waitlist", "当前不接收申请", 403);
+    const { email, fullName, message } = application.parse(req.body);
+    ensure(!settings.requireMessage || !!message, "请填写申请说明");
+    const [existing] = await pg
+      .select({ id: users.id })
+      .from(users)
+      .where(eq(users.email, email))
+      .limit(1);
+    // Do not disclose whether the address is already registered or pending.
+    if (existing) return { ok: true };
+    const now = new Date();
+    const applicant = { fullName: fullName || null, message: message || null };
+    const [accepted] = await pg
       .insert(entries)
-      .values({ id: randomUUID(), ...applicant })
-      .onConflictDoNothing({ target: entries.email });
-    return { ok: true };
-  });
-  app.get("/api/waitlist/invitations/:token", async (req) => {
-    const row = await invite(
-      dir,
-      z.object({ token: z.string().min(20).max(300) }).parse(req.params).token,
-    );
-    return { email: row.email, expires: row.expires };
-  });
-  app.get("/api/admin/waitlist", async (req) => {
-    verifiedAdmin(req);
-    return pg
-      .select({
-        id: entries.id,
-        name: entries.fullName,
-        email: entries.email,
-        message: entries.message,
-        status: entries.status,
-        time: entries.requestedAt,
+      .values({ id: randomUUID(), email, ...applicant })
+      .onConflictDoUpdate({
+        target: entries.email,
+        set: {
+          ...applicant,
+          requestedAt: now,
+          updatedAt: now,
+          status: "pending",
+          reviewedAt: null,
+          reviewedBy: null,
+          reviewNote: null,
+        },
+        setWhere: and(
+          isNull(entries.registeredUserId),
+          sql`(
+          ${entries.status} in ('rejected','cancelled','expired') OR
+          (${entries.status} = 'invited' AND NOT EXISTS (
+            SELECT 1 FROM ${invitations} wi WHERE wi.waitlist_entry_id = ${entries.id}
+            AND wi.revoked_at IS NULL AND wi.used_at IS NULL AND wi.expires_at > now()
+          ))
+        )`,
+        ),
       })
-      .from(entries)
-      .orderBy(desc(entries.requestedAt));
-  });
-  app.put("/api/admin/waitlist", async (req) => {
-    const u = verifiedAdmin(req);
-    const { id, action } = z
-      .object({ id: z.string().max(120), action: z.enum(["reject", "invite", "revoke"]) })
-      .parse(req.body);
-    ensure(action !== "invite" || registrationMode(site) !== "closed", "需先开放邀请注册");
-    const now = new Date(),
-      status = action === "reject" ? "rejected" : action === "revoke" ? "pending" : "invited";
-    const [entry] = await pg
-      .update(entries)
-      .set({ reviewedAt: now, reviewedBy: u.id, updatedAt: now, status })
-      .where(and(eq(entries.id, id), isNull(entries.registeredUserId)))
       .returning({ id: entries.id });
-    ensure(entry, "申请不存在或已注册", 409);
-    await pg
-      .update(invitations)
-      .set({ revokedAt: now })
-      .where(
-        and(
-          eq(invitations.waitlistEntryId, entry.id),
-          isNull(invitations.revokedAt),
-          isNull(invitations.usedAt),
+    if (accepted && settings.notifyAdmins && site.email && site.administrators.length) {
+      const link = new URL("/admin/members", site.origin).href;
+      // The queue is authoritative even if the notification mailbox is unavailable.
+      await Promise.all(
+        site.administrators.map((address) =>
+          dir
+            .mail(address, { kind: "application", email, name: fullName, message, url: link })
+            .catch(() => console.warn("等候名单通知未发送，请检查邮件配置")),
         ),
       );
-    await audit(
-      u.id,
-      action === "invite" ? "创建注册邀请" : action === "reject" ? "拒绝注册申请" : "撤销注册邀请",
-      entry.id,
-    );
-    if (action !== "invite") return { ok: true };
-    const token = randomBytes(32).toString("base64url");
-    const expiresAt = new Date(Date.now() + site.ttl * 3600000);
-    await pg.insert(invitations).values({
-      id: randomUUID(),
-      tokenHash: tokenDigest(token),
-      waitlistEntryId: entry.id,
-      createdBy: u.id,
-      expiresAt,
-    });
-    return { ok: true, path: "/register?invite=" + encodeURIComponent(token), expiresAt };
+    }
+    return { ok: true };
   });
+  app.get("/api/waitlist/invitations/:token", async (req, reply) => {
+    ensure(registrationMode(site) !== "closed", "站点当前未开放注册", 403);
+    const row = await invite(
+      pg,
+      z.object({ token: z.string().min(20).max(300) }).parse(req.params).token,
+      false,
+    );
+    reply.header("Cache-Control", "no-store");
+    return { email: row.email, name: row.name, expires: row.expires };
+  });
+  registerReviews(app, dir);
 }

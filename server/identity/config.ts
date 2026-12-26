@@ -1,9 +1,17 @@
-import { config } from "../db";
+import { createHash } from "node:crypto";
+import { config, revision } from "../db";
+import type {
+  RegistrationMode,
+  RegistrationPolicy,
+  RegistrationSettings,
+} from "../../shared/registration";
+
+export const tokenDigest = (token: string) => createHash("sha256").update(token).digest("hex");
 
 export type AccountConfig = {
   secret: string;
   origin: string;
-  mode: "open" | "closed" | "waitlist";
+  mode: RegistrationMode;
   administrators: string[];
   verify: boolean;
   ttl: number;
@@ -13,9 +21,27 @@ export type AccountConfig = {
 export function registrationMode(site: AccountConfig) {
   return config<AccountConfig["mode"]>("registrationMode", site.mode);
 }
+export function registrationSettings(site: AccountConfig): RegistrationSettings {
+  const saved = config<Partial<RegistrationPolicy>>("registrationOptions", {});
+  return {
+    revision: revision("registrationMode"),
+    mode: registrationMode(site),
+    inviteHours: saved.inviteHours ?? site.ttl,
+    requireMessage: saved.requireMessage ?? false,
+    notifyAdmins: saved.notifyAdmins ?? true,
+    emailInvites: saved.emailInvites ?? true,
+    mail: !!site.email,
+    hasRecipients: site.administrators.length > 0,
+  };
+}
 export function directoryInfo(site: AccountConfig | null) {
   if (!site) return null;
-  return { mode: registrationMode(site), providers: Object.keys(site.social), mail: !!site.email };
+  return {
+    mode: registrationMode(site),
+    requireMessage: registrationSettings(site).requireMessage,
+    providers: Object.keys(site.social),
+    mail: !!site.email,
+  };
 }
 export function roleFor(
   site: AccountConfig,

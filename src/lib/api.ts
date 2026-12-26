@@ -40,6 +40,7 @@ export type Usage = {
 export type Saved = { id: string; revision: number; data: Record<string, unknown> };
 export type DirectoryInfo = {
   mode: "open" | "waitlist" | "closed";
+  requireMessage?: boolean;
   providers: string[];
   mail: boolean;
 };

@@ -12,18 +12,17 @@ export function accountSettings(values: Env): AccountConfig {
   const opts: AccountConfig = {
     secret: read("AUTH_SECRET"),
     origin: read("MARKAI_ORIGIN") || read("APP_URL") || read("NEXT_PUBLIC_APP_URL"),
-    mode:
-      read("AUTH_REGISTRATION_MODE") === "waitlist"
-        ? "waitlist"
-        : read("AUTH_REGISTRATION_MODE") === "closed"
-          ? "closed"
-          : "open",
+    // An old deployment's open-registration flag must never silently reopen the site.
+    mode: read("AUTH_REGISTRATION_MODE") === "closed" ? "closed" : "waitlist",
     administrators: list("AUTH_ADMIN_EMAILS"),
     verify: /^(1|true|yes|on)$/i.test(
       read("EMAIL_VERIFICATION_ENABLED") || read("AUTH_EMAIL_VERIFICATION"),
     ),
     social: {},
-    ttl: Math.min(30 * 24, Number(read("WAITLIST_INVITE_TTL_HOURS")) || 72),
+    ttl: Math.min(
+      30 * 24,
+      Math.max(1, Math.floor(Number(read("WAITLIST_INVITE_TTL_HOURS")) || 72)),
+    ),
   };
   if (!read("DATABASE_URL") || !opts.secret || !opts.origin)
     throw Error("请设置 DATABASE_URL、AUTH_SECRET 和 APP_URL");

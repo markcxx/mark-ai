@@ -32,8 +32,14 @@ export function registerAuth(app: FastifyInstance, directory: Directory) {
       "请从本站访问接口",
       403,
     );
+    // Tokenized links are navigations from an external webmail client.
+    // Ordinary cross-site requests (including fetch) are still rejected.
+    const navigation =
+      !req.headers["sec-fetch-mode"] || req.headers["sec-fetch-mode"] === "navigate";
     const callback =
-      req.method === "GET" && /^\/api\/auth\/(?:callback|reset-password)\//.test(req.url);
+      req.method === "GET" &&
+      navigation &&
+      /^\/api\/auth\/(?:(?:callback|reset-password)\/[^/?]+|verify-email)(?:\?|$)/.test(req.url);
     ensure(
       callback || !["cross-site", "same-site"].includes(req.headers["sec-fetch-site"] ?? ""),
       "请从本站打开",
@@ -41,8 +47,9 @@ export function registerAuth(app: FastifyInstance, directory: Directory) {
     );
     if (!["GET", "HEAD"].includes(req.method))
       ensure(req.headers["x-markai"] === "workspace", "请刷新页面再试", 403);
-    if (callback) return;
+    // A policy change must also take effect when the user returns from OAuth.
     await refreshConfig();
+    if (callback) return;
     if (req.url !== "/api/auth/logout" && !req.url.startsWith("/api/public/"))
       await directory.identify(req, reply);
     // Multiple tabs can share a browser login while still showing different

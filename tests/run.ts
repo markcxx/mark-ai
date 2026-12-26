@@ -56,7 +56,16 @@ await saveConfig("evaluations", {
     id: "r" + i,
     name: "Variant " + i,
     vendor: i % 2 ? "East" : "West",
-    scores: { intelligence: 100 - i, speed: 10 + i, latency: 0.1 + i / 10, engineering: 87 - i },
+    scores: {
+      intelligence: 100 - i,
+      speed: 10 + i,
+      latency: 0.1 + i / 10,
+      engineering: 87 - i,
+      legal: 70 + i,
+      price: i / 10,
+      inputPrice: i / 20,
+      outputPrice: i / 4,
+    },
   })),
 });
 await saveConfig("facilities", { ...defaults, translation: "local/other", title: "local/test" });
@@ -78,6 +87,10 @@ try {
     if (!response.ok) throw Error("Test sign-in failed");
     cookiesFrom(response.headers, res);
     return { ok: true };
+  });
+  app.post("/api/test-fixtures/inbox", async (req, res) => {
+    if (req.headers["x-test-id"] !== control) return res.code(404).send();
+    return fixture.inbox.get((req.body as { email: string }).email) ?? null;
   });
   app.get("/api/test-avatars/:id", async (req, res) => {
     const { id } = req.params as { id: string };

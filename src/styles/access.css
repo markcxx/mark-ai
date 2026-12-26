@@ -141,3 +141,33 @@
   margin-top: -4px;
   font-size: 12.5px;
 }
+
+.access-response {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.access-response .btn {
+  min-height: 44px;
+}
+.application-address {
+  font-size: 14px;
+  color: var(--secondary);
+  background: var(--subtle);
+  border-radius: 8px;
+  padding: 12px;
+  overflow-wrap: anywhere;
+}
+.login-entry textarea.field {
+  resize: vertical;
+  width: 100%;
+  padding: 10px;
+  min-height: 90px;
+  font-size: 14px;
+  line-height: 1.65;
+}
+@media (max-width: 767px) {
+  .login-entry textarea.field {
+    font-size: 16px;
+  }
+}

@@ -1,0 +1,248 @@
+.admission-section {
+  margin-bottom: 24px;
+}
+.admission-section .section-heading,
+.admission-section .section-title {
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.admission-section .section-title h2 {
+  flex-wrap: wrap;
+}
+.registration-inbox {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 9px;
+  padding: 14px 0;
+  font-weight: 550;
+  font-size: 13px;
+  text-align: left;
+}
+.registration-inbox:hover {
+  color: var(--blue);
+}
+.registration-inbox > .caption {
+  margin-left: auto;
+  font-weight: 400;
+}
+.registration-intro {
+  padding: 12px 0;
+  color: var(--secondary);
+  font-size: 13px;
+}
+.registration-modes {
+  display: grid;
+  gap: 7px;
+}
+.registration-mode {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 12px;
+  align-items: center;
+  text-align: left;
+  padding: 13px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 13px;
+}
+.registration-mode small {
+  display: block;
+  font-size: 12px;
+  color: var(--secondary);
+  line-height: 1.6;
+  margin-top: 3px;
+}
+.registration-mode i {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+}
+.registration-mode[aria-pressed="true"] {
+  border-color: var(--primary);
+  background: var(--subtle);
+}
+.registration-mode[aria-pressed="true"] i {
+  border: 5px solid var(--primary);
+}
+.registration-options {
+  margin-top: 14px;
+  font-size: 13px;
+}
+.registration-options input {
+  width: 76px;
+}
+.registration-options label {
+  gap: 7px;
+}
+.registration-warning {
+  padding: 12px;
+  margin-top: 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  background: color-mix(in srgb, #fa9a1c 11%, transparent);
+}
+.application-modal {
+  width: min(800px, calc(100vw - 24px));
+  height: min(590px, 88dvh);
+}
+.application-controls {
+  gap: 8px;
+  padding: 8px 18px 14px;
+}
+.application-controls label {
+  flex: 1;
+  min-width: 0;
+  gap: 7px;
+  color: var(--tertiary);
+}
+.application-controls label input {
+  width: 100%;
+  min-width: 0;
+  background: none;
+  outline: none;
+  color: var(--text);
+  border: none;
+}
+.application-split {
+  display: grid;
+  grid-template-columns: 32% minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
+  border-top: 1px solid var(--line);
+}
+.application-list,
+.application-view {
+  overflow-y: auto;
+  min-width: 0;
+  overscroll-behavior: contain;
+}
+.application-list {
+  padding: 8px;
+  border-right: 1px solid var(--line);
+}
+.application-list > button {
+  display: grid;
+  width: 100%;
+  gap: 3px;
+  text-align: left;
+  font-size: 13px;
+  border-radius: 8px;
+  padding: 10px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.application-list > button:hover {
+  background: var(--hover);
+}
+.application-list > button[aria-pressed="true"] {
+  background: var(--active);
+}
+.application-list strong,
+.application-list .caption {
+  min-width: 0;
+}
+.application-view > .plain-btn {
+  display: none;
+}
+.application-detail {
+  padding: 22px 24px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.application-detail header {
+  gap: 8px;
+  font-size: 16px;
+  margin-bottom: 4px;
+}
+.application-detail > .row {
+  gap: 6px;
+}
+.application-detail label {
+  display: grid;
+  gap: 4px;
+  margin-block: 16px;
+}
+.application-detail textarea {
+  width: 100%;
+  resize: vertical;
+  min-height: 66px;
+  padding: 10px;
+}
+.application-email {
+  min-width: 0;
+}
+.application-message {
+  line-height: 1.75;
+  background: var(--subtle);
+  padding: 13px 16px;
+  border-radius: 9px;
+  white-space: pre-wrap;
+  margin: 14px 0;
+}
+.application-confirm,
+.application-result {
+  padding: 14px;
+  background: var(--subtle);
+  border-radius: 9px;
+  margin-bottom: 12px;
+}
+.application-result .row {
+  gap: 8px;
+  margin-top: 10px;
+}
+.application-result input {
+  width: 0;
+}
+.application-confirm .row,
+.application-actions {
+  gap: 8px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  margin-top: 15px;
+}
+@media (max-width: 640px) {
+  .application-modal {
+    height: min(730px, 90dvh);
+  }
+  .application-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .application-split[data-detail="false"] .application-view,
+  .application-split[data-detail="true"] .application-list {
+    display: none;
+  }
+  .application-list {
+    border: none;
+  }
+  .application-detail {
+    padding: 12px 16px;
+  }
+  .application-view > .plain-btn {
+    display: flex;
+    margin: 6px 8px 0;
+  }
+  .application-controls {
+    padding: 6px 10px 10px;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .application-controls label {
+    flex-basis: 100%;
+    min-height: 40px;
+  }
+  .application-controls input {
+    font-size: 16px;
+  }
+  .application-modal button,
+  .registration-modal button:not([role="switch"]) {
+    min-height: 40px;
+  }
+  .registration-mode {
+    padding: 10px;
+    gap: 8px;
+  }
+  .admission-section .section-title {
+    gap: 8px;
+  }
+}
