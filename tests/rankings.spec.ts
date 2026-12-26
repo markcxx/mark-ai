@@ -1,3 +1,4 @@
+import type { Page } from "@playwright/test";
 import { test, expect, click, button, ask, menu } from "./helpers";
 
 test("公开评测支持分页、切换指标、筛选、雷达对比及散点分布", async ({ page: p }) => {
@@ -107,7 +108,7 @@ test("榜单复用工作台侧栏和手机抽屉，各分区及图表仅在内�
   await expect(p.getByLabel("消息输入框")).toBeVisible();
 });
 
-test("雷达图按品牌展示型号，可选择推理档位、搜索中文别名、直接移除", async ({ page: p }) => {
+async function openComparison(p: Page) {
   // Only catalog display names change. Chart alt text comes from the server fixture (Variant 0 ... 12).
   await p.route("**/api/public/rankings", async (route) => {
     const response = await route.fetch();
@@ -124,6 +125,10 @@ test("雷达图按品牌展示型号，可选择推理档位、搜索中文别�
   });
   await p.goto("/rankings");
   await click(p, "对比");
+}
+
+test("雷达图按品牌展示型号，可选择推理档位、搜索中文别名、直接移除", async ({ page: p }) => {
+  await openComparison(p);
   for (const logo of ["claude", "openai", "gemini-color"])
     await expect(p.locator('.radar-trigger [data-brand="' + logo + '"]')).toHaveCount(1);
   await click(p, "对比模型 1");
@@ -132,7 +137,12 @@ test("雷达图按品牌展示型号，可选择推理档位、搜索中文别�
   await options.filter({ hasText: "Claude Opus" }).click();
   await expect(p.locator(".radar-family [data-brand=claude]")).toBeVisible();
   await options.filter({ hasText: "Medium" }).click();
-  await expect(button(p, "对比模型 1")).toContainText("Medium");
+  const first = button(p, "对比模型 1");
+  await expect(first).toContainText("Medium");
+  await expect(first).toBeFocused();
+  await expect(p.getByRole("tooltip")).toHaveCount(0);
+  await first.locator(".radar-model").hover();
+  await expect(p.getByRole("tooltip")).toHaveText(/Claude Opus.*Medium/);
   await click(p, "添加模型");
   const input = p.getByRole("combobox", { name: "搜索添加模型" });
   await input.fill("深度求索");
@@ -143,4 +153,29 @@ test("雷达图按品牌展示型号，可选择推理档位、搜索中文别�
   await click(p, /移除 DeepSeek/);
   await expect(button(p, "添加模型")).toBeVisible();
   await expect(p.locator(".evaluation-chart")).not.toHaveAttribute("alt", /Variant 4/);
+});
+
+test.describe("触屏对比选单", () => {
+  test.use({ hasTouch: true, viewport: { width: 390, height: 780 } });
+  test("选择档位不主动唤起键盘，重开时能看到之前选中的型号", async ({ page: p }) => {
+    await openComparison(p);
+    const first = button(p, "对比模型 1");
+    const input = p.getByRole("combobox", { name: "搜索对比模型 1" });
+    const options = p.getByRole("option");
+    await first.tap();
+    await options.filter({ hasText: "Claude Opus" }).tap();
+    await expect(p.locator(".radar-family")).toBeVisible();
+    await expect(input).not.toBeFocused();
+    await button(p, "返回型号").tap();
+    await expect(p.locator(".radar-family")).toHaveCount(0);
+    await expect(input).not.toBeFocused();
+    await options.filter({ hasText: "Variant 12" }).tap();
+    await expect(first).toBeFocused();
+    await expect(first).toHaveAccessibleDescription("Variant 12");
+    await expect(p.getByRole("tooltip")).toHaveCount(0);
+    await first.tap();
+    const selected = p.getByRole("option", { selected: true });
+    await expect(selected).toBeInViewport({ ratio: 0.95 });
+    await expect(selected).toHaveAttribute("data-cursor", "true");
+  });
 });

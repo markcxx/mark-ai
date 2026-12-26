@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { ArrowLeft, Check, ChevronDown, ChevronRight, Plus, Search, X } from "lucide-react";
 import { ProviderMark } from "@/components/ui/Identity";
-import { IconButton, Popover } from "@/components/ui/Controls";
+import { Hint, IconButton, Popover } from "@/components/ui/Controls";
 import { evaluationBrand } from "../../../../shared/evaluation-brands";
 import { family, effortLabel } from "../../../../shared/evaluation-family";
 import type { EvaluationName } from "../../../../shared/evaluations";
@@ -78,11 +78,13 @@ export function ComparePicker({ models, ids, index, change }: Props) {
   const [open, toggle] = useState(false);
   const [query, search] = useState("");
   const [detail, expand] = useState<Group>();
-  const [cursor, point] = useState(0);
+  const [position, point] = useState<number>();
+  const touch = window.matchMedia("(pointer: coarse)").matches;
   const active = models.find((m) => m.id === ids[index]);
   const pointer = useRef(false);
   const input = useRef<HTMLInputElement>(null);
   const panel = useId();
+  const [list, setList] = useState<HTMLDivElement | null>(null);
   const groups = useMemo(
     () =>
       open
@@ -95,13 +97,19 @@ export function ComparePicker({ models, ids, index, change }: Props) {
     [models, ids, index, query, open],
   );
   const options = detail?.options || groups;
+  const cursor =
+    position ??
+    Math.max(
+      0,
+      groups.findIndex((g) => g.options.some((m) => m.id === active?.id)),
+    );
   const label = active ? "对比模型 " + (index + 1) : "添加模型";
   function openMenu(value: boolean) {
     pointer.current = false;
     toggle(value);
     search("");
     expand(undefined);
-    point(0);
+    point(undefined);
   }
   function choose(item: Group | EvaluationName) {
     pointer.current = false;
@@ -113,7 +121,7 @@ export function ComparePicker({ models, ids, index, change }: Props) {
           item.options.findIndex((m) => m.id === active?.id),
         ),
       );
-      input.current?.focus({ preventScroll: true });
+      if (!touch) input.current?.focus({ preventScroll: true });
       return;
     }
     const next = ids.slice();
@@ -130,14 +138,21 @@ export function ComparePicker({ models, ids, index, change }: Props) {
       ),
     );
     expand(undefined);
-    input.current?.focus({ preventScroll: true });
+    if (!touch) input.current?.focus({ preventScroll: true });
   }
   useEffect(() => {
-    if (open && !pointer.current)
-      document.getElementById(panel + "-" + cursor)?.scrollIntoView({ block: "nearest" });
-  }, [cursor, detail, open, panel, query]);
+    if (!open || !list || pointer.current || !options.length) return;
+    // The portal mounts before Radix measures the available height. Reveal the
+    // current choice after layout, also when the on-screen keyboard resizes it.
+    const observer = new ResizeObserver(() => {
+      if (!pointer.current) list.children[cursor]?.scrollIntoView({ block: "nearest" });
+    });
+    observer.observe(list);
+    return () => observer.disconnect();
+  }, [cursor, detail, list, open, options.length, query]);
   const title = active ? family(active.name) : "添加模型";
   const effort = active && effortLabel(active.name);
+  const fullName = active?.name.replace(", Default Fallback", "");
   return (
     <div className={"radar-choice radar-series-" + index + (active ? "" : " add-model")}>
       <Popover
@@ -145,15 +160,19 @@ export function ComparePicker({ models, ids, index, change }: Props) {
         open={open}
         onOpenChange={openMenu}
         className="radar-menu"
-        preserveFocus={window.matchMedia("(pointer: coarse)").matches}
-        hint={active?.name.replace(", Default Fallback", "")}
+        preserveFocus={touch}
         trigger={
-          <button className="radar-trigger" aria-label={label}>
+          <button className="radar-trigger" aria-label={label} aria-description={fullName}>
             {active ? (
               <>
-                <RankIcon {...active} size={17} />
-                <span className="truncate">{title}</span>
-                {effort && <small>{effort}</small>}
+                {/* Focus returns to the button on close. Only hovering the label should show a tip. */}
+                <Hint label={fullName}>
+                  <span className="radar-model">
+                    <RankIcon {...active} size={17} />
+                    <span className="truncate">{title}</span>
+                    {effort && <small>{effort}</small>}
+                  </span>
+                </Hint>
                 <ChevronDown className="radar-caret" size={13} />
               </>
             ) : (
@@ -186,7 +205,7 @@ export function ComparePicker({ models, ids, index, change }: Props) {
             onChange={(e) => {
               pointer.current = false;
               search(e.target.value);
-              point(0);
+              point(e.target.value ? 0 : undefined);
               expand(undefined);
             }}
             onKeyDown={(e) => {
@@ -219,7 +238,7 @@ export function ComparePicker({ models, ids, index, change }: Props) {
               icon={X}
               onClick={() => {
                 search("");
-                point(0);
+                point(undefined);
                 expand(undefined);
                 input.current?.focus();
               }}
@@ -240,6 +259,7 @@ export function ComparePicker({ models, ids, index, change }: Props) {
         )}
         <div
           id={panel}
+          ref={setList}
           className="radar-list"
           role="listbox"
           aria-label={detail ? "选择推理档位" : "选择评测型号"}
@@ -255,6 +275,7 @@ export function ComparePicker({ models, ids, index, change }: Props) {
                 type="button"
                 id={panel + "-" + i}
                 role="option"
+                tabIndex={-1}
                 aria-selected={selected}
                 className="radar-option"
                 key={group ? item.key : item.id}
