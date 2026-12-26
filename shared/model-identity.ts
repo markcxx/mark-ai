@@ -60,7 +60,7 @@ export const manufacturers = [
     color: "#ef8012",
     pattern: /^(?:mistral|mixtral|pixtral|codestral)/i,
   },
-  { id: "meta", name: "Meta", logo: "custom", pattern: /^(?:llama|meta-llama)/i },
+  { id: "meta", name: "Meta", logo: "meta", color: "#1269fb", pattern: /^(?:llama|meta-llama)/i },
   { id: "other", name: "其他模型", logo: "custom", pattern: /^$/ },
 ] as const;
 export type ManufacturerId = (typeof manufacturers)[number]["id"];

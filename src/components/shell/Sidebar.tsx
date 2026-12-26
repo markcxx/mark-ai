@@ -253,7 +253,11 @@ function Navigation({ small }: { small: boolean }) {
           side={small ? "right" : "bottom"}
           align="start"
           trigger={
-            <button className="nav-link" aria-label="更多导航">
+            <button
+              className="nav-link"
+              aria-label="更多导航"
+              aria-current={view === "rankings" ? "page" : undefined}
+            >
               <span className="nav-glyph">
                 <CircleEllipsis size={16} />
               </span>

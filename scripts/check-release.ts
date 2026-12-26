@@ -20,6 +20,12 @@ async function main() {
       sql`SELECT user_id,language_model,default_model from public.user_settings limit 0`,
     );
     await db.execute(sql`SELECT id,user_id,expires_at from public.auth_sessions limit 0`);
+    await db.execute(
+      sql`SELECT id, email, status, review_note, registered_user_id, updated_at FROM public.waitlist_entries LIMIT 0`,
+    );
+    await db.execute(
+      sql`SELECT waitlist_entry_id, token_hash, expires_at, used_at, revoked_at, sent_at FROM public.waitlist_invitations LIMIT 0`,
+    );
     stage = "读取文件桶";
     const storage = storageSettings(process.env);
     for (const bucket of [storage.bucket, storage.avatars?.bucket]) {
@@ -42,6 +48,18 @@ async function main() {
     assert(!boot.catalog.channels && !boot.catalog.routes && !boot.catalog.checks);
     const admin = await app.inject({ url: "/api/admin/catalog" });
     assert(admin.statusCode === 401);
+    stage = "验证注册方式和模型榜单";
+    assert(boot.registration === (boot.directory.mode === "open"));
+    assert((await app.inject({ url: "/api/admin/registration" })).statusCode === 401);
+    assert((await app.inject({ url: "/api/admin/waitlist" })).statusCode === 401);
+    const rankings = await app.inject({ url: "/api/public/rankings" });
+    assert(rankings.statusCode === 200);
+    if (rankings.json().count) {
+      const chart = await app.inject({ url: "/api/public/rankings/chart?plot=bars&width=800" });
+      assert(
+        chart.statusCode === 200 && chart.json().image?.startsWith("data:image/svg+xml;base64,"),
+      );
+    }
     stage = "验证模型和默认服务";
     const ids = boot.catalog.providers.flatMap((p: { models: { id: string }[] }) =>
       p.models.map((m) => m.id),

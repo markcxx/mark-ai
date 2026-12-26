@@ -97,7 +97,11 @@ export default function App() {
                       </div>
                     }
                   >
-                    {view === "rankings" ? <Rankings /> : <Library key={view} kind={view} />}
+                    {view === "rankings" ? (
+                      <Rankings dark={theme === "dark"} />
+                    ) : (
+                      <Library key={view} kind={view} />
+                    )}
                   </Suspense>
                 )}
               </main>

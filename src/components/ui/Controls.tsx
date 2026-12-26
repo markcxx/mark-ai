@@ -314,6 +314,7 @@ export function Toggle({
 }
 export function Picker<T extends string>({
   label,
+  icon,
   value,
   items,
   onChange,
@@ -321,6 +322,7 @@ export function Picker<T extends string>({
   label: string;
   value: T;
   items: ReadonlyArray<readonly [T, string]>;
+  icon?: (id: T) => ReactNode;
   onChange: (v: T) => void;
 }) {
   return (
@@ -342,7 +344,16 @@ export function Picker<T extends string>({
           <Select.Viewport>
             {items.map(([id, name]) => (
               <Select.Item key={id} value={id} className="menu-item">
-                <Select.ItemText>{name}</Select.ItemText>
+                <Select.ItemText>
+                  {icon ? (
+                    <span className="row">
+                      {icon(id)}
+                      <span className="truncate">{name}</span>
+                    </span>
+                  ) : (
+                    name
+                  )}
+                </Select.ItemText>
                 <Select.ItemIndicator>
                   <Check size={15} />
                 </Select.ItemIndicator>

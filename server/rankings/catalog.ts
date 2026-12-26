@@ -23,6 +23,7 @@ const remote = z.object({
   ...common,
   model_creator: z.object({ name: z.string().max(100) }).nullish(),
   evaluations: stats,
+  pricing: stats,
   performance_v3: stats,
 });
 const fallback = z.object({
@@ -72,6 +73,13 @@ function decode(row: z.infer<typeof remote>): Evaluation {
     values[key] = row.evaluations?.["artificial_analysis_" + field + "_index"];
   for (const [key, field] of Object.entries(performanceKeys))
     values[key] = row.performance_v3?.[field];
+  const input = row.pricing?.price_1m_input_tokens;
+  const output = row.pricing?.price_1m_output_tokens;
+  values.inputPrice = input;
+  values.outputPrice = output;
+  // MarkAI's own 3:1 estimate. Do not treat an absent price as a free model.
+  if (typeof input === "number" && input >= 0 && typeof output === "number" && output >= 0)
+    values.price = (3 * input + output) / 4;
   return {
     id: row.id,
     name: row.name,
