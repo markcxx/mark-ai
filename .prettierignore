@@ -1,9 +1,3 @@
-.data/
-.next/
-coverage/
-drizzle/migrations/
-lobehub/
-node_modules/
-package-lock.json
-public/
-tsconfig.tsbuildinfo
+src/data/theme-preview.json
+server/identity/accounts.test.sql
+dist/

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1254 1254" fill="none">
+  <title>MarkAI</title>
+  <defs>
+    <linearGradient id="m-left" x1="160" y1="1010" x2="512" y2="275" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F64E00"/><stop offset="1" stop-color="#FF6900"/>
+    </linearGradient>
+    <linearGradient id="m-fold" x1="453" y1="858" x2="589" y2="510" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#AE2C00"/><stop offset="1" stop-color="#C33900"/>
+    </linearGradient>
+    <linearGradient id="m-front" x1="579" y1="1028" x2="931" y2="253" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FC8421"/><stop offset="1" stop-color="#FF962E"/>
+    </linearGradient>
+    <linearGradient id="m-end" x1="888" y1="600" x2="1198" y2="998" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F13500"/><stop offset="1" stop-color="#EB3300"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#m-end)" d="M780 574 943 323 1092 508 1201 906C1223 983 1196 1029 1112 1029H994C928 1029 903 997 883 928L818 706Z"/>
+  <path fill="url(#m-fold)" d="M382 623 501 418 681 521 540 868 459 900Z"/>
+  <path fill="url(#m-left)" d="M50 911 286 313C315 241 362 221 437 282L642 493Q657 511 673 494L688 479 655 531C587 477 503 518 440 655L313 933C283 1000 242 1029 178 1029H124C54 1029 23 979 50 911Z"/>
+  <path fill="url(#m-front)" d="M459 897 629 573C658 518 670 495 705 460L877 291C943 224 1003 231 1031 310L1092 508C1066 463 980 471 887 635L722 932C686 1000 650 1029 580 1029S481 979 459 897Z"/>
+</svg>

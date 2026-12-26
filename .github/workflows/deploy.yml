@@ -33,11 +33,10 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      - name: Test
+        run: npm test
+
       - name: Build
-        env:
-          AUTH_SECRET: build-only-secret-not-used-at-runtime-000000000000
-          DATABASE_URL: postgresql://build:build@127.0.0.1:5432/build
-          APP_URL: http://localhost:3000
         run: npm run build
 
   image:
@@ -99,32 +98,19 @@ jobs:
           printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/id_ed25519 ~/.ssh/known_hosts
 
-      - name: Upload deployment files
-        env:
-          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
-          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
-          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
-        run: |
-          scp -P "$DEPLOY_PORT" deploy/compose.yaml deploy/deploy.sh \
-            "$DEPLOY_USER@$DEPLOY_HOST:/opt/markai/"
-
-      - name: Log the server in to GitHub Container Registry
+      - name: Validate and deploy release
         env:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
           DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GHCR_USER: ${{ github.actor }}
-        run: |
-          printf '%s' "$GHCR_TOKEN" | ssh -p "$DEPLOY_PORT" "$DEPLOY_USER@$DEPLOY_HOST" \
-            "docker login ghcr.io --username '$GHCR_USER' --password-stdin"
-
-      - name: Deploy image
-        env:
-          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
-          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
-          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
           IMAGE: ${{ env.IMAGE_NAME }}:${{ github.sha }}
         run: |
-          ssh -p "$DEPLOY_PORT" "$DEPLOY_USER@$DEPLOY_HOST" \
-            "chmod 700 /opt/markai/deploy.sh && /opt/markai/deploy.sh '$IMAGE'"
+          set -euo pipefail
+          target="$DEPLOY_USER@$DEPLOY_HOST"
+          release="/opt/markai/releases/$GITHUB_SHA"
+          ssh -p "$DEPLOY_PORT" "$target" "install -d -m 700 '$release'"
+          scp -P "$DEPLOY_PORT" deploy/compose.yaml deploy/deploy.sh "$target:$release/"
+          printf '%s' "$GHCR_TOKEN" | ssh -p "$DEPLOY_PORT" "$target" \
+            "chmod 700 '$release/deploy.sh' && '$release/deploy.sh' '$IMAGE' '$GHCR_USER'"

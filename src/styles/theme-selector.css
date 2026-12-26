@@ -1,0 +1,121 @@
+.theme-chooser {
+  width: min(340px, calc(100vw - 24px));
+  display: flex;
+  flex-direction: column;
+  max-height: min(460px, var(--radix-popover-content-available-height));
+  padding: 5px;
+}
+.theme-chooser > label {
+  padding: 8px;
+  flex: none;
+  gap: 8px;
+  color: var(--tertiary);
+  border-bottom: 1px solid var(--line);
+}
+.theme-chooser input {
+  flex: 1;
+  color: var(--text);
+  padding: 0;
+  font-size: 13px;
+}
+.theme-list {
+  overflow: auto;
+  scrollbar-width: thin;
+  scroll-padding: 4px;
+  overscroll-behavior: contain;
+  padding: 3px 0;
+}
+.theme-list .menu-item {
+  line-height: 1.5;
+  min-height: 38px;
+  white-space: normal;
+  padding-block: 6px;
+  text-align: left;
+}
+.theme-list .menu-item[data-active="true"] {
+  background: var(--active);
+}
+.theme-chooser > .caption {
+  border-top: 1px solid var(--line);
+  padding: 7px;
+  flex: none;
+}
+@media (hover: none) {
+  .theme-list .menu-item {
+    min-height: 42px;
+  }
+}
+.theme-filters {
+  display: flex;
+  gap: 6px;
+  padding: 6px 3px;
+}
+.theme-filters button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: 1;
+  font-size: 12px;
+  color: var(--secondary);
+  height: 29px;
+  border-radius: 6px;
+}
+.theme-filters button:hover {
+  background: var(--hover);
+}
+.theme-filters button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--blue) 9%, transparent);
+  color: var(--blue);
+  font-weight: 550;
+}
+.theme-list .menu-item {
+  gap: 11px;
+  font-size: 13px;
+}
+.theme-list .menu-item[aria-selected="true"] > .lucide-check {
+  color: var(--blue);
+}
+.theme-sample,
+.sample-auto {
+  display: inline-flex;
+  flex: none;
+  width: 42px;
+  height: 24px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 5px;
+  outline: 1px solid var(--line);
+  outline-offset: -1px;
+}
+.sample-auto {
+  color: var(--secondary);
+  background: var(--subtle);
+}
+.studio .picker.theme-trigger .theme-sample,
+.studio .picker.theme-trigger .sample-auto {
+  width: 30px;
+  height: 18px;
+  border-radius: 4px;
+}
+.studio .picker.theme-trigger > .truncate {
+  flex: 1;
+  text-align: left;
+}
+.studio .picker.theme-trigger .scheme-row i {
+  width: 5px;
+  height: 13px;
+}
+@container sheet (max-width:480px) {
+  .studio .theme-trigger :is(.sample-auto, .scheme-row, .theme-sample) {
+    display: none;
+  }
+}
+@media (hover: none) {
+  .theme-filters button {
+    min-height: 40px;
+  }
+  .theme-chooser > .caption span {
+    display: none;
+  }
+}

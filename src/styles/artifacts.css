@@ -1,0 +1,205 @@
+.chart-block {
+  background: var(--paper);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  width: 100%;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.chart-title {
+  display: flex;
+  gap: 2px;
+  padding: 10px 12px 7px 18px;
+}
+.chart-title strong {
+  font-size: 14px;
+  font-weight: 550;
+}
+.chart-block .data-table {
+  font-variant-numeric: tabular-nums;
+}
+.chart-key {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 20px;
+  color: var(--tertiary);
+  font-size: 12px;
+}
+.chart-key > span {
+  margin-right: auto;
+}
+.chart-key button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--secondary);
+  height: 30px;
+}
+.chart-key button[aria-pressed="false"] {
+  opacity: 0.46;
+  text-decoration: line-through;
+}
+.chart-key button i {
+  background: currentColor;
+  display: block;
+  border-radius: 50%;
+  width: 8px;
+  height: 8px;
+}
+.series-0 {
+  color: #407ce2;
+}
+.series-1 {
+  color: #2aaa89;
+}
+.calculation {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px 6px 14px;
+  background: var(--subtle);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  font: 14px var(--mono);
+  width: fit-content;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.calculation svg {
+  color: var(--tertiary);
+}
+@container work (width < 550px) {
+  .chart-title {
+    padding: 6px 4px 6px 12px;
+    gap: 0;
+  }
+  .chart-key {
+    padding: 0 14px;
+    gap: 12px;
+  }
+  .chart-key button {
+    height: 40px;
+  }
+  .plot {
+    margin-inline: 37px 14px;
+  }
+  .plot-grid span {
+    right: calc(100% + 7px);
+  }
+  .nodes {
+    flex-direction: column;
+    flex-wrap: nowrap;
+  }
+  .nodes .row {
+    flex-direction: column;
+  }
+  .nodes svg {
+    rotate: 90deg;
+  }
+  .nodes button {
+    width: 143px;
+    text-align: center;
+    min-height: 40px;
+  }
+}
+
+[data-diagram="ocean"] {
+  --diagram-ink: var(--blue);
+}
+[data-diagram="forest"] {
+  --diagram-ink: var(--success);
+}
+[data-diagram="paper"] {
+  --diagram-ink: var(--warning);
+}
+[data-diagram]:not([data-diagram="normal"]) {
+  --diagram-border: color-mix(in srgb, var(--diagram-ink) 33%, transparent);
+  --diagram-bg: color-mix(in srgb, var(--diagram-ink) 7%, var(--paper));
+}
+.interactive-chart,
+.mindmap-figure {
+  position: relative;
+  min-width: 0;
+  height: clamp(284px, 39dvh, 475px);
+}
+.chart-canvas,
+.mindmap-figure > svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: hidden;
+}
+.mindmap-figure .markmap-node > foreignObject {
+  color: var(--text);
+  font: 14px/1.45 var(--font);
+}
+.mindmap-figure .markmap-node circle {
+  cursor: pointer;
+}
+.viz-buttons {
+  position: absolute;
+  right: 8px;
+  bottom: 6px;
+  background: var(--floating);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 2px;
+  gap: 1px;
+  box-shadow: var(--shadow-xs);
+}
+.viz-status {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  padding: 1em;
+  color: var(--tertiary);
+  font-size: 13px;
+}
+.visual-panel .diagram-block,
+.visual-panel .chart-block,
+.chart-panel .chart-block {
+  border: none;
+  border-radius: 0;
+}
+.visual-panel .interactive-chart,
+.visual-panel .mindmap-figure,
+.chart-panel .interactive-chart {
+  height: calc(100dvh - 135px);
+}
+.visual-panel .diagram-image {
+  min-height: calc(100dvh - 135px);
+  overflow: auto;
+}
+.visual-panel .diagram-image img {
+  max-height: none;
+}
+.visualize .code-block,
+.diagram-block > .code-block {
+  border: none;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  margin: 0;
+}
+.chart-block .sheet-scroll {
+  max-height: 390px;
+  overflow: auto;
+}
+.chart-palette {
+  margin: 0 16px 18px;
+}
+.chart-palette > .interactive-chart {
+  height: 228px;
+}
+.scheme-row {
+  display: flex;
+  gap: 2px;
+}
+.scheme-row i {
+  width: 8px;
+  height: 15px;
+  border-radius: 2px;
+}

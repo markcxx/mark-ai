@@ -1,0 +1,342 @@
+import {
+  ArrowRightLeft,
+  BarChart3,
+  Calculator,
+  Code2,
+  FilePenLine,
+  ListTree,
+  Globe,
+  Image,
+  Network,
+  PanelTop,
+  type LucideIcon,
+} from "lucide-react";
+import type { Example, Preferences, Scenario, ToolId } from "@/lib/types";
+
+export interface Model {
+  id: string;
+  name: string;
+  family: string;
+  logo: string;
+  color?: string;
+  context: number;
+  features: string[];
+  description: string;
+  image?: boolean;
+}
+
+export const models: Model[] = [];
+const catalog = new Map<string, Model>();
+export const getModel = (id: string) =>
+  catalog.get(id) ?? {
+    id,
+    name: id === "other/unavailable" ? "模型已下架" : id.split("/").at(-1) || "选择模型",
+    family: "",
+    logo: "custom",
+    context: 0,
+    features: [],
+    description: "",
+  };
+export function rememberModel(model: Model) {
+  catalog.set(model.id, model);
+}
+export function replaceModels(list: Model[]) {
+  models.splice(0, models.length, ...list);
+  for (const model of list) rememberModel(model);
+}
+
+export type Tool = {
+  id: ToolId;
+  name: string;
+  description: string;
+  category: "创作" | "分析" | "效率";
+  icon: LucideIcon;
+  example: Scenario;
+};
+export const tools: Tool[] = [
+  {
+    id: "calculator",
+    name: "计算器",
+    description: "计算表达式，展示原始算式与可核验的结果。",
+    category: "分析",
+    icon: Calculator,
+    example: "calc",
+  },
+  {
+    id: "chart",
+    name: "数据可视化",
+    description: "绘制可交互图表，切换系列、查看明细与原始数据。",
+    category: "分析",
+    icon: BarChart3,
+    example: "analytics",
+  },
+  {
+    id: "web",
+    name: "联网搜索",
+    description: "检索网页、读取原文，逐条查看引用来源。",
+    category: "效率",
+    icon: Globe,
+    example: "research",
+  },
+  {
+    id: "draw",
+    name: "图片生成",
+    description: "用文字生成图片，或附上一张图片继续编辑。",
+    category: "创作",
+    icon: Image,
+    example: "draw",
+  },
+  {
+    id: "writing",
+    name: "写作润色",
+    description: "整理文稿，按目标读者和语气修改文字。",
+    category: "创作",
+    icon: FilePenLine,
+    example: "writing",
+  },
+  {
+    id: "translate",
+    name: "翻译",
+    description: "按指定语种翻译文本，保留原文结构。",
+    category: "效率",
+    icon: ArrowRightLeft,
+    example: "translation",
+  },
+  {
+    id: "mindmap",
+    name: "思维导图",
+    description: "使用 Markmap 梳理概念层级，支持展开和缩放。",
+    category: "分析",
+    icon: ListTree,
+    example: "mindmap",
+  },
+  {
+    id: "diagram",
+    name: "流程图",
+    description: "将一段业务流程梳理为可查看的节点图。",
+    category: "创作",
+    icon: Network,
+    example: "diagram",
+  },
+  {
+    id: "canvas",
+    name: "网页预览",
+    description: "从描述生成可交互的页面，在侧栏预览源码和效果。",
+    category: "创作",
+    icon: PanelTop,
+    example: "html",
+  },
+];
+export const getTool = (id: ToolId) => tools.find((t) => t.id === id)!;
+
+export const examples: (Example & { icon: LucideIcon })[] = [
+  {
+    id: "research",
+    name: "联网调研",
+    icon: Globe,
+    web: true,
+    prompt: "检索并比较最近发布的开源模型，列出来源和发布日期。",
+  },
+  {
+    id: "analytics",
+    name: "数据可视化",
+    icon: BarChart3,
+    tools: ["chart"],
+    prompt: "用柱状图展示过去四个季度的访问量，分别为 120、165、148、208 万，分析变化原因。",
+  },
+  {
+    id: "writing",
+    name: "写作润色",
+    icon: FilePenLine,
+    tools: ["writing"],
+    prompt: "帮我把下面的段落改得更自然、简洁，保留事实和语气。",
+  },
+  {
+    id: "code",
+    name: "编程",
+    icon: Code2,
+    prompt: "写一个支持取消的 TypeScript 防抖函数，附上使用示例。",
+  },
+  {
+    id: "diagram",
+    name: "流程图",
+    icon: Network,
+    tools: ["diagram"],
+    prompt: "把从下单到发货的流程画成 Mermaid 流程图，包含取消和退款两个分支。",
+  },
+  {
+    id: "mindmap",
+    name: "思维导图",
+    icon: ListTree,
+    tools: ["mindmap"],
+    prompt: "用思维导图整理初学摄影需要掌握的核心概念。",
+  },
+  {
+    id: "html",
+    name: "网页预览",
+    icon: PanelTop,
+    tools: ["canvas"],
+    prompt: "制作一个可以切换配色、控制开始与暂停的番茄钟网页。",
+  },
+  {
+    id: "calc",
+    name: "计算器",
+    icon: Calculator,
+    tools: ["calculator"],
+    prompt: "请调用计算器计算 (1280 - 96) × 0.85，保留两位小数。",
+  },
+  {
+    id: "draw",
+    name: "图片生成",
+    icon: Image,
+    tools: ["draw"],
+    prompt: "画一张清晨湖畔的水彩画，远山在雾中，近景有一条小船。",
+  },
+  {
+    id: "translation",
+    name: "翻译",
+    icon: ArrowRightLeft,
+    tools: ["translate"],
+    prompt: "请译成英文，保留语气：最好的计划，要给偶然的发现留一点空白。",
+  },
+];
+export const getExample = (scenario: Scenario) =>
+  examples.find((example) => example.id === scenario)!;
+
+export const initialPrefs: Preferences = {
+  avatar: "initials",
+  inlineAsk: true,
+  autoPreview: false,
+  toolDebug: false,
+  guidePlacement: "left",
+  historyMarks: "none",
+  navOrder: ["new", "search", "files", "tools", "models"],
+  navHidden: ["models"],
+  uiLocale: "zh-CN",
+  customColor: "#276add",
+  motion: "agile",
+  fontFamily: "default",
+  fontFallback: [],
+  monoFont: "default",
+  monoFallback: [],
+  antialias: true,
+  recentCount: 4,
+  showSuggestions: true,
+  suggestModels: true,
+  assistantList: true,
+  selectionBar: true,
+  showLinkIcon: false,
+  imagePreview: true,
+  followupMode: "queue",
+  nextPrompts: false,
+  completion: false,
+  voiceEntry: true,
+  pasteAsFile: false,
+  pasteSize: 1200,
+  transition: "smooth",
+  showToolDuration: true,
+  showModelIcon: true,
+  codeSize: 13,
+  codeCopy: "toolbar",
+  theme: "light",
+  accent: "black",
+  density: "comfortable",
+  fontSize: 15,
+  reducedMotion: false,
+  showStats: false,
+  enterMode: "enter",
+  neutral: "gray",
+  codeTheme: "standard",
+  codeLines: true,
+  codeWrap: false,
+  diagramTheme: "normal",
+  chartPalette: "auto",
+  trace: "auto",
+  timeStamps: true,
+  actionVisibility: "hover",
+  newThinking: "auto",
+  nickname: "",
+  role: "",
+  interests: [],
+  instructions: "",
+  replyStyle: "normal",
+  replyLanguage: "自动",
+  speechVoice: "__system__",
+  speechRate: 1,
+  speechVolume: 0.85,
+  auxiliary: { title: "system", translate: "system", summary: "system", vision: "system" },
+  noticeDone: false,
+  quietStart: "22:00",
+  quietEnd: "08:00",
+  noticeSound: "bell",
+  noticeInbox: true,
+  noticeTools: true,
+  noticeWeekly: false,
+  speechPitch: 1,
+  speechSkipCode: true,
+  noticeAlert: true,
+  quiet: false,
+  lightDocs: false,
+  remember: true,
+  memoryEffort: "medium",
+  searchShortcut: "k",
+  defaultFileZoom: 100,
+  showRecent: false,
+  wide: false,
+  speed: "normal",
+  autoScroll: true,
+  questionIndex: true,
+  userName: "Mark Chen",
+  userHandle: "",
+  profile: "",
+  defaultModel: "",
+  defaultTools: [],
+  defaultSearch: false,
+  defaultSearchMode: "auto",
+  favorites: [],
+  sidebarWidth: 267,
+  panelWidth: 0,
+  collapsed: false,
+  organization: "",
+  timezone: "Asia/Shanghai",
+  website: "",
+  messageStyle: "bubble",
+  cornerRadius: "default",
+  canvasTexture: "plain",
+  contentWidth: "standard",
+  autoTitle: true,
+  renderMath: true,
+  inlineMath: true,
+  thinkingDisplay: "collapse",
+  codeAutoFold: 60,
+  contextWarnThreshold: 80,
+  autoSaveDraft: true,
+  quickActions: ["copy", "retry", "translate", "speak", "quote"],
+  enableShortcuts: true,
+  newChatShortcut: "Shift+O",
+  toggleSidebarShortcut: "B",
+  focusInputShortcut: "L",
+  trashRetention: "never",
+  desktopNotify: false,
+  noticeVolume: 75,
+  notifyMinDuration: "10",
+  ttsEngine: "cloud",
+  cloudVoice: "__system__",
+  autoSpeak: false,
+  sttLocale: "zh-CN",
+  vadAutoStop: true,
+  toneWarmth: 60,
+  toneConciseness: 55,
+  toneTechnical: 65,
+  answerStructure: "auto",
+  emojiStyle: "moderate",
+  autoExtractMemory: true,
+  sharedMemory: true,
+  memoryPriority: "balanced",
+  autoTagThreads: true,
+  showLabelsInSidebar: true,
+  showLatencyDetails: false,
+  multiModelCompare: false,
+  liveCanvasSplit: true,
+  commandPaletteV2: true,
+};

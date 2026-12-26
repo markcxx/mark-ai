@@ -1,0 +1,72 @@
+.site-notice {
+  --notice-ink: var(--blue);
+  color: var(--notice-ink);
+  background: color-mix(in srgb, var(--notice-ink) 6%, transparent);
+  padding: 0 2px 0 8px;
+  gap: 1px;
+  font-size: 12.5px;
+  border-radius: 8px;
+  min-width: 0;
+  max-width: 490px;
+}
+.notice-trigger {
+  gap: 7px;
+  height: 30px;
+  min-width: 0;
+  flex: 1;
+}
+.notice-trigger svg {
+  flex: none;
+}
+.notice-trigger svg:last-child {
+  margin-left: auto;
+  opacity: 0.65;
+}
+.notice-trigger:hover,
+.notice-trigger[data-state="open"] {
+  color: var(--text);
+}
+.site-notice > .icon-btn {
+  height: 26px;
+  width: 26px;
+  flex: none;
+}
+.notice-details {
+  max-width: calc(100vw - 24px);
+  width: 350px;
+  padding: 18px;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+.notice-details p {
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--secondary);
+  white-space: pre-wrap;
+  margin-top: 8px;
+  max-height: 45dvh;
+  overflow: auto;
+}
+.notice-details a {
+  margin-top: 10px;
+  color: var(--blue);
+  font-size: 13px;
+  gap: 4px;
+  width: fit-content;
+}
+.access-form .site-notice {
+  margin-top: -9px;
+  padding-block: 4px;
+}
+@media (pointer: coarse) {
+  .site-notice .notice-trigger,
+  .site-notice > .icon-btn {
+    height: 40px;
+  }
+  .site-notice > .icon-btn {
+    width: 40px;
+  }
+  .site-notice {
+    font-size: 13px;
+  }
+}

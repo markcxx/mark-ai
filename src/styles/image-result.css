@@ -1,0 +1,74 @@
+.image-result,
+.image-pending {
+  width: min(100%, 420px, 72dvh);
+  margin: 5px 0 0;
+}
+.image-result .image-pending {
+  width: 100%;
+  margin: 0;
+}
+.image-pending,
+.image-retry {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--canvas);
+  border-radius: 12px;
+  gap: 10px;
+  color: var(--secondary);
+  font-size: 13px;
+}
+.image-retry {
+  width: 100%;
+  padding: 24px 12px;
+}
+.image-pending {
+  aspect-ratio: 1;
+  flex-direction: column;
+  background: linear-gradient(114deg, var(--canvas) 30%, var(--panel) 48%, var(--canvas) 68%);
+  background-size: 260% 100%;
+  animation: render-light 2.3s ease-in-out infinite;
+}
+@keyframes render-light {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0% 0;
+  }
+}
+.image-result-open {
+  display: block;
+  max-width: 100%;
+  cursor: zoom-in;
+}
+.image-result-open img {
+  display: block;
+  object-fit: contain;
+  max-width: 100%;
+  max-height: 72dvh;
+  border-radius: 12px;
+}
+.image-result[data-status="loading"] .image-result-open {
+  height: 0;
+  overflow: hidden;
+}
+.image-result figcaption {
+  padding-top: 4px;
+  gap: 3px;
+}
+.image-result .plain-btn {
+  gap: 6px;
+  font-size: 12px;
+  color: var(--secondary);
+  padding-inline: 7px;
+}
+.image-result .plain-btn:hover {
+  color: var(--text);
+}
+@media (pointer: coarse) {
+  .image-result figcaption button {
+    min-width: 40px;
+    height: 40px;
+  }
+}

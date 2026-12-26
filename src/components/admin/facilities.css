@@ -1,0 +1,58 @@
+.service-settings {
+  display: grid;
+  gap: 20px;
+  max-width: 1024px;
+  margin: auto;
+  min-width: 0;
+}
+.service-settings .setting-control {
+  width: min(65%, 560px);
+}
+.service-settings .setting-control > .field,
+.service-settings .credential-field,
+.service-settings .model-choice {
+  width: 100%;
+  max-width: 100%;
+  justify-content: space-between;
+}
+.service-settings .credential-field input {
+  min-width: 0;
+  flex: 1;
+}
+.service-settings footer {
+  position: sticky;
+  bottom: 0;
+  padding: 14px 0 18px;
+  background: var(--header);
+  backdrop-filter: blur(16px);
+  border-top: 1px solid var(--line);
+}
+.service-settings footer .caption {
+  margin-right: auto;
+}
+.service-settings .section-description {
+  max-width: 100%;
+}
+@media (max-width: 767px) {
+  .service-settings .setting-row {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 8px;
+    padding: 13px 0;
+  }
+  .service-settings .setting-control,
+  .service-settings .picker {
+    width: 100%;
+    max-width: 100%;
+    justify-content: space-between;
+  }
+  .service-settings .field {
+    min-height: 40px;
+  }
+  .service-settings footer .caption {
+    display: none;
+  }
+  .service-settings footer {
+    justify-content: flex-end;
+  }
+}

@@ -1,25 +1,26 @@
 services:
   app:
-    image: ${MARKAI_IMAGE:-ghcr.io/markcxx/mark-ai:latest}
+    image: ${MARKAI_IMAGE:?A versioned image is required}
     container_name: markai
     restart: unless-stopped
     init: true
     env_file:
-      - /opt/markai/.env.production
+      - /opt/markai/.env.workbench
+    environment:
+      NODE_ENV: production
+      HOST: "0.0.0.0"
+      PORT: "3000"
+      MARKAI_TRUST_PROXY: "1"
     ports:
       - "127.0.0.1:3001:3000"
-    healthcheck:
-      test:
-        [
-          "CMD",
-          "node",
-          "-e",
-          "fetch('http://127.0.0.1:3000/').then((response) => process.exit(response.status < 500 ? 0 : 1)).catch(() => process.exit(1))",
-        ]
-      interval: 15s
-      timeout: 5s
-      retries: 5
-      start_period: 30s
+    read_only: true
+    tmpfs:
+      - /tmp:mode=1777,size=96m,nosuid,nodev
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    stop_grace_period: 35s
     logging:
       driver: json-file
       options:

@@ -1,0 +1,362 @@
+.stats-page .section-title {
+  min-height: 76px;
+  padding-block: 16px;
+}
+.stats-page .section-title h2 {
+  font-weight: 510;
+  line-height: 1.5;
+  display: block;
+  overflow-wrap: anywhere;
+}
+.stats-page .section-title .caption {
+  gap: 6px 16px;
+  flex-wrap: wrap;
+  margin-top: 3px;
+  font-size: 11.5px;
+}
+.stats-page .section-title .caption span {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+.stats-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  padding: 20px 0 26px;
+}
+.stats-metrics > div > .row,
+.stats-page h3 {
+  font-weight: 540;
+  font-size: 15.5px;
+  line-height: 22px;
+  gap: 10px;
+}
+.stats-metrics strong {
+  font-size: 24px;
+  font-weight: 750;
+  margin: 3px 0 16px;
+  display: block;
+}
+.stats-metrics small {
+  font-size: 11px;
+  color: var(--success);
+  font-weight: 500;
+}
+.stats-metrics .caption {
+  font-size: 12px;
+}
+.calendar-block,
+.rankings,
+.stats-page footer {
+  padding: 24px 0;
+  border-top: 1px dashed var(--line);
+}
+.calendar-block header {
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.calendar-block header .segments .row {
+  gap: 5px;
+}
+.studio .calendar-block .segments button {
+  font-size: 12px;
+  padding: 3px 10px;
+  min-height: 26px;
+}
+.calendar-numbers {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 17px 4px;
+  min-height: 88px;
+  margin-top: 16px;
+  text-align: center;
+  align-items: center;
+}
+.calendar-numbers div {
+  min-width: 0;
+  position: relative;
+}
+.calendar-numbers div:not(:last-child):after {
+  position: absolute;
+  content: "";
+  width: 1px;
+  height: 32px;
+  top: 50%;
+  transform: translateY(-50%);
+  right: 0;
+  background: var(--line);
+}
+.calendar-numbers strong {
+  font: 750 19px/1.4 var(--latin);
+}
+.calendar-numbers small {
+  display: block;
+  color: var(--tertiary);
+  font-size: 12px;
+  margin-top: 6px;
+}
+.year-scroll {
+  padding: 0 18px 5px;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: thin;
+}
+.year-grid {
+  --cell-gap: clamp(2px, 0.38cqw, 4px);
+  position: relative;
+  min-width: 702px;
+}
+.year-months,
+.year-cells {
+  display: grid;
+  grid-template-columns: repeat(var(--weeks), minmax(0, 1fr));
+  gap: var(--cell-gap);
+}
+.year-months {
+  align-items: end;
+  font-size: 11.5px;
+  height: 38px;
+  margin-bottom: 6px;
+  white-space: nowrap;
+}
+.year-cells {
+  grid-template-rows: repeat(7, 1fr);
+  grid-auto-flow: column;
+}
+.year-cells button,
+.year-legend i {
+  border-radius: 2px;
+  aspect-ratio: 1;
+  min-width: 0;
+  display: block;
+  box-shadow: inset 0 0 0 1px #7771;
+  transition: background-color 0.15s;
+}
+.year-cells button:is(:focus-visible, :hover, [aria-pressed="true"]) {
+  outline: 1.5px solid var(--text);
+  outline-offset: 1px;
+}
+.date-hover {
+  position: absolute;
+  top: 3px;
+  transform: translateX(-50%);
+  max-width: 100%;
+  text-align: center;
+  border-radius: 6px;
+  background: var(--text);
+  padding: 5px 10px;
+  white-space: nowrap;
+  color: var(--paper);
+  font-size: 12px;
+  box-shadow: var(--shadow);
+}
+.year-legend {
+  justify-content: flex-end;
+  margin: 6px 18px 2px;
+  font-size: 11.5px;
+  gap: 3px;
+}
+.year-legend i {
+  width: 14px;
+}
+.year-legend i:first-child {
+  margin-left: 6px;
+}
+.year-legend i:last-child {
+  margin-right: 6px;
+}
+.calendar-block {
+  --heat0: var(--active);
+  --heat1: #e5f7df;
+  --heat2: #c2ecb6;
+  --heat3: #99df91;
+  --heat4: #64c574;
+}
+[data-theme="dark"] .calendar-block {
+  --heat1: #183825;
+  --heat2: #245533;
+  --heat3: #36834c;
+  --heat4: #65ba62;
+}
+[data-intensity="0"] {
+  background: var(--heat0);
+}
+[data-intensity="1"] {
+  background: var(--heat1);
+}
+[data-intensity="2"] {
+  background: var(--heat2);
+}
+[data-intensity="3"] {
+  background: var(--heat3);
+}
+[data-intensity="4"] {
+  background: var(--heat4);
+}
+.calendar-detail {
+  background: var(--subtle);
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.8;
+  margin-top: 12px;
+  padding: 12px 15px;
+  overflow-wrap: anywhere;
+}
+.calendar-detail p {
+  font-size: 12px;
+  color: var(--tertiary);
+}
+.calendar-detail button {
+  font-size: 12px;
+  margin-top: 4px;
+}
+.rankings {
+  display: grid;
+  gap: 17px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.rank-chart > header {
+  margin: -6px 0 12px;
+}
+.rank-chart > header .icon-btn {
+  color: var(--tertiary);
+}
+.rank-chart > .caption {
+  font-size: 11px;
+  margin-bottom: 10px;
+}
+.rank-item {
+  gap: 8px;
+  font-size: 13px;
+  margin-top: 6px;
+}
+.rank-item > span.row {
+  position: relative;
+  min-height: 32px;
+  isolation: isolate;
+  padding: 4px 8px;
+  gap: 7px;
+}
+.rank-item > span.row i {
+  position: absolute;
+  left: 0;
+  inset-block: 0;
+  z-index: -1;
+  background: color-mix(in srgb, var(--studio-accent) 11%, var(--subtle));
+  border-radius: 8px;
+  transition: width 0.22s var(--ease);
+}
+.rank-item img,
+.rank-item svg {
+  flex: none;
+}
+.rank-item .latin {
+  min-width: 40px;
+  text-align: right;
+  font-weight: 520;
+}
+.stats-page footer {
+  font-size: 13px;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.share-activity {
+  padding: 24px;
+  border-radius: 12px;
+  margin: 0 0 14px;
+  background: var(--subtle);
+}
+.share-activity h3 {
+  font-size: 16px;
+  margin: 15px 0 28px;
+  line-height: 1.65;
+}
+.share-activity > div:last-child {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
+  color: var(--secondary);
+  font-size: 12px;
+}
+.share-activity > div:last-child strong {
+  display: block;
+  font-size: 22px;
+  margin-bottom: 6px;
+  color: var(--text);
+}
+@container sheet (width < 820px) {
+  .rankings {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .rank-chart:last-child {
+    grid-column: 1 / -1;
+  }
+  .year-scroll {
+    padding-inline: 3px;
+  }
+  .year-legend {
+    margin-inline: 4px;
+  }
+}
+@container sheet (width < 670px) {
+  .stats-metrics,
+  .calendar-numbers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 22px;
+  }
+  .stats-metrics strong {
+    margin-bottom: 4px;
+    font-size: 22px;
+  }
+  .stats-metrics > div > .row {
+    font-size: 14px;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .calendar-numbers div:nth-child(even):after {
+    display: none;
+  }
+  .stats-page .section-title h2 {
+    font-size: 15px;
+  }
+  .stats-page .section-title .caption {
+    font-size: 11px;
+    gap: 4px;
+  }
+  .calendar-block header .ui-badge {
+    display: none;
+  }
+  .calendar-block header .flex-one {
+    display: none;
+  }
+  .calendar-block header {
+    justify-content: space-between;
+  }
+  .rankings {
+    grid-template-columns: 100%;
+    row-gap: 24px;
+  }
+}
+@media (pointer: coarse) {
+  .year-grid {
+    --cell-gap: 4px;
+    min-width: 1120px;
+  }
+  .year-cells button:after {
+    display: block;
+    content: "";
+    margin: -2px;
+    width: calc(100% + 4px);
+    height: calc(100% + 4px);
+  }
+  .year-cells button {
+    position: relative;
+  }
+  .rank-chart .icon-btn {
+    width: 40px;
+    height: 40px;
+  }
+}

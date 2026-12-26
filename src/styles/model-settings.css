@@ -1,0 +1,185 @@
+.settings .setting-control > .model-choice,
+.settings .slot-rule .model-choice {
+  width: 286px;
+  min-width: 0;
+  font-weight: 450;
+  font-size: 13px;
+  min-height: 34px;
+}
+.settings .model-choice .row {
+  gap: 9px;
+  min-width: 0;
+  font-size: 13px;
+}
+.model-select-list {
+  width: max(252px, var(--radix-select-trigger-width));
+  max-height: min(355px, var(--radix-select-content-available-height));
+}
+.model-select-list .menu-item {
+  font-size: 13px;
+}
+.model-select-list .menu-item > span:first-child {
+  flex: 1;
+  min-width: 0;
+}
+.model-select-list .caption {
+  font-size: 11px;
+}
+.model-select-list .menu-item .latin {
+  font-weight: 530;
+}
+.selected-model-info {
+  gap: 14px;
+  padding: 12px 0 18px;
+  border-bottom: 1px solid var(--line);
+}
+.selected-model-info p,
+.settings-tool p {
+  font-size: 12px;
+  color: var(--tertiary);
+  margin-top: 3px;
+}
+.model-flags {
+  gap: 6px;
+}
+.model-flags span {
+  font-weight: 450;
+  color: var(--secondary);
+  background: var(--hover);
+  border-radius: 5px;
+  font-size: 11.5px;
+  padding: 2px 7px;
+}
+.settings-tool {
+  gap: 14px;
+  padding-block: 14px;
+}
+.settings-tool:not(:first-child),
+.slot-toolbar,
+.slot-rule {
+  border-top: 1px solid var(--line);
+}
+.settings-tool > b,
+.settings-tool b:not(.latin) {
+  font-weight: 500;
+}
+.settings-tool > svg {
+  color: var(--secondary);
+}
+.config-more {
+  height: 46px;
+  font-size: 13px;
+  color: var(--secondary);
+  gap: 7px;
+}
+.config-more[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.config-more:hover {
+  color: var(--text);
+}
+.config-more[aria-expanded="true"] + .setting-row {
+  border-top: 1px solid var(--line);
+}
+.slot-toolbar {
+  justify-content: space-between;
+  gap: 22px;
+}
+.slot-toolbar > .caption {
+  text-align: right;
+}
+.slot-list {
+  animation: reveal 0.16s;
+}
+.slot-rule {
+  padding: 11px 0;
+  gap: 12px;
+  min-height: 57px;
+  font-size: 13px;
+}
+.slot-rule .caption {
+  font-size: 11.5px;
+  margin-top: 2px;
+}
+.slot-rule .toggle {
+  scale: 0.84;
+}
+.slot-rule:has(.toggle[data-state="unchecked"]) {
+  color: var(--tertiary);
+}
+@container sheet (width<690px) {
+  .settings .slot-rule .model-choice {
+    max-width: 49%;
+    width: 212px;
+    font-size: 12px;
+  }
+  .settings .slot-rule {
+    gap: 6px;
+  }
+  .settings .slot-rule .model-choice .row {
+    font-size: 12px;
+    gap: 5px;
+  }
+  .settings .model-flags {
+    display: none;
+  }
+  .settings .setting-row:has(.model-choice) {
+    flex-wrap: wrap;
+  }
+  .settings .setting-row:has(.model-choice) .setting-control {
+    max-width: 100%;
+  }
+}
+@container sheet (width<410px) {
+  .selected-model-info {
+    padding: 12px 10px;
+    gap: 9px;
+  }
+  .settings .slot-rule .model-choice {
+    padding: 0 7px;
+  }
+  .settings .slot-rule .model-choice > svg {
+    display: none;
+  }
+  .settings .setting-control > .model-choice {
+    width: 246px;
+    max-width: 100%;
+  }
+  .settings .slot-rule .caption {
+    font-size: 10.5px;
+  }
+  .model-select-list .menu-item {
+    min-height: 40px;
+  }
+}
+.model-finder {
+  width: min(334px, calc(100vw - 24px));
+}
+.model-finder .caption {
+  display: block;
+  font-size: 11px;
+  color: var(--tertiary);
+}
+.model-finder .menu-item {
+  gap: 10px;
+}
+.model-choice > span {
+  min-width: 0;
+  gap: 8px;
+}
+.model-choice svg,
+.model-choice .model-icon {
+  flex-shrink: 0;
+}
+.model-flags [data-feature="推理"] {
+  color: var(--tone-violet);
+  background: color-mix(in srgb, currentColor 9%, transparent);
+}
+.model-flags [data-feature="工具"] {
+  color: var(--tone-blue);
+  background: color-mix(in srgb, currentColor 9%, transparent);
+}
+.model-flags [data-feature="视觉"] {
+  color: var(--tone-emerald);
+  background: color-mix(in srgb, currentColor 9%, transparent);
+}

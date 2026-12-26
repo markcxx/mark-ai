@@ -1,0 +1,143 @@
+.access-page {
+  height: 100dvh;
+  overflow: auto;
+  background: var(--panel);
+  padding: clamp(16px, 3vw, 32px);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.access-page header {
+  flex: none;
+}
+.access-page header .plain-btn {
+  gap: 7px;
+  font-size: 13px;
+}
+.access-form,
+.credentials-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.access-form {
+  width: min(346px, 100%);
+  margin: auto;
+  padding: 18px 0 max(42px, 9vh);
+  font-size: 13px;
+}
+.access-form h1 {
+  font-size: 25px;
+  font-weight: 650;
+  margin: 0;
+  letter-spacing: -0.025em;
+}
+.access-form h1 + p {
+  margin: -10px 0 12px;
+  color: var(--secondary);
+  font-size: 14px;
+}
+.access-form > .btn {
+  min-height: 43px;
+  margin-top: 4px;
+  gap: 6px;
+  font-weight: 550;
+}
+.access-form p:last-child {
+  margin: 3px 0 0;
+  text-align: center;
+  justify-content: center;
+  color: var(--secondary);
+}
+.login-entry {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 500;
+}
+.login-entry input.field {
+  width: 100%;
+  height: 42px;
+  padding-inline: 12px;
+  background: var(--subtle);
+  font-size: 14px;
+  font-weight: 400;
+}
+.secret-wrap {
+  position: relative;
+}
+.secret-wrap > .icon-btn {
+  position: absolute;
+  right: 5px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.secret-wrap input.field {
+  padding-right: 42px;
+}
+.credentials-form {
+  padding: 6px 20px 18px;
+  font-size: 13px;
+}
+.credentials-form footer {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 4px;
+}
+@media (max-width: 767px) {
+  .login-entry input.field {
+    height: 44px;
+    font-size: 16px;
+  }
+  .credentials-form footer .btn {
+    min-height: 42px;
+  }
+  .credentials-form {
+    padding: 6px 16px 16px;
+  }
+}
+.social-signins {
+  display: flex;
+  gap: 10px;
+}
+.social-signins .btn {
+  height: 41px;
+  flex: 1;
+  gap: 8px;
+  font: 580 14px var(--latin);
+}
+.g-badge {
+  font: 800 18px var(--latin);
+  background: conic-gradient(
+    from -60deg,
+    #eb4434 0 29%,
+    #4285f4 29% 51%,
+    #33a853 51% 75%,
+    #fbbc04 75% 90%,
+    #eb4434 90%
+  );
+  color: transparent;
+  background-clip: text;
+}
+.access-or {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  font-size: 12px;
+  color: var(--tertiary);
+  margin-top: 4px;
+}
+.access-or::before,
+.access-or::after {
+  height: 1px;
+  content: "";
+  flex: 1;
+  background: var(--line);
+}
+.access-form .forgot-link {
+  align-self: flex-end;
+  margin-top: -4px;
+  font-size: 12.5px;
+}

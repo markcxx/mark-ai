@@ -1,0 +1,606 @@
+.profile-card {
+  gap: 17px;
+  padding: 24px 0 22px;
+}
+.profile-card .flex-one p {
+  font-size: 12px;
+  color: var(--tertiary);
+  gap: 5px;
+  margin-top: 6px;
+}
+.profile-name {
+  gap: 9px;
+}
+.profile-name strong {
+  font-size: 19px;
+  line-height: 1.4;
+  font-weight: 650;
+  letter-spacing: -0.35px;
+}
+.v-div {
+  width: 1px;
+  height: 11px;
+  background: var(--border);
+  margin-inline: 5px;
+  flex: none;
+}
+.avatar-editor {
+  width: 68px;
+  height: 68px;
+  position: relative;
+  flex: none;
+}
+.avatar-editor > .emoji-select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+.avatar-editor > span:last-child {
+  position: absolute;
+  bottom: -2px;
+  right: -3px;
+  border-radius: 50%;
+  background: var(--text);
+  color: var(--panel);
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--paper);
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.avatar-editor:focus-within,
+.avatar-editor:hover {
+  outline: 2px solid var(--border);
+  border-radius: 20px;
+  outline-offset: 2px;
+}
+.profile-fields {
+  border-top: 1px solid var(--line);
+}
+.personal-field {
+  display: grid;
+  align-items: baseline;
+  grid-template-columns: minmax(112px, 30%) minmax(0, 1fr);
+  gap: 10px;
+  padding-block: 17px;
+  font-size: 14px;
+}
+.personal-field + .personal-field {
+  padding-top: 0;
+}
+.limited-input {
+  position: relative;
+  display: block;
+}
+.limited-input .field {
+  width: 100%;
+  display: block;
+  line-height: 1.7;
+  padding: 10px 13px 30px;
+  resize: vertical;
+  min-height: 110px;
+}
+.limited-input > span {
+  position: absolute;
+  right: 16px;
+  bottom: 8px;
+  color: var(--tertiary);
+  font: 500 11px var(--latin);
+}
+.profile-submit {
+  justify-content: flex-end;
+  margin-bottom: 20px;
+}
+.profile-interests {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+  padding-block: 19px;
+}
+.profile-interests button:not(.icon-btn),
+.profile-interests form {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border: 1px solid var(--line);
+  color: var(--secondary);
+  border-radius: 8px;
+  font-size: 13px;
+  transition: 0.18s;
+  background: var(--paper);
+  min-height: 32px;
+}
+.profile-interests button:not(.icon-btn):hover {
+  border-color: var(--strong-border);
+}
+.profile-interests button[aria-pressed="true"]:not(.icon-btn) {
+  background: color-mix(in srgb, var(--studio-accent) 9%, var(--paper));
+  border-color: color-mix(in srgb, var(--studio-accent) 34%, transparent);
+  color: var(--studio-accent);
+}
+.profile-interests .interest-add {
+  border-style: dashed !important;
+}
+.profile-interests form {
+  padding: 2px 6px;
+}
+.profile-interests input {
+  width: 104px;
+}
+.profile-interests form .icon-btn {
+  width: 26px;
+  height: 26px;
+}
+.input-prefix svg {
+  color: var(--tertiary);
+}
+.input-prefix input {
+  width: 100%;
+  padding: 0;
+}
+.tone-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  padding: 18px 0;
+}
+.tone-grid button {
+  border-radius: 10px;
+  padding: 13px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  transition: 0.15s;
+}
+.tone-grid button:hover {
+  border-color: var(--border);
+}
+.tone-grid button[aria-pressed="true"] {
+  border-color: var(--studio-accent);
+  background: color-mix(in srgb, var(--studio-accent) 6%, var(--paper));
+}
+.tone-grid strong {
+  font-size: 14px;
+  font-weight: 560;
+}
+.tone-grid p {
+  font-size: 12px;
+  color: var(--tertiary);
+  margin-top: 5px;
+}
+.small-choice {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 15px;
+  height: 15px;
+  border: 1px solid var(--border);
+}
+[aria-pressed="true"] .small-choice {
+  background: var(--studio-accent);
+  border-color: var(--studio-accent);
+  color: #fff;
+}
+.tone-sample {
+  border-top: 1px solid var(--line);
+  padding: 15px 1px 20px;
+}
+.tone-sample > .row {
+  margin-top: 9px;
+  align-items: flex-start;
+  gap: 10px;
+  animation: reveal 0.2s;
+  line-height: 1.8;
+}
+.tone-sample .model-icon {
+  margin-top: 3px;
+}
+.instruction-box {
+  padding-top: 16px;
+}
+.instruction-box .profile-interests {
+  padding-top: 10px;
+}
+.instruction-box .profile-interests button:not(.icon-btn) {
+  font-size: 12px;
+  min-height: 29px;
+}
+@container sheet (width<720px) {
+  .tone-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .personal-field {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 7px;
+    font-size: 13px;
+  }
+  .joined-date {
+    display: none;
+  }
+  .profile-card {
+    gap: 13px;
+    padding-block: 19px;
+  }
+  .profile-name strong {
+    font-size: 17px;
+  }
+  .profile-interests input {
+    font-size: 16px;
+  }
+  .profile-interests button:not(.icon-btn) {
+    min-height: 37px;
+  }
+}
+@container sheet (width<410px) {
+  .profile-card {
+    gap: 10px;
+  }
+  .profile-name {
+    gap: 5px;
+  }
+  .profile-card .flex-one p {
+    gap: 3px;
+  }
+  .tone-grid button {
+    padding: 10px;
+  }
+  .setting-row:has(.email-value) {
+    flex-wrap: wrap;
+  }
+  .setting-row:has(.email-value) .setting-control {
+    max-width: 100%;
+  }
+}
+
+.notification-example {
+  display: grid;
+  place-items: center;
+  background: var(--canvas);
+  border-radius: 10px;
+  padding: 24px 12px;
+  margin: 16px 0 4px;
+}
+.notification-example > .row {
+  width: min(100%, 360px);
+  background: var(--floating);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-pop);
+  border-radius: 13px;
+  padding: 13px 16px;
+  gap: 13px;
+  font-size: 13px;
+}
+.notification-example p {
+  font-size: 12px;
+  color: var(--secondary);
+  margin-top: 3px;
+}
+.sound-pick .plain-btn {
+  font-size: 13px;
+}
+.time-range .field {
+  min-width: 90px;
+  width: 126px;
+  padding-inline: 7px;
+}
+.voice-demo {
+  border-bottom: 1px solid var(--line);
+  padding: 20px 0;
+}
+.voice-demo textarea {
+  width: 100%;
+  padding: 0 4px;
+  line-height: 1.9;
+  resize: vertical;
+  max-height: 230px;
+  margin-bottom: 10px;
+}
+.voice-demo .row {
+  gap: 20px;
+}
+.voice-pattern {
+  display: flex;
+  align-items: center;
+  gap: min(3px, 0.5cqw);
+  height: 36px;
+  overflow: hidden;
+  flex: 1;
+  min-width: 0;
+}
+.voice-pattern i {
+  flex: 1;
+  min-width: 0;
+  max-width: 3px;
+  background: var(--strong-border);
+  border-radius: 5px;
+}
+.voice-pattern[data-playing="true"] i {
+  background: var(--studio-accent);
+  animation: meter 0.75s infinite alternate;
+}
+@container sheet (width<500px) {
+  .setting-row:has(.time-range, .sound-pick) {
+    flex-wrap: wrap;
+  }
+  .setting-row:has(.sound-pick, .time-range) .setting-control {
+    max-width: 100%;
+  }
+  .notification-example > .row {
+    padding: 11px 12px;
+    gap: 9px;
+  }
+}
+
+.settings .account-details .section-body {
+  padding-block: 10px;
+}
+.settings .account-details .setting-row {
+  display: grid;
+  grid-template-columns: 184px minmax(0, 1fr);
+  gap: 12px;
+}
+.account-details .setting-text > .title-sm {
+  font-weight: 560;
+}
+.settings .account-details .setting-control {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  max-width: 100%;
+  min-width: 0;
+  gap: 9px;
+  font-size: 14px;
+}
+.settings
+  .account-details
+  .setting-control:is(:has(.avatar-editor), :has(> button:only-child:not(.picker))) {
+  justify-content: flex-end;
+}
+.settings .account-details .setting-control > .picker {
+  width: 256px;
+  max-width: 100%;
+}
+.settings .account-details .setting-control > .field {
+  max-width: 100%;
+  width: 256px;
+  background: var(--subtle);
+  border-radius: 8px;
+  box-shadow: none;
+  border-color: var(--line);
+  min-height: 34px;
+  height: 34px;
+  padding: 0 11px;
+  font-size: 13.5px;
+  transition:
+    width 0.22s,
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+.settings .account-details .setting-control > .field:focus,
+.settings .account-details .setting-control > .field:focus-within {
+  width: min(360px, 100%);
+  background: var(--panel);
+  border-color: color-mix(in srgb, var(--studio-accent) 48%, var(--border));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--studio-accent) 11%, transparent);
+}
+.settings .account-details .setting-control > .field.profile-bio:focus {
+  width: 100%;
+}
+.settings .account-details .section-body .btn {
+  min-height: 30px;
+  height: 30px;
+  font-size: 12.5px;
+  padding: 0 11px;
+  border-radius: 7px;
+  gap: 5px;
+}
+.account-details .btn svg {
+  width: 13px;
+  height: 13px;
+}
+.account-details .plain-btn {
+  font-size: 13px;
+  font-weight: 450;
+  min-height: 26px;
+  height: 26px;
+  padding: 0 4px;
+  color: var(--text);
+}
+.account-details .plain-btn:hover {
+  color: var(--studio-accent);
+  background: none;
+}
+.account-details .caption {
+  font-size: 12px;
+  line-height: 20px;
+}
+.account-details .avatar-editor {
+  width: 40px;
+  height: 40px;
+}
+.account-details .avatar-editor > span:last-child {
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  border-radius: 10px;
+  color: white;
+  background: #0006;
+  border: 0;
+  opacity: 0;
+  transition: opacity 0.18s;
+}
+.account-details .avatar-editor:focus-within,
+.account-details .avatar-editor:hover {
+  outline: none;
+}
+.account-details .avatar-editor:is(:hover, :focus-within) > span:last-child {
+  opacity: 1;
+}
+.account-details .avatar-editor .avatar img {
+  width: 100%;
+  height: 100%;
+}
+.account-details .profile-interests {
+  padding: 0;
+  gap: 8px;
+}
+.account-details .profile-interests button:not(.icon-btn) {
+  font-size: 12.5px;
+  font-weight: 500;
+  gap: 7px;
+  min-height: 36px;
+  padding: 6px 10px;
+  color: var(--text);
+  border-radius: 8px;
+}
+.account-details .profile-interests button[aria-pressed="true"]:not(.icon-btn) {
+  background: color-mix(in srgb, var(--studio-accent) 10%, var(--paper));
+  border-color: color-mix(in srgb, var(--studio-accent) 36%, var(--line));
+  color: var(--studio-accent);
+}
+.account-details .profile-interests button svg {
+  color: var(--secondary);
+}
+.account-details .profile-interests button[aria-pressed="true"]:not(.icon-btn) svg {
+  color: var(--studio-accent);
+}
+.passkey-entry .caption {
+  margin-bottom: 10px;
+}
+.linked-profiles {
+  max-width: 100%;
+  font-size: 12px;
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+}
+.linked-profiles > .row {
+  gap: 5px;
+  max-width: 100%;
+}
+.linked-profiles .caption {
+  font-size: 11.5px;
+}
+.linked-profiles .plain-btn {
+  font-size: 12px;
+  gap: 5px;
+}
+.google-mark {
+  font: 800 14px var(--latin);
+  background: conic-gradient(
+    from -45deg,
+    #e43c32 25%,
+    #4286ed 25% 50%,
+    #39a05f 50% 79%,
+    #edb329 79%
+  );
+  color: transparent;
+  background-clip: text;
+}
+.hero-avatar {
+  width: 60px;
+  height: 60px;
+}
+.notif-app-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: #fff;
+  background: linear-gradient(135deg, var(--studio-accent), var(--brand-warm));
+}
+.linked-pill {
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--subtle);
+  border: 1px solid var(--line);
+}
+@container sheet (width<800px) {
+  .settings .account-details .setting-row {
+    grid-template-columns: 132px minmax(0, 1fr);
+  }
+}
+@container sheet (width<570px) {
+  .settings .account-details .setting-row {
+    grid-template-columns: minmax(64px, 26%) minmax(0, 1fr);
+    gap: 8px;
+  }
+  .settings
+    .account-details
+    .setting-row:has(.profile-interests, .passkey-entry, .linked-profiles) {
+    display: block;
+  }
+  .settings
+    .account-details
+    .setting-row:has(.profile-interests, .passkey-entry, .linked-profiles)
+    .setting-text {
+    margin-bottom: 12px;
+  }
+  .settings .account-details .setting-control > .field {
+    width: 100%;
+    font-size: 16px;
+    min-height: 40px;
+  }
+  .settings .account-details .section-body :is(.btn, .plain-btn) {
+    height: 40px;
+  }
+  .settings .account-details .section-body {
+    padding-block: 5px;
+  }
+}
+.crop-dialog {
+  width: min(420px, calc(100vw - 24px));
+}
+.crop-stage {
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  position: relative;
+  height: min(312px, 42dvh);
+  background: var(--subtle);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.crop-stage .reactEasyCrop_CropArea {
+  border-radius: 18%;
+}
+
+.crop-scale {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--muted);
+  min-height: 44px;
+  margin: 4px 0;
+}
+.crop-scale input {
+  width: min(210px, 65%);
+  height: 28px;
+  accent-color: var(--text);
+  cursor: pointer;
+}
+.crop-dialog .modal-body {
+  padding-block: 4px;
+}
+.crop-dialog .caption {
+  line-height: 1.6;
+}
+@media (max-width: 480px) {
+  .crop-dialog .modal-body {
+    padding-inline: 16px;
+  }
+  .crop-dialog .modal-footer {
+    padding-inline: 16px;
+  }
+  .crop-dialog .btn {
+    min-height: 42px;
+  }
+}

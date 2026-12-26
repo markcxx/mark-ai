@@ -1,0 +1,225 @@
+/* Model rankings share the workspace header and page width. */
+.ranking .library-scroll {
+  padding-block: 12px 28px;
+}
+.rank-tabs {
+  gap: 26px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 20px;
+}
+.rank-tabs button {
+  position: relative;
+  min-height: 42px;
+  font-weight: 500;
+  color: var(--secondary);
+}
+.rank-tabs button[aria-pressed="true"] {
+  color: var(--text);
+  font-weight: 600;
+}
+.rank-tabs button[aria-pressed="true"]::after {
+  position: absolute;
+  content: "";
+  height: 2px;
+  border-radius: 1px;
+  bottom: -1px;
+  inset-inline: 1px;
+  background: var(--blue);
+}
+.rank-options {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.rank-options .segments button {
+  padding-inline: 14px;
+}
+.rank-options .row {
+  gap: 6px;
+}
+.rank-filters,
+.rank-models {
+  display: flex;
+  gap: 10px;
+  margin: 14px 0 18px;
+  flex-wrap: wrap;
+}
+.rank-filters .field {
+  flex: 1;
+  min-width: 160px;
+  min-height: 34px;
+  gap: 7px;
+  color: var(--tertiary);
+}
+.rank-filters .picker {
+  min-width: 146px;
+}
+.rank-filters input {
+  width: 0;
+  flex: 1;
+  color: var(--text);
+}
+.rank-models .model-choice {
+  position: relative;
+  min-width: 0;
+  flex: 1;
+  width: 100%;
+  max-width: 100%;
+}
+.rank-models .model-choice:before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #326ce6;
+  flex: none;
+}
+.rank-models .model-choice:nth-child(2):before {
+  background: #0ca486;
+}
+.rank-models .model-choice:nth-child(3):before {
+  background: #f18242;
+}
+.rank-models .model-choice .row > svg {
+  display: none;
+}
+.rank-figure {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 21px 26px 13px;
+  background: var(--paper);
+}
+.rank-figure h2 {
+  font-size: 16px;
+  font-weight: 600;
+  display: flex;
+  gap: 9px;
+  align-items: center;
+}
+.rank-figure h2 small {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--secondary);
+  border-radius: 5px;
+  background: var(--active);
+  padding: 2px 7px;
+}
+.rank-figure header p {
+  margin: 5px 0 13px;
+  line-height: 1.6;
+}
+.evaluation-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: opacity 0.16s;
+}
+.evaluation-chart[aria-busy="true"] {
+  opacity: 0.55;
+}
+.rank-foot {
+  padding-top: 10px;
+  margin-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--secondary);
+  gap: 6px;
+  flex-wrap: wrap;
+  font-variant-numeric: tabular-nums;
+}
+.rank-foot .row {
+  gap: 5px;
+}
+.rank-foot a:hover {
+  color: var(--blue);
+}
+.rank-note {
+  margin: 12px 0;
+  line-height: 1.7;
+}
+.rank-insight {
+  margin-top: 12px;
+  color: var(--secondary);
+}
+.rank-loading {
+  display: grid;
+  gap: 24px;
+  padding: 12px 0;
+}
+.rank-loading i {
+  background: var(--active);
+  height: 16px;
+  border-radius: 5px;
+}
+.personal-measure {
+  gap: 12px;
+  border-bottom: 1px solid var(--line);
+  padding: 16px 0;
+  font-size: 13px;
+}
+.personal-measure i {
+  display: block;
+  height: 4px;
+  background: var(--blue);
+  opacity: 0.66;
+  margin-top: 8px;
+  border-radius: 2px;
+}
+.personal-measure strong {
+  display: block;
+}
+.personal-measure small {
+  color: var(--tertiary);
+}
+@container work (max-width:690px) {
+  .ranking .library-scroll {
+    padding-inline: 15px;
+  }
+  .rank-figure {
+    padding: 15px 12px 10px;
+  }
+  .rank-tabs {
+    margin-bottom: 12px;
+  }
+  .rank-filters .picker {
+    min-width: 0;
+    flex: 1;
+    max-width: 100%;
+  }
+  .rank-filters .field {
+    flex-basis: 100%;
+  }
+  .rank-models .model-choice {
+    flex: 1 1 100%;
+  }
+  .rank-foot .row:last-child {
+    margin-left: auto;
+  }
+  .personal-measure {
+    gap: 7px;
+  }
+  .rank-options .segments {
+    width: 100%;
+  }
+  .rank-options .segments button {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    padding-inline: 5px;
+  }
+}
+.rank-interactive {
+  position: relative;
+}
+.rank-actions {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-auto-rows: 1fr;
+}
+.rank-actions button {
+  width: 100%;
+  border-radius: 6px;
+}
+.rank-actions button:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--blue) 6%, transparent);
+}

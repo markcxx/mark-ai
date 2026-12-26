@@ -1,0 +1,138 @@
+.workspace-diagram {
+  display: flex;
+  background: var(--canvas);
+  padding: 6px 6px 6px 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  margin-block: 16px;
+  height: 138px;
+  gap: 5px;
+}
+.workspace-diagram div {
+  display: grid;
+  border-radius: 6px;
+  gap: 8px;
+  align-content: start;
+  justify-items: start;
+  color: var(--tertiary);
+  padding: 11px;
+  transition: width 0.2s;
+}
+.workspace-diagram div:not(:first-child) {
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+.workspace-diagram i {
+  height: 6px;
+  border-radius: 4px;
+  width: 95%;
+  background: var(--active);
+}
+.workspace-diagram i:last-child {
+  width: 66%;
+}
+.workspace-diagram div:nth-child(2) {
+  flex: 1;
+  justify-items: center;
+  align-content: center;
+  gap: 7px;
+}
+.workspace-diagram div:nth-child(2) i:first-child {
+  width: 38%;
+  margin-left: 42%;
+  height: 12px;
+}
+.workspace-diagram div:nth-child(2) i:nth-child(3) {
+  width: 62%;
+  margin-right: 33%;
+}
+.workspace-diagram div:nth-child(2) i:last-child {
+  height: 24px;
+  width: 94%;
+  border: 1px solid var(--border);
+  margin-top: 15px;
+  background: var(--paper);
+}
+.workspace-diagram div:last-child i:last-child {
+  width: 98%;
+  height: 40px;
+}
+.env-details,
+.about-updates {
+  background: var(--subtle);
+  border: 1px solid var(--line);
+  padding: 16px;
+  margin: 0 0 15px;
+  border-radius: 8px;
+  color: var(--secondary);
+  font-size: 13px;
+  line-height: 1.8;
+}
+.env-details pre {
+  white-space: pre-wrap;
+  font: 12px/1.8 var(--mono);
+  margin-bottom: 12px;
+}
+.env-details button {
+  font-size: 12px;
+}
+.about-hero {
+  border-radius: 16px;
+  padding: 22px 24px;
+  margin-bottom: 22px;
+  background:
+    radial-gradient(
+      460px 180px at 0% 0%,
+      color-mix(in srgb, var(--brand-warm) 10%, transparent),
+      transparent 72%
+    ),
+    radial-gradient(
+      380px 160px at 100% 0%,
+      color-mix(in srgb, var(--studio-accent) 9%, transparent),
+      transparent 72%
+    ),
+    var(--paper);
+  border: 1px solid color-mix(in srgb, var(--studio-accent) 16%, var(--line));
+  box-shadow: 0 2px 12px rgb(15 23 42 / 0.03);
+}
+[data-theme="dark"] .about-hero {
+  box-shadow: none;
+}
+.about-intro {
+  gap: 12px;
+  padding-block: 24px 14px;
+  flex-wrap: wrap;
+}
+.about-copy {
+  font-size: 14px;
+  color: var(--secondary);
+  line-height: 1.9;
+  margin-bottom: 16px;
+}
+.about-updates {
+  display: grid;
+  gap: 10px;
+}
+.about-updates > div {
+  display: flex;
+  gap: 9px;
+}
+.about-updates svg {
+  margin-top: 4px;
+  color: var(--success);
+}
+.about-updates b {
+  margin-right: 7px;
+  color: var(--text);
+}
+@container sheet (width < 440px) {
+  .workspace-diagram {
+    height: 120px;
+  }
+  .workspace-diagram > div {
+    padding: 8px;
+  }
+  .workspace-diagram > div:first-child {
+    min-width: 32px;
+  }
+}

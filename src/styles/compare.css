@@ -1,0 +1,117 @@
+.modal-window.compare-modal {
+  width: min(740px, calc(100vw - 30px));
+  max-height: min(80dvh, 780px);
+}
+.modal-window.compare-modal.has-pair {
+  width: min(1180px, calc(100vw - 50px));
+  max-height: min(88dvh, 900px);
+}
+.compare-prompt {
+  margin: 0 22px 14px;
+  font-size: 13px;
+  color: var(--secondary);
+  max-height: 4.8em;
+  overflow: auto;
+  word-break: break-word;
+}
+.compare-columns {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  border-block: 1px solid var(--border);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.compare-version {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.compare-version + article {
+  border-left: 1px solid var(--border);
+}
+.compare-version header {
+  display: flex;
+  padding: 12px 18px;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.compare-version header .picker {
+  padding: 0;
+  border: none;
+  box-shadow: none;
+  max-width: 100%;
+  margin-bottom: 2px;
+  background: transparent;
+  font-weight: 600;
+}
+.compare-version header .caption {
+  gap: 5px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.compare-body {
+  padding: 20px;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  min-height: 116px;
+  flex: 1 1 auto;
+  font-size: 14px;
+}
+.compare-select {
+  justify-content: center;
+  height: 43px;
+  color: var(--secondary);
+  border-top: 1px solid var(--line);
+  gap: 4px;
+}
+.compare-select:enabled:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+.compare-version[data-current="true"] .compare-select {
+  background: color-mix(in srgb, var(--tone-blue) 5%, transparent);
+  color: var(--blue);
+  opacity: 1;
+}
+.compare-modal .modal-footer {
+  flex-wrap: wrap;
+}
+.compare-modal .model-choice {
+  max-width: min(255px, 48vw);
+}
+@media (max-width: 767px) {
+  .modal-window.compare-modal,
+  .modal-window.compare-modal.has-pair {
+    width: 100vw;
+    height: 100dvh;
+    max-height: none;
+    border-radius: 0;
+  }
+  .compare-columns {
+    flex-direction: column;
+  }
+  .compare-version {
+    min-height: 43dvh;
+    flex: auto;
+  }
+  .compare-version + article {
+    border: none;
+    border-top: 1px solid var(--border);
+  }
+  .compare-body {
+    padding: 14px;
+    overflow: visible;
+  }
+  .compare-modal .modal-footer {
+    padding: 12px 14px max(12px, env(safe-area-inset-bottom));
+  }
+  .compare-modal .modal-footer > span {
+    flex-basis: 100%;
+  }
+  .compare-modal .modal-footer > .btn {
+    min-height: 40px;
+  }
+}

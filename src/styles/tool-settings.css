@@ -1,0 +1,162 @@
+.skill-title {
+  gap: 13px;
+}
+.skill-title .record-icon {
+  height: 46px;
+  width: 46px;
+  border-radius: 11px;
+}
+.skill-title h2 {
+  font-size: 19px;
+  margin-bottom: 3px;
+}
+.skill-summary {
+  color: var(--secondary);
+  margin: 18px 1px;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.skill-info .line-tabs {
+  margin-bottom: 6px;
+}
+.skill-info .setting-row {
+  padding-block: 20px;
+}
+.skill-info .setting-control > textarea {
+  line-height: 1.8;
+  resize: vertical;
+}
+.skill-prompt {
+  font-size: 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 14px;
+}
+.skill-prompt:hover {
+  background: var(--hover);
+}
+.settings .skill-info .setting-row.stacked .field {
+  width: 100%;
+}
+@container detail (width<610px) {
+  .skill-title {
+    gap: 7px;
+  }
+  .skill-title .record-icon {
+    width: 36px;
+    height: 36px;
+  }
+  .skill-title h2 {
+    font-size: 16px;
+  }
+  .skill-title .caption {
+    font-size: 11px;
+  }
+  .skill-title .btn {
+    padding-inline: 7px;
+  }
+  .skill-title .btn svg {
+    display: none;
+  }
+  .skill-info .setting-row:has(.segments) {
+    flex-wrap: wrap;
+  }
+  .skill-info .setting-row .setting-control {
+    max-width: 100%;
+  }
+}
+@container detail (width<370px) {
+  .skill-title .record-icon {
+    display: none;
+  }
+  .skill-info .line-tabs {
+    gap: 13px;
+    font-size: 13px;
+  }
+}
+.skill-title .record-icon,
+.skill-list-icon,
+.skill-info .command-name {
+  color: var(--tone);
+  background: color-mix(in srgb, currentColor 9%, transparent);
+}
+.skill-info .skill-title .record-icon {
+  color: var(--tone);
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+.skill-list-icon {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+}
+.skill-key {
+  max-width: 78px;
+  font-size: 10.5px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.skill-info .command-name {
+  font: 500 12px var(--mono, monospace);
+  padding: 2px 5px;
+  border-radius: 5px;
+}
+.skill-info .command-name:hover {
+  background: color-mix(in srgb, currentColor 18%, transparent);
+}
+.instruction-copy {
+  line-height: 1.8;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.skill-preview {
+  border-top: 1px solid var(--line);
+  padding: 14px 0 18px;
+}
+.skill-preview > .row {
+  margin-bottom: 12px;
+  font-size: 14px;
+}
+.skill-preview .plain-btn {
+  color: var(--secondary);
+  font-size: 12px;
+  gap: 5px;
+}
+.skill-preview .interactive-chart,
+.skill-preview .mindmap-figure,
+.skill-preview-loading {
+  height: 225px;
+}
+.skill-preview .chart-block,
+.skill-preview .diagram-block {
+  margin: 0;
+  box-shadow: none;
+  border: 1px solid var(--line);
+}
+.skill-preview .diagram-block img {
+  max-height: 230px;
+}
+.skill-info .record-icon svg {
+  color: inherit;
+}
+.skill-info .setting-row .setting-control {
+  min-width: 0;
+}
+.skill-info .setting-row .field {
+  min-height: 90px;
+}
+@container detail (width<430px) {
+  .skill-info .segments {
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+  .skill-info .segments button {
+    padding-inline: 10px;
+  }
+  .skill-preview .chart-title {
+    gap: 2px;
+  }
+}

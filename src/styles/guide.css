@@ -1,0 +1,121 @@
+.welcome-heading .brand {
+  margin: 0 0 8px;
+  letter-spacing: -0.3px;
+  gap: 6px;
+}
+.welcome-heading:has(.workspace-guide) {
+  gap: 16px;
+}
+.workspace-guide {
+  width: clamp(72px, 8.6cqw, 92px);
+  display: flex;
+  position: relative;
+  flex-shrink: 0;
+  z-index: 3;
+  border-radius: 14px;
+  bottom: -3px;
+  transform-origin: 55% 99%;
+}
+.workspace-guide img {
+  width: 100%;
+  height: auto;
+  user-select: none;
+  pointer-events: none;
+  transition: transform 0.26s var(--ease);
+  transform-origin: 50% 96%;
+}
+.workspace-guide:is(:hover, :focus-visible, [data-state="open"]) img {
+  transform: rotate(-3deg) scale(1.04);
+}
+.guide-left {
+  margin-left: 10px;
+}
+.guide-right {
+  margin-right: 18px;
+}
+.shelf-options button {
+  flex: none;
+  min-width: max-content;
+}
+@container work (width<650px) {
+  .welcome-heading:has(.workspace-guide) {
+    gap: 12px;
+  }
+  .workspace-guide {
+    width: 73px;
+  }
+  .guide-left {
+    margin-left: 2px;
+  }
+  .guide-right {
+    margin-right: 0;
+  }
+  .welcome-heading:has(.workspace-guide) > .flex-one {
+    padding-bottom: 11px;
+  }
+  .welcome-heading .brand {
+    margin-bottom: 6px;
+  }
+}
+@media (max-height: 510px) {
+  .workspace-guide {
+    width: 60px;
+  }
+  .welcome-heading .brand {
+    margin-bottom: 3px;
+  }
+  .welcome-heading:has(.workspace-guide) > .flex-one {
+    padding-bottom: 8px;
+  }
+}
+.guide-choices {
+  width: min(314px, calc(100vw - 28px));
+  padding: 6px;
+  overflow: auto;
+  max-height: min(500px, var(--radix-popover-content-available-height));
+}
+.guide-intro {
+  display: grid;
+  padding: 10px 10px 12px;
+  gap: 4px;
+  font-size: 14px;
+}
+.guide-intro span,
+.guide-list small {
+  font-size: 12px;
+  color: var(--tertiary);
+  font-weight: 400;
+}
+.guide-list > button {
+  gap: 11px;
+  width: 100%;
+  border-radius: 8px;
+  padding: 8px 10px;
+  transition: background 0.17s;
+}
+.guide-list > button:is(:hover, :focus-visible) {
+  background: var(--hover);
+}
+.guide-list > button > svg {
+  opacity: 0;
+  color: var(--tertiary);
+}
+.guide-list > button:is(:hover, :focus-visible) > svg {
+  opacity: 1;
+}
+.guide-list b,
+.guide-list small {
+  display: block;
+  text-align: left;
+}
+.guide-list b {
+  font-size: 13px;
+  font-weight: 550;
+  margin-bottom: 3px;
+}
+
+@container work (max-width:665px) {
+  .shelf-options:not(.at-end) {
+    mask-image: linear-gradient(90deg, #000 calc(100% - 30px), transparent);
+  }
+}

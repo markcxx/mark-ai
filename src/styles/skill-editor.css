@@ -1,0 +1,24 @@
+.personal-skill-form {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+.personal-skill-form label:not(.btn) {
+  display: grid;
+  gap: 7px;
+  font-weight: 540;
+}
+.personal-skill-form label .field {
+  padding: 9px 10px;
+  width: 100%;
+  font-weight: 400;
+}
+.personal-skill-form textarea {
+  resize: vertical;
+  line-height: 1.7;
+  min-height: 114px;
+}
+.personal-skill-form .modal-footer {
+  border-top: 1px solid var(--line);
+}

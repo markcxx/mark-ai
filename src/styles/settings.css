@@ -1,0 +1,329 @@
+.shortcuts .setting-row {
+  min-height: 52px;
+  padding: 12px 0;
+}
+.shortcuts .row {
+  gap: 4px;
+}
+.shortcuts kbd {
+  padding: 4px 7px;
+  min-width: 24px;
+  text-align: center;
+  background: var(--subtle);
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  color: var(--secondary);
+}
+.usage {
+  padding-top: 14px;
+}
+.usage-totals {
+  display: flex;
+  gap: 12px;
+  margin: 16px 0;
+}
+.usage-totals button {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px;
+  border-radius: 9px;
+  color: var(--secondary);
+  border: 1px solid transparent;
+}
+.usage-totals button:hover {
+  background: var(--hover);
+}
+.usage-totals button[aria-pressed="true"] {
+  background: var(--subtle);
+  border-color: var(--border);
+  color: var(--text);
+}
+.usage-totals span,
+.usage-info {
+  font-size: 12px;
+  color: var(--tertiary);
+}
+.usage-totals b {
+  font: 650 21px var(--latin);
+}
+.usage-bars {
+  position: relative;
+  height: 132px;
+  margin: 8px 0 44px;
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--line),
+    var(--line) 1px,
+    transparent 1px,
+    transparent 25%
+  );
+}
+.usage-bars button {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.usage-bars button:hover {
+  background: var(--hover);
+}
+.usage-bars i,
+.usage-track i {
+  display: block;
+  background: linear-gradient(
+    180deg,
+    var(--studio-accent),
+    color-mix(in srgb, var(--studio-accent) 68%, transparent)
+  );
+  border-radius: 5px 5px 0 0;
+  opacity: 0.88;
+  width: min(56%, 28px);
+  transition:
+    height 0.23s var(--ease),
+    width 0.23s var(--ease),
+    opacity 0.16s;
+}
+.usage-bars button:hover i {
+  opacity: 1;
+}
+.usage-bars small {
+  position: absolute;
+  white-space: nowrap;
+  top: calc(100% + 5px);
+  color: var(--tertiary);
+  font-size: 11px;
+}
+.usage h3 {
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+.usage-rank {
+  padding: 7px 0;
+  font-size: 13px;
+}
+.usage-rank .latin {
+  width: 36%;
+  font-weight: 550;
+}
+.usage-rank span:last-child {
+  min-width: 44px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.usage-track {
+  background: var(--hover);
+  border-radius: 5px;
+}
+.usage-track i {
+  height: 6px;
+  border-radius: 5px;
+}
+.usage .caption {
+  margin-top: 14px;
+}
+
+.usage {
+  margin-bottom: 20px;
+}
+
+.hotkey-search {
+  margin: 25px 0 12px;
+}
+.hotkey-search .studio-filter {
+  height: 36px;
+}
+.storage-overview {
+  padding-block: 20px;
+  border-bottom: 1px solid var(--line);
+}
+.storage-overview > b {
+  font: 700 22px var(--latin);
+}
+.storage-meter {
+  display: flex;
+  height: 11px;
+  gap: 2px;
+  overflow: hidden;
+  border-radius: 10px;
+  margin: 13px 0;
+  background: var(--subtle);
+}
+.storage-labels {
+  gap: 12px 22px;
+  flex-wrap: wrap;
+  color: var(--secondary);
+  font-size: 12px;
+}
+.storage-labels b {
+  font-weight: 500;
+  color: var(--text);
+  margin-left: 4px;
+}
+.storage-labels i {
+  height: 9px;
+  width: 9px;
+  border-radius: 2px;
+}
+@container sheet (max-width:550px) {
+  .usage-totals {
+    gap: 5px;
+  }
+  .usage-totals button {
+    min-width: 0;
+    padding: 10px 5px;
+  }
+  .usage-totals b {
+    font-size: 16px;
+    overflow-wrap: anywhere;
+  }
+  .usage-bars small {
+    font-size: 10px;
+  }
+  .usage-rank .latin {
+    width: 48%;
+  }
+}
+.usage-chart .usage-bars i {
+  background: var(--tone);
+  opacity: 0.84;
+}
+.usage-chart .usage-track {
+  background: var(--line);
+}
+.usage-chart .usage-bars button:hover {
+  background: color-mix(in srgb, var(--tone) 5%, transparent);
+}
+.usage-chart .usage-bars button:hover i {
+  opacity: 1;
+}
+.studio.settings .usage-log {
+  container: log/inline-size;
+}
+.usage-log .history-filters {
+  gap: 10px;
+  padding: 14px 0;
+  flex-wrap: wrap;
+}
+.usage-log .history-filters .studio-filter {
+  flex: 0 1 240px;
+  min-width: 120px;
+}
+.usage-log .history-filters .picker {
+  min-width: 120px;
+}
+.request-log {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.log-head,
+.log-row {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1.3fr 1fr minmax(0, 2fr) repeat(3, minmax(65px, 0.9fr));
+  gap: 10px;
+}
+.log-head {
+  background: var(--subtle);
+  padding: 8px 10px;
+  border-radius: 6px;
+  color: var(--tertiary);
+  font-size: 12px;
+}
+.log-row {
+  padding: 12px 10px;
+}
+.log-row + .log-row {
+  border-top: 1px solid var(--line);
+}
+.log-row time {
+  color: var(--secondary);
+}
+.log-row:hover {
+  background: color-mix(in srgb, var(--blue) 3%, transparent);
+}
+.log-head span:nth-last-child(-n + 3),
+.log-row span:nth-last-child(-n + 3) {
+  text-align: right;
+}
+.log-row .log-model {
+  min-width: 0;
+  gap: 8px;
+}
+.log-type {
+  justify-self: start;
+  font-size: 12px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  color: var(--secondary);
+  background: var(--hover);
+}
+.log-type[data-kind="chat"] {
+  color: var(--tone-blue);
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+.log-type[data-kind="translate"],
+.log-type[data-kind="image"] {
+  color: var(--tone-emerald);
+  background: color-mix(in srgb, currentColor 9%, transparent);
+}
+.log-type[data-kind="speech"],
+.log-type[data-kind="summary"] {
+  color: var(--tone-violet);
+  background: color-mix(in srgb, currentColor 9%, transparent);
+}
+.log-pager {
+  border-top: 1px solid var(--line);
+  padding-block: 14px;
+  gap: 8px;
+}
+@container log (max-width:740px) {
+  .usage-log .log-head {
+    display: none;
+  }
+  .usage-log .history-filters .studio-filter {
+    flex: 1 1 130px;
+  }
+  .usage-log .history-filters .picker {
+    min-width: 96px;
+  }
+  .usage-log .history-filters .caption {
+    flex-basis: 100%;
+  }
+  .history-filters .flex-one {
+    display: none;
+  }
+  .log-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    padding-inline: 0;
+    border-top: 1px solid var(--line);
+    font-size: 12px;
+  }
+  .log-row .log-model {
+    order: -1;
+    flex: 1 1 50%;
+    font-size: 13px;
+  }
+  .log-row .log-type {
+    order: -2;
+  }
+  .log-row time {
+    width: 100%;
+    font-size: 11px;
+  }
+  .log-row span[data-label]:before {
+    content: attr(data-label);
+    color: var(--tertiary);
+    margin-right: 6px;
+  }
+  .log-row > span:last-child {
+    margin-left: auto;
+  }
+}

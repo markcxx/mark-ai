@@ -1,0 +1,135 @@
+.inbox-toggle,
+.notice-icon {
+  position: relative;
+}
+.inbox-toggle i,
+.inbox-row[data-read="false"] .notice-icon:after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  right: 4px;
+  width: 6px;
+  height: 6px;
+  background: var(--blue);
+  box-shadow: 0 0 0 1.5px var(--canvas);
+  border-radius: 50%;
+}
+.inbox-panel {
+  width: min(363px, calc(100vw - 20px));
+  padding: 5px;
+}
+.inbox-head {
+  min-height: 38px;
+  gap: 1px;
+  padding-left: 10px;
+}
+.inbox-head:has(.icon-btn:first-child) {
+  padding-left: 0;
+}
+.inbox-head strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+.inbox-head strong span {
+  font: 600 12px var(--latin);
+  margin-left: 7px;
+  color: var(--blue);
+}
+.inbox-head .plain-btn {
+  font-size: 12px;
+  color: var(--secondary);
+  height: 28px;
+}
+.inbox-head .plain-btn[aria-pressed="true"] {
+  color: var(--blue);
+  background: var(--hover);
+}
+.inbox-items,
+.inbox-article {
+  border-top: 1px solid var(--line);
+  margin-top: 4px;
+  padding-top: 4px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  max-height: min(410px, 55dvh);
+  text-align: left;
+}
+.inbox-row {
+  width: 100%;
+  display: flex;
+  gap: 10px;
+  padding: 12px 10px;
+  align-items: flex-start;
+  text-align: left;
+  border-radius: 8px;
+}
+.inbox-row:hover {
+  background: var(--hover);
+}
+.inbox-row b {
+  font-weight: 510;
+  font-size: 13.5px;
+}
+.inbox-panel time,
+.inbox-panel .caption {
+  font-size: 11.5px;
+  color: var(--tertiary);
+}
+.notice-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  background: var(--canvas);
+  border-radius: 8px;
+  color: var(--secondary);
+}
+.inbox-row[data-read="false"] .notice-icon:after {
+  right: 0;
+  top: 0;
+}
+.notice-words {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 1.75;
+  color: var(--tertiary);
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+}
+.inbox-article {
+  padding: 17px 14px;
+  overflow-wrap: anywhere;
+}
+.inbox-article h3 {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.inbox-article p {
+  font-size: 14px;
+  line-height: 1.85;
+  margin-top: 17px;
+  white-space: pre-line;
+}
+.inbox-article .plain-btn {
+  color: var(--blue);
+  margin: 12px 0 0 -7px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sidebar-inner:not(.is-rail, :hover, :focus-within) .sidebar-quick .icon-btn:first-child {
+    opacity: 0;
+  }
+}
+@media (pointer: coarse) {
+  .inbox-toggle i {
+    top: 10px;
+    right: 10px;
+  }
+  .inbox-head .plain-btn {
+    height: 40px;
+  }
+}

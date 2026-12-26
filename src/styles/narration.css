@@ -1,0 +1,110 @@
+.narration-bar {
+  max-width: 480px;
+  container-type: inline-size;
+  margin: 12px 0 5px;
+  background: color-mix(in srgb, var(--blue) 5%, transparent);
+  border: 1px solid color-mix(in srgb, var(--blue) 11%, var(--line));
+  border-radius: 12px;
+  padding: 6px 7px 6px 10px;
+  gap: 2px;
+}
+.narration-bar .narration-main {
+  width: 34px;
+  height: 34px;
+  background: var(--primary);
+  color: var(--on-primary);
+  border-radius: 50%;
+  margin-right: 10px;
+}
+.narration-bar .narration-main:hover:not(:disabled) {
+  background: var(--primary);
+  color: var(--on-primary);
+  opacity: 0.85;
+}
+.narration-bar .narration-main:disabled svg {
+  animation: spin 1s linear infinite;
+}
+.narration-body {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  padding: 3px 0;
+  margin-right: 5px;
+}
+.narration-body .row {
+  gap: 6px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.narration-body .row > svg {
+  color: var(--blue);
+  flex: none;
+}
+.narration-body input {
+  display: block;
+  cursor: pointer;
+  width: 100%;
+  height: 16px;
+  accent-color: var(--blue);
+  margin: 1px 0 0;
+}
+.narration-time,
+.narration-body small {
+  color: var(--secondary);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+@container (max-width:300px) {
+  .narration-body .row > svg,
+  .narration-body .row > .caption {
+    display: none;
+  }
+  .narration-body .row {
+    gap: 2px;
+  }
+  .narration-bar .narration-main {
+    margin-right: 5px;
+  }
+}
+@media (hover: none) {
+  .narration-bar {
+    padding-inline: 5px 1px;
+  }
+  .narration-bar .icon-btn {
+    width: 40px;
+    height: 40px;
+  }
+  .narration-body input {
+    height: 22px;
+  }
+}
+.narration-body input {
+  appearance: none;
+  --progress-track: linear-gradient(
+    to right,
+    var(--blue) var(--played),
+    color-mix(in srgb, var(--blue) 14%, transparent) var(--played)
+  );
+  background: var(--progress-track) no-repeat center / 100% 4px;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.narration-body input::-webkit-slider-thumb {
+  appearance: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 100%;
+  background: var(--blue);
+  box-shadow: 0 0 0 2px var(--surface);
+}
+.narration-body input::-moz-range-thumb {
+  width: 10px;
+  height: 10px;
+  border: 0;
+  border-radius: 100%;
+  background: var(--blue);
+}
+.narration-body input:hover::-webkit-slider-thumb {
+  transform: scale(1.2);
+}
