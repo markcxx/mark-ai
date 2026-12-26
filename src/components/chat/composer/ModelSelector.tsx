@@ -40,6 +40,7 @@ function ModelList({ current, choose }: SelectProps) {
   const [detail, setDetail] = useState<Model | null>(null);
   const [index, setIndex] = useState(-1);
   const listRef = useRef<HTMLDivElement>(null);
+  const railRef = useRef<HTMLDivElement>(null);
   const search = useRef<HTMLInputElement>(null);
   const returnTo = useRef(current.id);
   const favorites = useSettings((p) => p.favorites);
@@ -62,6 +63,17 @@ function ModelList({ current, choose }: SelectProps) {
   // Restore the selected model on open and the inspected row when going back.
   // Center inside the list only, so the conversation never scrolls with it.
   useLayoutEffect(() => {
+    if (!detail) {
+      const rail = railRef.current;
+      const selected = rail?.querySelector<HTMLElement>('button[aria-pressed="true"]');
+      if (rail && selected) {
+        const top = selected.getBoundingClientRect().top - rail.getBoundingClientRect().top;
+        if (top < 0 || top + selected.offsetHeight > rail.clientHeight)
+          rail.scrollTop += top - (rail.clientHeight - selected.offsetHeight) / 2;
+      }
+    }
+  }, [scope, detail]);
+  useLayoutEffect(() => {
     const view = listRef.current;
     if (detail || !view) return;
     const row = Array.from(view.querySelectorAll<HTMLElement>(".model-option")).find(
@@ -81,7 +93,8 @@ function ModelList({ current, choose }: SelectProps) {
     setScope(next);
     setIndex(-1);
     setQuery("");
-    search.current?.focus({ preventScroll: true });
+    if (!window.matchMedia("(pointer: coarse)").matches)
+      search.current?.focus({ preventScroll: true });
     listRef.current?.scrollTo(0, 0);
   }
   function renderGroup(id: string, title: string, items: Model[]) {
@@ -165,7 +178,26 @@ function ModelList({ current, choose }: SelectProps) {
   return (
     <>
       <div className="model-browser">
-        <div className="provider-rail" role="group" aria-label="按厂商筛选模型">
+        <div
+          className="provider-rail"
+          ref={railRef}
+          role="group"
+          aria-label="按厂商筛选模型"
+          onKeyDown={(e) => {
+            const keys = ["ArrowUp", "ArrowDown", "Home", "End"];
+            if (!keys.includes(e.key)) return;
+            e.preventDefault();
+            const buttons = Array.from(e.currentTarget.querySelectorAll("button"));
+            const current = buttons.indexOf(e.target as HTMLButtonElement);
+            const index =
+              e.key === "Home"
+                ? 0
+                : e.key === "End"
+                  ? buttons.length - 1
+                  : (current + (e.key === "ArrowDown" ? 1 : -1) + buttons.length) % buttons.length;
+            buttons[index]?.focus();
+          }}
+        >
           {rail.map(({ name, id, logo }) => {
             const brand = providers.find((p) => p.id === id);
             return (
@@ -189,7 +221,7 @@ function ModelList({ current, choose }: SelectProps) {
               <Search size={15} />
               <input
                 ref={search}
-                autoFocus
+                autoFocus={!window.matchMedia("(pointer: coarse)").matches}
                 aria-label="搜索模型"
                 value={query}
                 className="flex-one"

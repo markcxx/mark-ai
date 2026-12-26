@@ -92,3 +92,46 @@ test("窄屏模型筛选与清空搜索不互相遮盖", async ({ page: p }) => 
     expect(overflow).toBeLessThanOrEqual(1);
   }
 });
+
+test("厂商超过一屏仍保持单列，支持键盘选择和从详情返回", async ({ page: p }) => {
+  await p.route("**/api/bootstrap", async (route) => {
+    const result = await route.fetch();
+    const payload = await result.json();
+    const { providers } = payload.catalog;
+    const [original] = providers;
+    for (let i = 0; i < 12; i++) {
+      providers.push({
+        ...original,
+        id: "group-" + i,
+        name: "品牌 " + i,
+        models: [
+          { ...original.models[0], id: "brand/" + i, family: "品牌 " + i, name: "型号 " + i },
+        ],
+      });
+    }
+    await route.fulfill({ response: result, json: payload });
+  });
+  await p.goto("/");
+  await click(p, /^选择模型/);
+  const rail = p.getByRole("group", { name: "按厂商筛选模型" });
+  const last = rail.getByRole("button", { name: "品牌 11" });
+  for (const width of [1440, 390, 320]) {
+    await p.setViewportSize({ width, height: 736 });
+    await expect(last).toBeAttached();
+    const layout = await rail.evaluate((n) => ({
+      x: new Set([...n.querySelectorAll("button")].map((b) => b.offsetLeft)).size,
+      overflow: n.scrollHeight > n.clientHeight && n.scrollWidth <= n.clientWidth,
+    }));
+    expect(layout).toEqual({ x: 1, overflow: true });
+    await rail.getByRole("button", { name: "全部" }).press("End");
+    await expect(last).toBeFocused();
+    await expect(last).toBeInViewport({ ratio: 0.95 });
+    await last.click();
+    await expect(p.locator(".model-option")).toHaveCount(1);
+    if (width >= 768) await p.locator(".model-option").hover();
+    await click(p, "查看 型号 11 详情");
+    await click(p, /返回模型列表/);
+    await expect(last).toHaveAttribute("aria-pressed", "true");
+    await expect(last).toBeInViewport({ ratio: 0.95 });
+  }
+});
