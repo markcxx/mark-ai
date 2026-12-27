@@ -9,6 +9,7 @@ import { facilities, routeFor, type Route } from "../catalog";
 import { inputSchema, type ChatRequest } from "./validation";
 import { clientSignal, recordUsage } from "./services";
 import { complete, generate } from "./complete";
+import { planSearch, searchText } from "./web-policy";
 import { renderImage } from "./images";
 import {
   estimateTokens,
@@ -184,17 +185,16 @@ export async function chat(
       send({ type: "step", step, done: true });
     }
   } else {
-    const messages = await context(user, data, route, signal, send, library);
-    const skills = sessionSkills(user, data, send, signal, approve, library);
     const native = route.model.features.includes("工具");
-    // Search the fresh user request only. Quoted text, attachments, and history are private context.
-    const query = (data.searchQuery ?? data.prompt.slice(0, 450)).trim();
-    if (
-      data.tools.includes("web") &&
-      query &&
-      !data.continuation &&
-      (data.searchMode !== "auto" || !native)
-    ) {
+    const plan = planSearch(data, native);
+    const request =
+      plan === "off" && data.tools.includes("web")
+        ? { ...data, tools: data.tools.filter((skill) => skill !== "web") }
+        : data;
+    const messages = await context(user, request, route, signal, send, library);
+    const skills = sessionSkills(user, request, send, signal, approve, library);
+    if (plan === "before") {
+      const query = searchText(data);
       const url = query.match(/https?:\/\/[^\s<>"'\u3000-\u9fff]+/)?.[0]?.replace(/[.,)]+$/, "");
       const direct = data.search.read && url;
       const result = await skills.run({

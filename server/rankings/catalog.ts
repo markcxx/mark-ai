@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { metricKeys, type Metric, type EvaluationInfo } from "../../shared/evaluations";
 import { identity } from "../../shared/brands";
+import { withKeys } from "../key-pool";
 import { serviceFetch } from "../service-fetch";
 import { ensure, RequestError } from "../errors";
 import { config, revision, saveConfig } from "../db";
@@ -122,9 +123,11 @@ export async function download(key: string, fetchPage = serviceFetch) {
   const timeout = AbortSignal.timeout(48000);
   let previous = "";
   for (let index = 1; ; index++) {
-    const response = await fetchPage(
-      "https://artificialanalysis.ai/api/v2/language/models/free?page=" + index,
-      { headers: { "x-api-key": key }, signal: timeout },
+    const response = await withKeys("analysis", [key], timeout, (token) =>
+      fetchPage("https://artificialanalysis.ai/api/v2/language/models/free?page=" + index, {
+        headers: { "x-api-key": token },
+        signal: timeout,
+      }),
     );
     if (!response.ok) {
       await response.body?.cancel();

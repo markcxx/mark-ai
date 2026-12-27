@@ -1,3 +1,4 @@
+import { isCompactionModel } from "../../../shared/model-identity";
 import { useState } from "react";
 import { ChevronDown, PenLine, Plus } from "lucide-react";
 import { type HostedModel, type Provider } from "@/data/providers";
@@ -139,7 +140,9 @@ export function ModelCatalog() {
                 </button>
                 <ModelFeatures items={m.features} context={m.context} />
                 <div className="ops-actions row">
-                  {state === "paused" ? (
+                  {isCompactionModel(m) ? (
+                    <small className="caption">压缩专用</small>
+                  ) : state === "paused" ? (
                     <button className="link" onClick={() => connection(p)}>
                       配置
                     </button>

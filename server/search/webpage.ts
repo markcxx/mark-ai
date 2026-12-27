@@ -1,3 +1,4 @@
+import { splitKeys } from "../../shared/keys";
 import { serviceFetch } from "../service-fetch";
 import { fetchWeb } from "../ai/network";
 import { facilities } from "../catalog";
@@ -40,11 +41,7 @@ const ACCESS_DENIED_STATUS = new Set([401, 403, 418, 429]);
 
 const PRIVATE_HOSTNAMES = new Set(["localhost", "localhost.localdomain"]);
 
-const getEnvKeys = (name: string) =>
-  (name === "FIRECRAWL_API_KEY" ? facilities().search.firecrawl : facilities().search.tavily)
-    .split(",")
-    .map((key) => key.trim())
-    .filter(Boolean);
+const retrievalKeys = (name: "firecrawl" | "tavily") => splitKeys(facilities().search[name]);
 
 const isPrivateIPv4 = (ip: string) => {
   const parts = ip.split(".").map((part) => Number(part));
@@ -277,7 +274,7 @@ const readViaFirecrawl = async (
 ) => {
   const data = await fetchRetrievalJson(
     FIRECRAWL_ENDPOINT,
-    getEnvKeys("FIRECRAWL_API_KEY"),
+    retrievalKeys("firecrawl"),
     {
       url: url.toString(),
       formats: ["markdown", "links"],
@@ -332,7 +329,7 @@ const readViaTavilyExtract = async (
 ) => {
   const data = await fetchRetrievalJson(
     TAVILY_EXTRACT_ENDPOINT,
-    getEnvKeys("TAVILY_API_KEY"),
+    retrievalKeys("tavily"),
     {
       urls: url.toString(),
       extract_depth: advanced ? "advanced" : "basic",
@@ -498,8 +495,8 @@ export async function readWebpage({
       undefined,
       operation.signal,
     );
-    const tavily = getEnvKeys("TAVILY_API_KEY").length > 0;
-    const firecrawl = getEnvKeys("FIRECRAWL_API_KEY").length > 0;
+    const tavily = retrievalKeys("tavily").length > 0;
+    const firecrawl = retrievalKeys("firecrawl").length > 0;
     let result: WebpageReadResponse | undefined;
     const tryReaders = async (enhanced: boolean) => {
       const order =

@@ -8,6 +8,7 @@ export type { Actor };
 export type Facilities = {
   revision: number;
   analysis?: boolean;
+  keyCounts?: Record<"tavily" | "firecrawl" | "speech" | "analysis", number>;
   translation: string;
   title: string;
   speech: {

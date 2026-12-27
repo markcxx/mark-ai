@@ -1,3 +1,4 @@
+import { withKeys } from "../key-pool";
 import { serviceFetch } from "../service-fetch";
 import type { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
 import { randomUUID } from "node:crypto";
@@ -21,18 +22,16 @@ export async function recordUsage(
   start: number,
 ) {
   const now = Date.now();
-  await db
-    .insert(usageLog)
-    .values({
-      id: randomUUID(),
-      user,
-      model,
-      kind,
-      input: counts.input,
-      output: counts.output,
-      duration: now - start,
-      time: now,
-    });
+  await db.insert(usageLog).values({
+    id: randomUUID(),
+    user,
+    model,
+    kind,
+    input: counts.input,
+    output: counts.output,
+    duration: now - start,
+    time: now,
+  });
 }
 export function clientSignal(req: FastifyRequest, reply: FastifyReply) {
   const controller = new AbortController();
@@ -51,14 +50,19 @@ export async function speech(text: string, voice: string, signal: AbortSignal) {
   const body = compat
     ? { model: cfg.model, input: text, voice: actual, response_format: "mp3" }
     : { model: cfg.model, input: { text, language_type: cfg.language || "Auto", voice: actual } };
-  const response = await serviceFetch(cfg.endpoint, {
-    signal,
-    redirect: "error",
-    headers: jsonHeaders(cfg.key),
-    method: "POST",
-    body: JSON.stringify(body),
-  });
-  if (!response.ok) throw statusError(response.status);
+  const response = await withKeys("speech", [cfg.key], signal, (key) =>
+    serviceFetch(cfg.endpoint, {
+      signal,
+      redirect: "error",
+      headers: jsonHeaders(key),
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+  );
+  if (!response.ok) {
+    await response.body?.cancel();
+    throw statusError(response.status);
+  }
   const type = response.headers.get("content-type")?.split(";")[0];
   if (type?.startsWith("audio/") || (compat && type === "application/octet-stream")) {
     const bytes = Buffer.from(await response.arrayBuffer());

@@ -27,6 +27,10 @@ test("后台用完整请求地址接入新渠道，可发现、发布及改名�
     await menu(p, "重命名渠道");
     await p.getByLabel("渠道名称").fill("集成验证 · 修改");
     await p.keyboard.press("Enter");
+    await click(p, "密钥轮询 · 1");
+    await p.getByLabel("轮询密钥", { exact: true }).fill(secret + "-2," + secret + "-3");
+    await click(p, "添加 轮询密钥");
+    await expect(p.locator(".pool-slot")).toHaveCount(2);
     await click(p, "高级设置");
     await p.getByRole("combobox", { name: "思考参数" }).click();
     await p.getByRole("option", { name: "enable_thinking" }).click();
@@ -52,6 +56,7 @@ test("后台用完整请求地址接入新渠道，可发现、发布及改名�
     const channel = data.providers.find((v) => v.name === "集成验证 · 修改");
     expect(JSON.stringify(data)).not.toContain(secret);
     expect(channel).toMatchObject({
+      backupKeys: ["••••1", "••••2"],
       credential: true,
       enabled: true,
       thinkingParameter: "enable_thinking",

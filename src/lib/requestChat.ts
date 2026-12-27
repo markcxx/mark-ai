@@ -5,7 +5,8 @@ import {
   conversationHistory,
   questionText,
 } from "./conversationContext";
-import { chooseAutoModel } from "./autoRoute";
+import { estimateTokens } from "../../shared/context";
+import { chooseAutoModel, lastModel } from "./autoRoute";
 import { useSkills } from "@/stores/skills";
 import { useGeneration } from "@/stores/generation";
 import { useSettings } from "@/stores/settings";
@@ -24,6 +25,7 @@ export function createReply(
   options: ChatOptions,
   assistantId: string,
   forceModel?: string,
+  turns: Turn[] = [],
 ): Reply {
   const agents = useAssistants.getState().items;
   const mention = mentionedAssistant(draft.text, agents);
@@ -39,10 +41,12 @@ export function createReply(
     target = models.find((m) => m.id === gen.tasks.draw && m.image) ?? models.find((m) => m.image);
     if (!target) throw new ApiError("请先在后台启用一个图片模型", 400);
   } else if (options.autoModel && !forceModel && !mention?.model && !target?.image) {
-    const needsTools =
-      (active.has("web") && options.searchMode === "auto") ||
-      [...active].some((t) => ["calculator", "chart", "canvas"].includes(t));
-    target = chooseAutoModel(target, models, draft, needsTools, settings.auxiliary.vision, gen);
+    const { history } = conversationHistory(turns, gen, new Set());
+    target = chooseAutoModel(target, models, draft, options, settings.auxiliary.vision, gen, {
+      historyTokens: history.reduce((n, m) => n + estimateTokens(m.text), 0),
+      previous: lastModel(turns),
+      active,
+    });
   }
   if (!target) throw new ApiError("暂无可用模型，请先在管理后台配置并发布模型", 400);
   if (target.image) {
@@ -64,7 +68,7 @@ export function createReply(
       ? []
       : [...new Set([...(options.personal ?? []), ...(mention?.personal ?? [])])],
     thinking: options.thinking,
-    searchMode: options.web ? (options.searchMode ?? "always") : "auto",
+    searchMode: options.web ? (options.searchMode ?? "auto") : "auto",
   };
 }
 export function chatPayload(

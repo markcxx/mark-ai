@@ -74,6 +74,36 @@ async function answer(body: Body, out: ServerResponse) {
     end(out);
     return;
   }
+  if (
+    has("web_search") &&
+    !calculated.length &&
+    (prompt.includes("MarkAI 是什么平台") || prompt.includes("最新天气预报"))
+  ) {
+    sse(out, { reasoning_content: "判断是否需要实时数据" });
+    sse(out, {
+      tool_calls: [
+        {
+          index: 0,
+          id: "weather",
+          type: "function",
+          function: { name: "web_search", arguments: JSON.stringify({ query: "当地天气预报" }) },
+        },
+      ],
+    });
+    end(out, "tool_calls");
+    return;
+  }
+  if (calculated.length && body.messages[1]?.content.includes("最新天气预报")) {
+    sse(out, { reasoning_content: "核对预报日期" });
+    sse(out, { content: "天气预报 [1](#ref-1)" });
+    end(out);
+    return;
+  }
+  if (prompt.includes("MarkAI 是什么平台") && system.includes("多模型 AI 对话工作台")) {
+    sse(out, { content: "MarkAI 是多模型 AI 对话工作台。" });
+    end(out);
+    return;
+  }
   if (has("read_marker")) {
     if (calculated.length) {
       sse(out, { content: calculated[0].content });

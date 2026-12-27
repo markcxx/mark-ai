@@ -29,7 +29,7 @@ describe("输入框快捷指令", () => {
     expect(result.text).toBe("帮我算一下");
     expect(result.options).toMatchObject({
       web: true,
-      searchMode: "always",
+      searchMode: "auto",
       personal: ["u1"],
       tools: ["calculator"],
     });

@@ -1,6 +1,11 @@
 import type { Model } from "../src/data/catalog";
 import type { HostedModel, Provider } from "../src/data/providers";
-import { manufacturers, modelIdentity, type ModelGroup } from "../shared/model-identity";
+import {
+  isCompactionModel,
+  manufacturers,
+  modelIdentity,
+  type ModelGroup,
+} from "../shared/model-identity";
 
 export type Target = { provider: Provider; model: HostedModel };
 export type Route = Target & { publicId?: string; alternatives?: Target[] };
@@ -100,7 +105,13 @@ export function compileModels(
     for (const model of provider.models) {
       const identity = modelIdentity(model);
       aliases.set(model.id, identity.id);
-      if (!provider.enabled || !model.published || weight(provider) <= 0) continue;
+      if (
+        !provider.enabled ||
+        !model.published ||
+        isCompactionModel(model) ||
+        weight(provider) <= 0
+      )
+        continue;
       const group = grouped.get(identity.id) ?? { identity, routes: [] as Target[] };
       group.routes.push({ provider, model });
       grouped.set(identity.id, group);

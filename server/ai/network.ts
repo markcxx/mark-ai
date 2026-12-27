@@ -1,3 +1,4 @@
+import { rotateKeys } from "../key-pool";
 import { baseEndpoint as base } from "../../shared/endpoint";
 import { UpstreamError } from "./failover";
 import { serviceFetch } from "../service-fetch";
@@ -20,6 +21,7 @@ export function statusError(status: number) {
   const msg: Record<number, string> = {
     400: "上游未接受请求，请检查模型名称、协议或参数",
     401: "密钥验证失败，请检查服务商配置",
+    402: "服务商配额不足，请在后台检查渠道密钥",
     403: "上游拒绝访问，请检查模型权限",
     404: "上游接口或模型不存在，请核对地址",
     408: "上游响应超时",
@@ -103,12 +105,22 @@ export async function upstream(
   retryPolicy: "standard" | "explicit-rejection" = "standard",
 ) {
   enforceLimit(p);
-  const keys = [p.apiKey || "", ...(p.backupKeys || [])];
+  signal.throwIfAborted();
+  const keys = rotateKeys("provider:" + p.id, [p.apiKey || "", ...(p.backupKeys || [])]);
   const attempts = Math.max(keys.length, 1 + Number(p.retries || 0));
   for (let i = 0; i < attempts; i++) {
     signal.throwIfAborted();
-    const headers = jsonHeaders(keys[i % keys.length], protocol);
-    for (const h of p.customHeaders || []) headers.set(h.key, h.value);
+    const slot = keys[i % keys.length];
+    const headers = jsonHeaders(slot.key, protocol);
+    for (const h of p.customHeaders || []) {
+      if (
+        slot.key &&
+        /^(authorization|x-goog-api-key|x-api-key)$/i.test(h.key) &&
+        headers.has(h.key)
+      )
+        continue;
+      headers.set(h.key, h.value);
+    }
     if (body instanceof FormData) headers.delete("content-type");
     const timeout = AbortSignal.timeout(Math.max(2, Number(p.timeout) || 120) * 1000);
     try {
@@ -122,10 +134,9 @@ export async function upstream(
       if (res.ok) return res;
       if (res.status === 400 || res.status === 422) throw await requestProblem(res);
       await res.body?.cancel();
-      const retryable =
-        res.status === 429 ||
-        (retryPolicy === "standard" && [408, 502, 503, 504].includes(res.status)) ||
-        ([401, 403].includes(res.status) && i + 1 < keys.length);
+      const retryable = slot.rejected(res.status)
+        ? i + 1 < keys.length
+        : retryPolicy === "standard" && [408, 502, 503, 504].includes(res.status);
       if (!retryable || i + 1 === attempts) throw statusError(res.status);
     } catch (error) {
       if (

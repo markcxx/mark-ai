@@ -128,5 +128,5 @@ test("回复菜单支持按模型 ID 切换版本，菜单关闭后保留原版�
   await expect(p.locator(".variant")).toContainText("2 / 2");
   await expect(p.locator(".retry-models")).toHaveCount(0);
   await click(p, "上一版");
-  await expect(p.locator(".assistant-heading")).toContainText("测试模型");
+  await expect(p.locator(".assistant-heading")).toContainText("DeepSeek V4.1 Flash");
 });

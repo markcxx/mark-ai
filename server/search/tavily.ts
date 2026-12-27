@@ -1,3 +1,4 @@
+import { splitKeys } from "../../shared/keys";
 import { facilities } from "../catalog";
 import { fetchRetrievalJson, retrievalSignal } from "./retrieval";
 import type { WebSearchResult } from "./types";
@@ -26,11 +27,7 @@ const TAVILY_ENDPOINT = "https://api.tavily.com/search";
 const DEFAULT_MAX_RESULTS = 8;
 const REQUEST_TIMEOUT_MS = 20_000;
 
-const getApiKeys = () =>
-  facilities()
-    .search.tavily.split(",")
-    .map((key) => key.trim())
-    .filter(Boolean);
+const getApiKeys = () => splitKeys(facilities().search.tavily);
 
 const regionNames: Record<string, string> = {
   中国大陆: "china",

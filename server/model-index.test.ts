@@ -40,6 +40,17 @@ describe("厂商目录", () => {
     const identity = modelIdentity({ remoteId: input, name: input, logo: "custom" });
     expect([identity.brand.id, identity.name]).toEqual([brand, name]);
   });
+  it("压缩路由不进入对话目录，修改展示名也不会混入普通模型的备用渠道", () => {
+    const p = channel("api", [
+      "gpt-5.6-terra-openai-compact",
+      "gpt-5.6-sol-openai-compact",
+      "gpt-5.6-sol",
+    ]);
+    p.models[1].name = "GPT-5.6 Sol";
+    const { groups, pools } = compileModels([p]);
+    expect(groups.flatMap((g) => g.models.map((m) => m.name))).toEqual(["GPT-5.6 Sol"]);
+    expect([...pools.values()][0].routes.map((r) => r.model.remoteId)).toEqual(["gpt-5.6-sol"]);
+  });
   it("按模型而非聚合商分类，用户目录不包含渠道元数据", () => {
     const a = channel("centos", ["claude-opus-5-5", "gpt-6.3-astra", "deepseek-v4.1-flash"]);
     const b = channel("relay", ["deepseek-v4-1-flash-261017", "qwen3.8-max", "gpt-6.3-astra"]);

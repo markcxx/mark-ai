@@ -9,15 +9,10 @@
   width: min(65%, 560px);
 }
 .service-settings .setting-control > .field,
-.service-settings .credential-field,
 .service-settings .model-choice {
   width: 100%;
   max-width: 100%;
   justify-content: space-between;
-}
-.service-settings .credential-field input {
-  min-width: 0;
-  flex: 1;
 }
 .service-settings footer {
   position: sticky;

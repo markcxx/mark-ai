@@ -1,7 +1,8 @@
 import type { FastifyInstance } from "fastify";
 import { thinkingParameters } from "../shared/thinking-parameters";
+import { splitKeys, maxKeys } from "../shared/keys";
 import { z } from "zod";
-import { manufacturers, modelIdentity } from "../shared/model-identity";
+import { isCompactionModel, manufacturers, modelIdentity } from "../shared/model-identity";
 import { admin } from "./auth";
 import { providers, facilities, operatorCatalog, type Facilities } from "./catalog";
 import { audit, config, revision, editConfig } from "./db";
@@ -62,7 +63,10 @@ const spec = z.object({
   thinkingParameter: z.enum(thinkingParameters).optional(),
   credential: z.boolean(),
   apiKey: key.optional(),
-  backupKeys: z.array(key).max(30).optional(),
+  backupKeys: z
+    .array(key)
+    .max(maxKeys - 1)
+    .optional(),
   customHeaders: z.array(header).max(48).optional(),
   latency: z.number().nullable().default(null),
   timeout: z.enum(["30", "60", "120", "300"]).optional(),
@@ -82,16 +86,18 @@ function checkVersion(value: number, name = "providers") {
 function resolveSecrets(draft: Provider, saved?: Provider): Provider {
   const sameRoute =
     !!saved && saved.endpoint === draft.endpoint && saved.imageEndpoint === draft.imageEndpoint;
-  const apiKey = draft.apiKey || (draft.credential && sameRoute ? saved.apiKey : "");
-  ensure(!draft.credential || apiKey, "地址变更或新建渠道时请重新输入密钥");
-  ensure(!draft.enabled || apiKey || draft.protocol === "ollama", "请先为该渠道设置密钥");
-  const backupKeys = (draft.backupKeys || []).map((value) => {
+  const primary = draft.apiKey || (draft.credential && sameRoute ? saved.apiKey : "");
+  ensure(!draft.credential || primary, "地址变更或新建渠道时请重新输入密钥");
+  const extra = (draft.backupKeys || []).map((value) => {
     const index = value.match(/^••••(\d+)$/);
     if (!index) return value;
     const prev = sameRoute && saved.backupKeys?.[Number(index[1]) - 1];
-    ensure(prev, "请为新地址重新填写备用密钥");
+    ensure(prev, "请为新地址重新填写轮询密钥");
     return prev;
   });
+  const [apiKey = "", ...backupKeys] = splitKeys(primary, ...extra);
+  ensure(backupKeys.length < maxKeys, "单个渠道最多配置 " + maxKeys + " 把密钥");
+  ensure(!draft.enabled || apiKey || draft.protocol === "ollama", "请先为该渠道设置密钥");
   const customHeaders = (draft.customHeaders || []).map((h) => {
     if (h.value !== "••••") return h;
     const old = sameRoute && saved.customHeaders?.find((prev) => prev.key === h.key);
@@ -105,6 +111,7 @@ function resolveSecrets(draft: Provider, saved?: Provider): Provider {
     return {
       ...m,
       id: draft.id + "/" + m.remoteId,
+      published: m.published && !isCompactionModel(m),
       family: draft.name,
       image: m.features.includes("绘图") || m.image,
     };
@@ -119,7 +126,38 @@ function resolveSecrets(draft: Provider, saved?: Provider): Provider {
     latency: null,
   };
 }
+// Numeric entries reference saved positions at the checked revision. The client
+// can preserve or remove those positions without receiving the actual values.
+const poolField = z
+  .array(z.union([z.number().int().nonnegative(), key.min(1)]))
+  .max(maxKeys)
+  .optional();
+function resolvePool(
+  saved: string | undefined,
+  entries: z.infer<typeof poolField>,
+  fallback: string | undefined,
+  sameEndpoint = true,
+) {
+  if (!entries) {
+    ensure(!fallback || sameEndpoint, "更换语音地址时请重新输入密钥");
+    return fallback ?? "";
+  }
+  const existing = splitKeys(saved);
+  const keys = splitKeys(
+    ...entries.map((item) => {
+      if (typeof item === "string") return item;
+      ensure(sameEndpoint, "更换语音地址时请重新输入密钥");
+      ensure(existing[item], "密钥配置已变更，请刷新后重试", 409);
+      return existing[item];
+    }),
+  );
+  ensure(keys.length <= maxKeys, "单个服务最多配置 " + maxKeys + " 把密钥");
+  return keys.join(",");
+}
 const serviceFields = z.object({
+  keyPools: z
+    .object({ speech: poolField, tavily: poolField, firecrawl: poolField, analysis: poolField })
+    .optional(),
   analysis: z.object({ key: key.optional(), remove: z.boolean().optional() }).optional(),
   revision: rev,
   translation: z.string().max(500),
@@ -333,15 +371,18 @@ export function registerProviders(app: FastifyInstance) {
       speech,
       search,
       analysis,
+      keyPools,
       revision: r,
     } = serviceFields.parse(req.body);
     await editConfig(async (saveConfig, tx) => {
       checkVersion(r, "facilities");
       const old = facilities();
-      const nextKey = speech.remove ? "" : speech.key || old.speech.key;
-      ensure(
-        !nextKey || speech.key || old.speech.endpoint === speech.endpoint,
-        "更换语音地址时请重新输入密钥",
+      const sameEndpoint = old.speech.endpoint === speech.endpoint;
+      const nextKey = resolvePool(
+        old.speech.key,
+        keyPools?.speech,
+        speech.remove ? "" : speech.key || old.speech.key,
+        sameEndpoint || (!keyPools?.speech && !!speech.key),
       );
       ensure(
         !nextKey || (speech.endpoint && speech.model && speech.voice),
@@ -350,7 +391,11 @@ export function registerProviders(app: FastifyInstance) {
       const settings: Facilities = {
         translation,
         title,
-        analysis: analysis?.remove ? "" : analysis?.key || old.analysis,
+        analysis: resolvePool(
+          old.analysis,
+          keyPools?.analysis,
+          analysis?.remove ? "" : analysis?.key || old.analysis,
+        ),
         speech: {
           provider: speech.provider,
           model: speech.model,
@@ -360,8 +405,16 @@ export function registerProviders(app: FastifyInstance) {
           key: nextKey,
         },
         search: {
-          tavily: search.removeTavily ? "" : search.tavily || old.search.tavily,
-          firecrawl: search.removeFirecrawl ? "" : search.firecrawl || old.search.firecrawl,
+          tavily: resolvePool(
+            old.search.tavily,
+            keyPools?.tavily,
+            search.removeTavily ? "" : search.tavily || old.search.tavily,
+          ),
+          firecrawl: resolvePool(
+            old.search.firecrawl,
+            keyPools?.firecrawl,
+            search.removeFirecrawl ? "" : search.firecrawl || old.search.firecrawl,
+          ),
         },
       };
       saveConfig("facilities", settings);

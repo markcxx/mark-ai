@@ -1,6 +1,7 @@
+import { splitKeys } from "../shared/keys";
 import type { CheckStamp, ModelChecks } from "../shared/model-checks";
 import type { Provider } from "../src/data/providers";
-import { isPublicId } from "../shared/model-identity";
+import { isCompactionModel, isPublicId } from "../shared/model-identity";
 import { compileModels, orderedTargets, type ModelIndex, type Route } from "./model-index";
 export type { Route } from "./model-index";
 import { config, revision } from "./db";
@@ -32,6 +33,14 @@ export function publicFacilities(admin: boolean) {
   return {
     revision: revision("facilities"),
     analysis: admin && !!analysis,
+    keyCounts: admin
+      ? {
+          tavily: splitKeys(search.tavily).length,
+          firecrawl: splitKeys(search.firecrawl).length,
+          speech: splitKeys(speech.key).length,
+          analysis: splitKeys(analysis).length,
+        }
+      : undefined,
     translation: publicModelId(translation),
     title: publicModelId(title),
     speech: {
@@ -74,6 +83,7 @@ function safeProvider(p: Provider): Provider {
   const { apiKey, backupKeys, customHeaders, ...publicData } = p;
   return {
     ...publicData,
+    models: p.models.map((m) => (isCompactionModel(m) ? { ...m, published: false } : m)),
     credential: !!apiKey,
     backupKeys: backupKeys?.map((_k, i) => "••••" + (i + 1)),
     customHeaders: customHeaders?.map((h) => ({ key: h.key, value: "••••" })),

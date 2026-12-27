@@ -47,7 +47,7 @@ export function consumeCommands(
     const id = installed.find((t) => t === cmd);
     const skill = custom.find((k) => k.command.toLowerCase() === cmd);
     if (skill) next = { ...next, personal: [...new Set([...(next.personal || []), skill.id])] };
-    else if (id === "web") next = { ...next, web: true, searchMode: "always" };
+    else if (id === "web") next = { ...next, web: true, searchMode: next.searchMode ?? "auto" };
     else if (id) next = { ...next, tools: [...new Set([...next.tools, id])] };
     else break;
     text = text.slice(match[0].length);

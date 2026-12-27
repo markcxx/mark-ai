@@ -22,6 +22,8 @@ async function research(p: Page) {
     height: 800,
   }));
   const events: ChatEvent[] = [
+    { type: "reasoning", text: "检查" },
+    { type: "reasoning", text: "问题的时效性" },
     { type: "sources", sources },
     {
       type: "step",
@@ -36,6 +38,7 @@ async function research(p: Page) {
         duration: 1,
       },
     },
+    { type: "reasoning", text: "核对来源后整理结论" },
     { type: "block", block: { kind: "photos", items: images } },
     { type: "content", text: "请阅读文档 [1](#ref-1) 。" },
     { type: "done", duration: 1 },
@@ -110,4 +113,35 @@ test.describe("触屏查阅来源", () => {
     await expect(p.locator(".inspector")).toHaveCount(0);
     await expect(p.locator(".located-source")).toBeInViewport();
   });
+});
+
+test("工具前后的思考按原顺序呈现，能独立折叠，刷新后仍保留", async ({ page: p }) => {
+  await research(p);
+  const toggle = p.locator(".trace-toggle");
+  async function verify() {
+    await expect(toggle).toBeVisible();
+    if ((await toggle.getAttribute("aria-expanded")) !== "true") await toggle.click();
+    const sequence = p.locator(".trace-body .thought-text, .trace-body .trace-step");
+    await expect(sequence).toHaveText([
+      "检查问题的时效性",
+      /已搜索 2 个来源/,
+      "核对来源后整理结论",
+    ]);
+    await p.locator(".trace-thought button").first().click();
+    await expect(p.locator(".thought-text")).toHaveText(["核对来源后整理结论"]);
+    await expect
+      .poll(() => p.evaluate(() => document.documentElement.scrollWidth - innerWidth))
+      .toBeLessThanOrEqual(1);
+  }
+  await verify();
+  await expect
+    .poll(async () =>
+      JSON.stringify((await (await p.request.get("/api/bootstrap")).json()).docs).includes(
+        "核对来源后整理结论",
+      ),
+    )
+    .toBe(true);
+  await p.setViewportSize({ width: 390, height: 844 });
+  await p.reload();
+  await verify();
 });

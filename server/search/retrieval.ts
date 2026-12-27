@@ -1,3 +1,4 @@
+import { withKeys } from "../key-pool";
 import { serviceFetch } from "../service-fetch";
 /** A timeout belongs to one retrieval operation, not each key in its key pool. */
 export function retrievalSignal(parent: AbortSignal | undefined, timeoutMs: number) {
@@ -18,37 +19,23 @@ export function retrievalSignal(parent: AbortSignal | undefined, timeoutMs: numb
   };
 }
 
-const unavailableKeys = new Map<string, number>();
-
 export async function fetchRetrievalJson(
   endpoint: string,
   keys: string[],
   body: Record<string, unknown>,
   signal: AbortSignal,
 ) {
-  // Do not retry malformed requests or a slow/unhealthy service against every key.
-  // Remember auth/quota failures across pages so each page doesn't pay for them again.
-  const now = Date.now();
-  for (const [key, expiry] of unavailableKeys) if (expiry <= now) unavailableKeys.delete(key);
-  const available = keys.filter((key) => !unavailableKeys.has(`${new URL(endpoint).host}:${key}`));
-  let status = 503;
-  for (const key of available) {
-    signal.throwIfAborted();
-    const response = await serviceFetch(endpoint, {
+  const response = await withKeys("retrieval:" + new URL(endpoint).host, keys, signal, (key) =>
+    serviceFetch(endpoint, {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
       body: JSON.stringify(body),
       signal,
-    });
-    if (response.ok) return response.json();
-    status = response.status;
-    await response.body?.cancel();
-    if (![401, 402, 403, 429, 432, 433].includes(status)) break;
-    unavailableKeys.set(
-      `${new URL(endpoint).host}:${key}`,
-      now + (status === 429 ? 60_000 : 300_000),
-    );
-  }
+    }),
+  );
+  if (response.ok) return response.json();
+  const status = response.status;
+  await response.body?.cancel();
   throw Object.assign(new Error(`联网服务暂时不可用（HTTP ${status}），请稍后重试或更换来源`), {
     status,
   });

@@ -1,0 +1,52 @@
+.credential-pool {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+.credential-pool .pool-disclosure {
+  justify-self: start;
+  color: var(--secondary);
+  font-size: 12px;
+  min-height: 30px;
+}
+.credential-pool .pool-slots {
+  max-height: 192px;
+  overflow-y: auto;
+  padding: 1px;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.credential-pool .pool-slot {
+  background: var(--active);
+  padding: 1px 2px 1px 8px;
+  gap: 5px;
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--secondary);
+  font-variant-numeric: tabular-nums;
+}
+.credential-pool .pool-slot[data-new="true"] {
+  color: var(--text);
+  outline: 1px dashed var(--border);
+}
+.credential-pool .pool-slot .icon-btn {
+  width: 23px;
+  height: 23px;
+}
+.credential-pool .pool-input input {
+  min-width: 0;
+  flex: 1;
+}
+.credential-pool [role="alert"] {
+  color: var(--danger);
+}
+@media (max-width: 767px) {
+  .credential-pool .pool-disclosure,
+  .credential-pool .pool-input input,
+  .credential-pool .icon-btn,
+  .credential-pool .pool-slot .icon-btn {
+    min-height: 40px;
+    min-width: 40px;
+  }
+}

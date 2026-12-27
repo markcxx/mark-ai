@@ -55,12 +55,13 @@ test("助理使用自己的角色指令、模型和个人技能，切回首页�
   const basic = await chat("不需要活动");
   expect(basic.system).not.toContain("根据截止日期倒排。");
   expect(basic.system).not.toContain("只安排两周以内的活动。");
-  expect(basic.model).toBe("openai/测试模型");
+  expect(basic.model).toBe("deepseek/deepseek-v4.1-flash");
   const invite = await chat("@活动搭档 继续");
   expect(invite.model).toBe("openai/备用模型");
   expect(invite.system).toContain("根据截止日期倒排。");
   expect(invite.prompt).toBe("继续");
   await expect(p).toHaveURL(/\/c\//);
   const after = await chat("普通对话");
+  expect(after.model).toBe(basic.model);
   expect(after.system).not.toContain("只安排两周以内的活动。");
 });

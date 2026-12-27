@@ -31,7 +31,7 @@ export const GlobeOff = createLucideIcon("GlobeOff", [
 type Choice<Id extends string> = { id: Id; name: string; description: string; icon: LucideIcon };
 const searchChoices: Choice<"off" | "auto" | "always">[] = [
   { id: "off", name: "关闭联网", icon: GlobeOff, description: "仅根据对话和已有知识回答" },
-  { id: "auto", name: "自动搜索", icon: Sparkle, description: "由模型根据问题决定是否需要搜索" },
+  { id: "auto", name: "自动搜索", icon: Sparkle, description: "仅在需要外部资料或最新信息时检索" },
   { id: "always", name: "始终搜索", icon: Globe, description: "每次提问先检索网页或读取指定链接" },
 ];
 const thinkingChoices: Choice<ThinkMode>[] = [
@@ -78,8 +78,7 @@ export function SearchControl() {
   const timer = useRef<number | undefined>(undefined);
   const transient = useRef(false);
   const model = getModel(modelId);
-  const supportsAuto = model.features.includes("工具");
-  const mode = searchMode === "auto" && supportsAuto ? "auto" : "always";
+  const mode = searchMode ?? "auto";
   const SearchIcon = web ? Globe : GlobeOff;
   useEffect(() => () => window.clearTimeout(timer.current), []);
   if (model.image || tools.includes("draw")) return null;
@@ -120,22 +119,18 @@ export function SearchControl() {
           onClick={(e) => {
             if (hover && e.detail) {
               e.preventDefault();
-              choose(web ? "off" : (searchMode ?? (supportsAuto ? "auto" : "always")));
+              choose(web ? "off" : mode);
             }
           }}
         >
           <SearchIcon size={17} />
-          {web && <span>{mode === "auto" ? "自动搜索" : "联网搜索"}</span>}
+          {web && <span>{mode === "auto" ? "自动搜索" : "始终联网搜索"}</span>}
         </button>
       }
     >
       <div onPointerEnter={enter} onPointerLeave={leave}>
         <div className="menu-label">联网搜索</div>
-        <ChoiceList
-          items={searchChoices.filter((c) => c.id !== "auto" || supportsAuto)}
-          value={web ? mode : "off"}
-          choose={choose}
-        />
+        <ChoiceList items={searchChoices} value={web ? mode : "off"} choose={choose} />
         <button
           className="mode-more"
           onClick={() => {

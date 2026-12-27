@@ -1,3 +1,6 @@
+import { isCompactionModel } from "../../../shared/model-identity";
+import { KeyPool, savedPool, poolValues } from "./KeyPool";
+import { splitKeys } from "../../../shared/keys";
 import { ModelCheckMenu, CheckSummary } from "./ModelChecks";
 import { matchesModel } from "@/lib/model-search";
 import { warn } from "@/lib/api";
@@ -218,8 +221,10 @@ function Connection({ provider: p }: { provider: Provider }) {
   const [apiKey, setApiKey] = useState(p.apiKey ?? "");
   const [showKey, setShowKey] = useState(false);
   const [credential, setCredential] = useState(p.credential);
-  const [backupKeys, setBackupKeys] = useState<string[]>(p.backupKeys ?? []);
-  const [newBackupKey, setNewBackupKey] = useState("");
+  const [pool, setPool] = useState(() => savedPool(p.backupKeys?.length ?? 0));
+  const backupKeys = poolValues(pool).map((value) =>
+    typeof value === "number" ? "••••" + (value + 1) : value,
+  );
   const [showPool, setShowPool] = useState(false);
   const [customHeaders, setCustomHeaders] = useState<CustomHeader[]>(p.customHeaders ?? []);
   const [channelTag, setChannelTag] = useState(p.channelTag ?? "官方直连");
@@ -232,7 +237,8 @@ function Connection({ provider: p }: { provider: Provider }) {
   const [timeout, changeTimeout] = useState(p.timeout ?? "60");
   const [retries, changeRetries] = useState(p.retries ?? "2");
 
-  const hasKey = credential || !!apiKey.trim();
+  const primaryCount = splitKeys(apiKey).length || Number(credential);
+  const hasKey = !!primaryCount || !!backupKeys.length;
   const dirty =
     name.trim() !== p.name ||
     imageEndpoint !== (p.imageEndpoint || "") ||
@@ -285,7 +291,7 @@ function Connection({ provider: p }: { provider: Provider }) {
           endpoint: value.trim(),
           protocol,
           thinkingParameter: protocol === "openai" ? parameter : undefined,
-          credential: hasKey,
+          credential: !!primaryCount,
           apiKey: apiKey.trim(),
           backupKeys: backupKeys.filter((k) => k.trim()),
           customHeaders: cleanHeaders,
@@ -311,7 +317,7 @@ function Connection({ provider: p }: { provider: Provider }) {
       setCredential(hasKey);
       setShowKey(false);
       const next = useProviders.getState().channels.find((v) => v.id === p.id);
-      setBackupKeys(next?.backupKeys ?? []);
+      setPool(savedPool(next?.backupKeys?.length ?? 0));
       setCustomHeaders(next?.customHeaders ?? []);
       toast.success("渠道连接与策略配置已保存");
     }
@@ -324,7 +330,7 @@ function Connection({ provider: p }: { provider: Provider }) {
     edit(p.endpoint);
     setCredential(p.credential);
     setApiKey(p.apiKey ?? "");
-    setBackupKeys(p.backupKeys ?? []);
+    setPool(savedPool(p.backupKeys?.length ?? 0));
     setCustomHeaders(p.customHeaders ?? []);
     setChannelTag(p.channelTag ?? "官方直连");
     setPriority(p.priority ?? 6);
@@ -523,6 +529,13 @@ function Connection({ provider: p }: { provider: Provider }) {
                         : "sk-..."
                   }
                   value={apiKey}
+                  onPaste={(event) => {
+                    const values = splitKeys(event.clipboardData.getData("text"));
+                    if (values.length > 1) {
+                      event.preventDefault();
+                      setApiKey(values.join(","));
+                    }
+                  }}
                   spellCheck={false}
                   autoComplete="off"
                   onChange={(e) => {
@@ -537,7 +550,7 @@ function Connection({ provider: p }: { provider: Provider }) {
                   onClick={() => setShowKey(!showKey)}
                   disabled={!apiKey}
                 />
-                {hasKey && (
+                {!!primaryCount && (
                   <button
                     type="button"
                     onClick={() => {
@@ -557,7 +570,9 @@ function Connection({ provider: p }: { provider: Provider }) {
                     : credential
                       ? "已加密保存，输入新密钥可替换"
                       : p.credential
-                        ? "保存后将清除密钥"
+                        ? backupKeys.length
+                          ? "保存后将使用剩余密钥"
+                          : "保存后将清除密钥"
                         : "仅保存在服务端"}
                 </span>
                 <button
@@ -566,45 +581,16 @@ function Connection({ provider: p }: { provider: Provider }) {
                   onClick={() => setShowPool(!showPool)}
                 >
                   <Layers size={13} />
-                  备用密钥{backupKeys.length ? " · " + backupKeys.length : ""}
+                  密钥轮询 · {primaryCount + backupKeys.length}
                 </button>
               </div>
 
               {showPool && (
                 <div className="key-pool-box stack">
-                  <div className="caption">主密钥触发限流时，可切换到备用密钥。</div>
-                  {backupKeys.map((_k, idx) => (
-                    <div key={idx} className="row key-pool-row">
-                      <code className="flex-one truncate">••••••••••••</code>
-                      <BadgeText tone="success">备用 #{idx + 1}</BadgeText>
-                      <IconButton
-                        size={13}
-                        icon={Trash2}
-                        label="移除备用密钥"
-                        onClick={() => setBackupKeys(backupKeys.filter((_, i) => i !== idx))}
-                      />
-                    </div>
-                  ))}
-                  <div className="row">
-                    <input
-                      className="field flex-one latin"
-                      placeholder="粘贴备用 API Key，例如 sk-backup-..."
-                      value={newBackupKey}
-                      onChange={(e) => setNewBackupKey(e.target.value)}
-                    />
-                    <button
-                      type="button"
-                      className="btn sm"
-                      disabled={!newBackupKey.trim()}
-                      onClick={() => {
-                        setBackupKeys([...backupKeys, newBackupKey.trim()]);
-                        setNewBackupKey("");
-                      }}
-                    >
-                      <Plus size={13} />
-                      添加
-                    </button>
+                  <div className="caption">
+                    每次请求依次使用不同密钥，遇到限流或鉴权失败自动切换。
                   </div>
+                  <KeyPool label="轮询密钥" draft={pool} change={setPool} offset={primaryCount} />
                 </div>
               )}
             </div>
@@ -881,12 +867,12 @@ function HostedModels({ provider: p }: { provider: Provider }) {
     }
     if (
       await updateProvider(
-        { ...p, models: p.models.map((m) => ({ ...m, published: show })) },
+        { ...p, models: p.models.map((m) => ({ ...m, published: show && !isCompactionModel(m) })) },
         show ? "批量发布模型" : "批量下架模型",
         p.models.length + " 个模型",
       )
     ) {
-      toast.success(show ? "已发布当前渠道全部模型" : "已下架当前渠道全部模型");
+      toast.success(show ? "已发布当前渠道可用模型" : "已下架当前渠道全部模型");
     }
   }
 
@@ -954,6 +940,7 @@ function HostedModels({ provider: p }: { provider: Provider }) {
       </div>
 
       {filtered.map((m) => {
+        const compact = isCompactionModel(m);
         return (
           <div className="hosted-model row" key={m.id}>
             <ProviderMark logo={m.logo} color={m.color} size={24} />
@@ -980,7 +967,11 @@ function HostedModels({ provider: p }: { provider: Provider }) {
               </div>
             </div>
             <ModelFeatures items={m.features} context={m.context} />
-            <ModelCheckMenu providerId={p.id} model={m} />
+            {compact ? (
+              <BadgeText tone="neutral">压缩专用</BadgeText>
+            ) : (
+              <ModelCheckMenu providerId={p.id} model={m} />
+            )}
             <IconButton
               label={"编辑 " + m.name}
               icon={PenLine}
@@ -1003,8 +994,8 @@ function HostedModels({ provider: p }: { provider: Provider }) {
             />
             <Toggle
               label={"发布 " + m.name}
-              disabled={!p.enabled}
-              value={m.published && p.enabled}
+              disabled={!p.enabled || compact}
+              value={m.published && p.enabled && !compact}
               onChange={(v) => publish(p, m.id, v)}
             />
           </div>

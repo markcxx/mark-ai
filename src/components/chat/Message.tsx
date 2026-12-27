@@ -222,13 +222,17 @@ function Response({ turn }: { turn: Turn }) {
                   />
                 </div>
               ))}
-              {run && !blocks.length && !reply.summary && !reply.steps.length && (
-                <span className="writing-dots" aria-label="正在输出">
-                  <i />
-                  <i />
-                  <i />
-                </span>
-              )}
+              {run &&
+                !blocks.length &&
+                !reply.summary &&
+                !reply.thoughts?.length &&
+                !reply.steps.length && (
+                  <span className="writing-dots" aria-label="正在输出">
+                    <i />
+                    <i />
+                    <i />
+                  </span>
+                )}
             </div>
             {reply.stopped && (
               <div className="interruption">

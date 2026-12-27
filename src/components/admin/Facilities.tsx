@@ -19,44 +19,10 @@ import { Section, BadgeText } from "@/components/studio/Elements";
 import { getSpeechVoiceLabel, SPEECH_VOICES } from "../../../shared/speech-voices";
 import "./facilities.css";
 
-function SecretField({
-  label,
-  configured,
-  value,
-  change,
-}: {
-  label: string;
-  configured: boolean;
-  value: string | null;
-  change: (value: string | null) => void;
-}) {
-  return (
-    <Row title={label} help={configured && value === null ? "保存后移除此密钥" : undefined}>
-      <div className="row credential-field">
-        <input
-          aria-label={label}
-          className="field latin"
-          type="password"
-          autoComplete="new-password"
-          value={value ?? ""}
-          placeholder={
-            value === null ? "未设置" : configured ? "已配置 · 输入新密钥替换" : "粘贴 API 密钥"
-          }
-          onChange={(e) => change(e.target.value)}
-        />
-        {configured && (
-          <button
-            type="button"
-            className="plain-btn"
-            onClick={() => change(value === null ? "" : null)}
-          >
-            {value === null ? "撤销" : "清除"}
-          </button>
-        )}
-      </div>
-    </Row>
-  );
-}
+import { KeyPool, poolValues, savedPool, type PoolDraft } from "./KeyPool";
+
+type Service = keyof NonNullable<Facilities["keyCounts"]>;
+
 export function FacilitiesPage() {
   const { facilities, bindings } = useProviders();
   const initial = useMemo(() => ({ ...facilities, ...bindings }), [facilities, bindings]);
@@ -64,11 +30,8 @@ export function FacilitiesPage() {
 }
 function ServiceForm({ initial }: { initial: Facilities }) {
   const [form, set] = useState(initial);
-  const [key, setKey] = useState<string | null>(""),
-    [tavily, setTavily] = useState<string | null>(""),
-    [firecrawl, setFirecrawl] = useState<string | null>("");
+  const [pools, setPools] = useState<Partial<Record<Service, PoolDraft>>>({});
   const [pending, busy] = useState(false);
-  const [analysis, setAnalysis] = useState<string | null>("");
   const [syncing, sync] = useState(false);
   async function refresh() {
     sync(true);
@@ -85,21 +48,41 @@ function ServiceForm({ initial }: { initial: Facilities }) {
   const patch = (next: Partial<Facilities["speech"]>) =>
     set({ ...form, speech: { ...speech, ...next } });
   const compatible = speech.provider === "openai";
-  const dirty =
-    analysis !== "" || initial !== form || key !== "" || tavily !== "" || firecrawl !== "";
+  const dirty = initial !== form || Object.keys(pools).length > 0;
+  function pool(id: Service, label: string) {
+    const existing = initial.keyCounts?.[id] ?? 0;
+    const draft = pools[id] ?? savedPool(existing);
+    const count = poolValues(draft).length;
+    const help =
+      count > 1
+        ? count + " 把 · 按请求轮询"
+        : count === 1
+          ? "1 把 · 可添加轮询密钥"
+          : existing
+            ? "保存后移除全部密钥"
+            : "尚未配置";
+    return (
+      <Row title={label} help={help}>
+        <KeyPool
+          label={label}
+          draft={draft}
+          change={(value) => setPools({ ...pools, [id]: value })}
+        />
+      </Row>
+    );
+  }
   async function save() {
     busy(true);
     try {
       const next = await api<Catalog>("admin/services", "PUT", {
-        ...form,
-        analysis: { key: analysis || undefined, remove: analysis === null },
-        speech: { ...speech, key: key || undefined, remove: key === null },
-        search: {
-          tavily: tavily || undefined,
-          firecrawl: firecrawl || undefined,
-          removeTavily: tavily === null,
-          removeFirecrawl: firecrawl === null,
-        },
+        revision: initial.revision,
+        title: form.title,
+        translation: form.translation,
+        speech,
+        search: {},
+        keyPools: Object.fromEntries(
+          Object.entries(pools).map(([id, draft]) => [id, poolValues(draft)]),
+        ),
       });
       hydrateCatalog(next);
       toast.success("系统服务已更新");
@@ -183,7 +166,7 @@ function ServiceForm({ initial }: { initial: Facilities }) {
             onChange={(e) => patch({ endpoint: e.target.value })}
           />
         </Row>
-        <SecretField label="语音密钥" configured={speech.configured} value={key} change={setKey} />
+        {pool("speech", "语音密钥")}
         <Row title="模型 ID">
           <input
             className="field latin"
@@ -234,18 +217,8 @@ function ServiceForm({ initial }: { initial: Facilities }) {
         icon={Globe}
         description="Tavily 用于检索网页和图片，Firecrawl 用于读取指定网页的正文。"
       >
-        <SecretField
-          label="Tavily"
-          configured={form.search.tavily}
-          value={tavily}
-          change={setTavily}
-        />
-        <SecretField
-          label="Firecrawl"
-          configured={form.search.firecrawl}
-          value={firecrawl}
-          change={setFirecrawl}
-        />
+        {pool("tavily", "Tavily")}
+        {pool("firecrawl", "Firecrawl")}
       </Section>
       <Section
         title="模型评测"
@@ -266,25 +239,17 @@ function ServiceForm({ initial }: { initial: Facilities }) {
           )
         }
       >
-        <SecretField
-          label="Artificial Analysis"
-          configured={!!form.analysis}
-          value={analysis}
-          change={setAnalysis}
-        />
+        {pool("analysis", "Artificial Analysis")}
       </Section>
       <footer className="row">
-        <span className="caption">密钥在服务端加密保存</span>
+        <span className="caption">多把密钥按请求轮询，鉴权失败或限流时自动换用下一把</span>
         <button
           className="btn"
           type="button"
           disabled={!dirty || pending}
           onClick={() => {
             set(initial);
-            setAnalysis("");
-            setKey("");
-            setTavily("");
-            setFirecrawl("");
+            setPools({});
           }}
         >
           撤销更改

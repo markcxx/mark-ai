@@ -1,5 +1,5 @@
 import { useAssistants } from "@/stores/assistants";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import {
   BookOpenText,
   Atom,
@@ -22,7 +22,7 @@ import type { Progress, Reply, Step } from "@/lib/types";
 import { ui } from "@/stores/ui";
 import { useSettings } from "@/stores/settings";
 import { SourceStack } from "@/components/ui/Identity";
-import { visibleSteps } from "@/lib/progress";
+import { thoughtParts, visibleSteps } from "@/lib/progress";
 
 export function stepIcon(kind: Step["kind"]) {
   switch (kind) {
@@ -35,6 +35,22 @@ export function stepIcon(kind: Step["kind"]) {
     default:
       return getTool(kind).icon;
   }
+}
+
+function ThoughtRow({ text, index, live }: { text: string; index: number; live: boolean }) {
+  const [open, toggle] = useState(true);
+  return (
+    <div className="trace-thought">
+      <button className="row" aria-expanded={open} onClick={() => toggle(!open)}>
+        <Atom size={15} className="trace-atom" />
+        <span className={live ? "shimmer" : undefined}>
+          {live ? "正在思考" : index === 0 ? "思考" : "继续思考"}
+        </span>
+        <ChevronDown size={13} className="disclose" />
+      </button>
+      {open && <div className="thought-text">{text}</div>}
+    </div>
+  );
 }
 
 function TraceRow({
@@ -141,8 +157,10 @@ export function Trace({
   const trace = useSettings((s) => s.trace);
   const showDuration = useSettings((s) => s.showToolDuration);
   const display = useSettings((s) => s.thinkingDisplay);
+  const thoughts = thoughtParts(reply);
+  const byStep = new Map(thoughts.map((part) => [part.afterStep, part]));
   const showThinking =
-    !!reply.summary &&
+    !!thoughts.length &&
     (display === "always" ||
       (display === "expand" && thinking && playing) ||
       (display === "collapse" && playing));
@@ -154,7 +172,7 @@ export function Trace({
   const searched =
     steps.some((s) => s.kind === "search" || s.kind === "read") && reply.sources.length > 0;
   const paused = !!progress && !playing;
-  if (!reply.steps.length && !reply.summary) return null;
+  if (!reply.steps.length && !thoughts.length) return null;
   const ready = steps[0] ?? active;
   const Icon = paused
     ? Pause
@@ -232,15 +250,22 @@ export function Trace({
             transition={{ duration: reduced ? 0 : 0.2, ease: [0.2, 0.72, 0.26, 1] }}
           >
             <div className="trace-body">
-              {reply.summary && (
-                <div className="thinking-note">
-                  <Atom size={16} className="trace-atom" />
-                  <span>{reply.summary}</span>
-                </div>
-              )}
-              {steps.map((step, i) => (
-                <TraceRow key={i} step={step} reply={reply} />
-              ))}
+              {Array.from({ length: steps.length + 1 }, (_, i) => {
+                const thought = byStep.get(i);
+                const step = steps[i];
+                return (
+                  <Fragment key={i}>
+                    {thought && (
+                      <ThoughtRow
+                        text={thought.text}
+                        index={i}
+                        live={playing && thinking && i === steps.length}
+                      />
+                    )}
+                    {step && <TraceRow step={step} reply={reply} />}
+                  </Fragment>
+                );
+              })}
               {active && (
                 <TraceRow key={steps.length} step={active} reply={reply} active paused={!playing} />
               )}

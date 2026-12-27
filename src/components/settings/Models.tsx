@@ -346,7 +346,7 @@ export function ModelSettings() {
           <Section title="智能路由策略" icon={Route} tone="violet">
             <Row
               title="Auto 模型路由偏好"
-              help="均衡优先用默认模型。速度优先匹配 Flash、Mini 等轻量型号，质量优先匹配推理和旗舰型号。"
+              help="均衡模式按任务选择模型，简短问答用轻量型号，编程优先代码能力，复杂推理用旗舰型号。也可以优先速度或质量。"
             >
               <Segments
                 label="Auto 模型路由偏好"

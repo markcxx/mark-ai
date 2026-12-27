@@ -46,7 +46,7 @@ test("我的实测只使用自己的完整对话，切回选中模型不丢草�
   await click(p, "更多导航");
   await menu(p, "模型排名");
   await click(p, "我的实测");
-  await expect(p.locator(".personal-measure")).toContainText("测试模型");
+  await expect(p.locator(".personal-measure")).toContainText("DeepSeek V4.1 Flash");
   await click(p, "使用");
   await expect(p).toHaveURL(/\/c\//);
   await expect(p.getByLabel("消息输入框")).toHaveValue("切回聊天");

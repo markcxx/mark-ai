@@ -113,6 +113,9 @@ export interface Reply {
   steps: Step[];
   blocks: Block[];
   sources: Source[];
+  /** Model-provided summaries are anchored to the number of preceding tool calls. */
+  thoughts?: { afterStep: number; text: string }[];
+  /** Older conversations stored a single summary. */
   summary?: string;
   duration: number;
   translation?: string;

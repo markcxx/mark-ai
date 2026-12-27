@@ -417,6 +417,32 @@
   margin: 3px 0 12px 8px;
   line-height: 1.7;
 }
+.trace-thought {
+  margin-bottom: 5px;
+}
+.trace-thought button {
+  gap: 10px;
+  padding: 4px 8px;
+  min-height: 32px;
+  border-radius: 7px;
+  font-weight: 500;
+}
+.trace-thought button:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+.thought-text {
+  padding: 0 8px 6px 33px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.72;
+  color: var(--secondary);
+}
+@media (pointer: coarse), (max-width: 767px) {
+  .trace-thought button {
+    min-height: 42px;
+  }
+}
 .thinking-note svg {
   margin-top: 4px;
 }

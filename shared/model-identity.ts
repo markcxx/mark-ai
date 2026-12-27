@@ -68,6 +68,18 @@ export type Brand = { id: ManufacturerId; name: string; logo: string; color?: st
 export type ModelGroup = Brand & { models: Model[] };
 type Input = Pick<HostedModel, "remoteId" | "name" | "logo" | "image" | "manufacturer">;
 
+// Some gateways list the /responses/compact routing alias alongside chat models.
+// Inspect the upstream identifier as well as the editable display name.
+export function isCompactionModel(model: { remoteId?: string; name: string; id: string }) {
+  return [model.remoteId, model.name, model.id.split("/").at(-1)].some(
+    (s) =>
+      s &&
+      /(?:^|[-_\s/])openai[-_]compact(?:$|[-_\s/])|^gpt[-_ ].*[-_ ]compact(?:ion)?(?:\b|_)|压缩专用/i.test(
+        s,
+      ),
+  );
+}
+
 export function manufacturerOf(m: Input): Brand {
   const leaf = m.remoteId.split("/").at(-1)!.trim();
   const brand =

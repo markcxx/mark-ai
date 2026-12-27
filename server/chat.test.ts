@@ -99,6 +99,19 @@ describe("对话与技能", () => {
     expect(web).not.toHaveBeenCalled();
     expect(events.at(-1)?.type).toBe("done");
   });
+  it("开启自动联网后，直接回答平台身份，仅为时效问题调用搜索并分两轮思考", async () => {
+    web.mockClear();
+    const local = await run({ prompt: "MarkAI 是什么平台？", tools: ["web"] });
+    expect(local).toContainEqual({ type: "content", text: "MarkAI 是多模型 AI 对话工作台。" });
+    expect(web).not.toHaveBeenCalled();
+    const events = await run({ prompt: "最新天气预报", tools: ["web"], searchMode: "auto" });
+    expect(web).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ query: "当地天气预报" }));
+    expect(
+      events.flatMap((e) =>
+        e.type === "reasoning" ? [e.text] : e.type === "step" && e.done ? [e.step.kind] : [],
+      ),
+    ).toEqual(["判断是否需要实时数据", "search", "核对预报日期"]);
+  });
   it("等待授权，拒绝后不执行，允许后显示真实结果", async () => {
     for (const allow of [false, true]) {
       const approval = vi.fn(async () => allow);
@@ -117,6 +130,7 @@ describe("对话与技能", () => {
     const events = await run({
       prompt: "引用内容\n> 私人笔记\n\n资料链接",
       searchQuery: "资料链接",
+      searchMode: "always",
       tools: ["web"],
     });
     expect(web).toHaveBeenCalledWith(expect.objectContaining({ query: "资料链接" }));
@@ -451,4 +465,61 @@ describe("草稿按对话保存", () => {
     expect((await save([{ slot: "new", before: first, after: null }])).statusCode).toBe(200);
     expect((await app.inject({ url, headers })).json().data.drafts).toEqual({});
   });
+});
+
+it("系统服务密钥池只向管理端返回数量，旧版逗号配置可逐个保留，换地址不可复用", async () => {
+  const { facilities, publicFacilities } = await import("./catalog");
+  const { saveConfig } = await import("./db");
+  const initial = facilities();
+  const speech = {
+    provider: "openai",
+    model: "tts",
+    voice: "alloy",
+    language: "Auto",
+    endpoint: "https://speech.example.org/v1/audio/speech",
+  };
+  const put = (revision: number, updates: object) =>
+    app.inject({
+      url: "/api/admin/services",
+      method: "PUT",
+      headers,
+      payload: { revision, title: "", translation: "", search: {}, speech, ...updates },
+    });
+  try {
+    const first = await put(publicFacilities(true).revision, {
+      search: { tavily: "fixture-secret-a,fixture-secret-b" },
+      keyPools: {
+        speech: ["fixture-secret-a", "fixture-secret-b"],
+        firecrawl: ["fixture-secret-c", "fixture-secret-d"],
+        analysis: ["fixture-secret-e"],
+      },
+    });
+    expect(first.statusCode).toBe(200);
+    expect(first.body).not.toContain("fixture-secret");
+    const { keyCounts, revision } = first.json().facilities;
+    expect(keyCounts).toEqual({ speech: 2, tavily: 2, firecrawl: 2, analysis: 1 });
+    expect((await app.inject({ url: "/api/bootstrap", headers })).body).not.toMatch(
+      /keyCounts|fixture-secret/,
+    );
+    const move = { speech: { ...speech, endpoint: "https://another.example.org/v1/audio/speech" } };
+    expect((await put(revision, move)).statusCode).toBe(400);
+    expect((await put(revision, { ...move, keyPools: { speech: [0, "new"] } })).statusCode).toBe(
+      400,
+    );
+    expect((await put(revision, { keyPools: { tavily: [2] } })).statusCode).toBe(409);
+    const next = await put(revision, {
+      ...move,
+      keyPools: { speech: ["fixture-secret-f"], tavily: [1, "fixture-secret-d", 1], firecrawl: [] },
+    });
+    expect(next.statusCode).toBe(200);
+    expect(next.body).not.toContain("fixture-secret");
+    expect(facilities().search).toEqual({
+      tavily: "fixture-secret-b,fixture-secret-d",
+      firecrawl: "",
+    });
+    expect(facilities().analysis).toBe("fixture-secret-e");
+    expect((await put(revision, { keyPools: { analysis: [] } })).statusCode).toBe(409);
+  } finally {
+    await saveConfig("facilities", initial);
+  }
 });

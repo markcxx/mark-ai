@@ -124,9 +124,9 @@
   color: var(--text);
 }
 .studio-directory .directory-item[aria-current] {
-  background: color-mix(in srgb, var(--blue) 9%, transparent);
-  font-weight: 560;
-  color: var(--blue);
+  background: var(--active);
+  font-weight: 500;
+  color: var(--text);
 }
 .studio-foot {
   padding: 7px 0 1px;

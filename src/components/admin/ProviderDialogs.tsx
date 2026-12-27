@@ -1,3 +1,4 @@
+import { splitKeys } from "../../../shared/keys";
 import { manufacturers, modelIdentity, type ManufacturerId } from "../../../shared/model-identity";
 import { errorText } from "@/lib/api";
 import { validEndpoint } from "../../../shared/endpoint";
@@ -243,6 +244,13 @@ export function NewProvider({ close }: { close: () => void }) {
                 className="flex-one latin"
                 placeholder="粘贴 API 密钥，留空可稍后配置"
                 value={apiKey}
+                onPaste={(event) => {
+                  const values = splitKeys(event.clipboardData.getData("text"));
+                  if (values.length > 1) {
+                    event.preventDefault();
+                    setApiKey(values.join(","));
+                  }
+                }}
                 spellCheck={false}
                 autoComplete="off"
                 onChange={(e) => {

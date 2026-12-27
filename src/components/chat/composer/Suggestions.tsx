@@ -76,7 +76,7 @@ export function suggestionsFor(text: string, caret: number): Choice[] | null {
               apply(() =>
                 setOptions(
                   t.id === "web"
-                    ? { web: true, searchMode: "always" }
+                    ? { web: true, searchMode: options.searchMode ?? "auto" }
                     : { tools: [...new Set([...options.tools, t.id])] },
                 ),
               ),

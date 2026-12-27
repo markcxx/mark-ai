@@ -311,12 +311,16 @@ export function ModelSelector({ minimal = false }: { minimal?: boolean }) {
       open={open}
       onOpenChange={setOpen}
       className="model-pop"
-      hint={automatic ? "自动选模 · 默认 " + model.name : "切换模型与思考模式 · " + model.name}
+      hint={
+        automatic ? "自动选模 · 按提问内容和所需能力选择" : "切换模型与思考模式 · " + model.name
+      }
       trigger={
         <button
           className="plain-btn model-selector"
           aria-label={
-            "选择模型，" + (automatic ? "Auto，默认 " : "") + model.name + (mode ? "，" + mode : "")
+            "选择模型，" +
+            (automatic ? "Auto，按提问自动选择" : model.name) +
+            (mode ? "，" + mode : "")
           }
         >
           {automatic ? (

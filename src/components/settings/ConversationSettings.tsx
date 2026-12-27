@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { Check, Eye, Keyboard, MessageSquareText, RotateCcw, Sparkles, Zap } from "lucide-react";
 import { setPrefs, useSettings } from "@/stores/settings";
 import { openSettings } from "@/stores/studio";
-import { getModel } from "@/data/catalog";
 import { Jump, Section, Slider } from "@/components/studio/Elements";
 import { IconButton, Picker, Segments } from "@/components/ui/Controls";
 import { Row, SwitchRow } from "./Rows";
@@ -57,8 +56,6 @@ function MotionSample() {
 
 export function ConversationSettings() {
   const s = useSettings();
-  const model = getModel(s.defaultModel);
-  const search = model.features.includes("工具");
   function toggleQuickAction(id: string) {
     const next = s.quickActions.includes(id)
       ? s.quickActions.filter((item) => item !== id)
@@ -120,7 +117,7 @@ export function ConversationSettings() {
         <SwitchRow
           title="新对话默认联网"
           help={
-            search && s.defaultSearchMode === "auto"
+            s.defaultSearchMode === "auto"
               ? "模型按需检索，可在联网搜索设置中调整"
               : "开启后先检索网页，再交给模型回答"
           }

@@ -1,6 +1,8 @@
 import { useMemo, useState } from "react";
 import { ChevronRight, Settings } from "lucide-react";
 import { ModalFrame, Picker, Popover, Toggle } from "@/components/ui/Controls";
+import { chooseAutoModel, lastModel } from "@/lib/autoRoute";
+import { useAvailableModels } from "@/stores/registry";
 import { getModel } from "@/data/catalog";
 import {
   selectedSkills,
@@ -27,7 +29,8 @@ function useContext() {
   const agents = useAssistants((s) => s.items);
   const mention = mentionedAssistant(draft.text, agents);
   const agent = mention ?? agents.find((a) => a.id === current);
-  const model = getModel(mention?.model ?? options.modelId);
+  const models = useAvailableModels();
+  const preferred = getModel(mention?.model ?? options.modelId);
   const s = useSettings(),
     g = useGeneration();
   const skills = useSkills((s) => s.items);
@@ -44,6 +47,15 @@ function useContext() {
       tokens: messages.reduce((n, m) => n + estimateTokens(m.text), 0),
     };
   }, [thread?.turns, files, limitTurns, history]);
+  const auto = options.autoModel && !mention?.model && !preferred.image;
+  const model =
+    (auto &&
+      chooseAutoModel(preferred, models, draft, options, s.auxiliary.vision, g, {
+        active: selectedSkills(options, mention, s.installed),
+        historyTokens: previous.tokens,
+        previous: lastModel(thread?.turns),
+      })) ||
+    preferred;
   const guidance = useMemo(() => {
     const personal = [...(options.personal ?? []), ...(mention?.personal ?? [])];
     const tools = [...selectedSkills(options, mention, s.installed)];
@@ -75,7 +87,7 @@ function useContext() {
     capacity,
     percent,
     warning,
-    auto: options.autoModel && !mention?.model,
+    auto,
   };
 }
 
@@ -138,8 +150,8 @@ function ContextDetails({
         ))}
       </div>
       <p className="caption">
-        {auto ? "Auto 暂按 " : "按 "}
-        {model.name} 压缩前的文本估算，未计入附件和工具结果。
+        {auto ? "Auto 预计使用 " : "当前模型为 "}
+        {model.name}。用量按压缩前的文本估算，未计入附件和工具结果。
       </p>
       {g.autoCompress && previous.count > 1 && percent >= g.compressAt ? (
         <p className="caption">预计发送时会将较早的对话整理成摘要，原文仍会保留。</p>

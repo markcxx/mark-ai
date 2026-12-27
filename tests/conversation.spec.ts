@@ -149,7 +149,7 @@ test("通过 @ 指定本次助理，保留原话题所属助理", async ({ page:
 });
 for (const [choice, model] of [
   ["system", "备用模型"],
-  ["follow", "测试模型"],
+  ["follow", "DeepSeek V4.1 Flash"],
   ["openai/备用模型", "备用模型"],
 ]) {
   test("翻译、折叠和刷新 " + choice, async ({ page: p }) => {

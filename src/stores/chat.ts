@@ -19,7 +19,7 @@ import { getExample, getModel } from "@/data/catalog";
 import { useMemories } from "./memories";
 import { useGeneration } from "./generation";
 
-import { interruptedReply, replyText } from "@/lib/progress";
+import { appendThought, interruptedReply, replyText } from "@/lib/progress";
 import type {
   ChatOptions,
   Draft,
@@ -505,7 +505,7 @@ function play(thread: Thread, turn: Turn, reply: Reply, continuing = false, roll
       accumulated.firstTokenMs = Date.now() - requestAt;
     switch (event.type) {
       case "reasoning":
-        accumulated = { ...accumulated, summary: (accumulated.summary || "") + event.text };
+        accumulated = appendThought(accumulated, event.text);
         progress = { ...progress, stage: "thinking", units: progress.units + event.text.length };
         break;
       case "content": {
@@ -662,7 +662,13 @@ export function send(draft = currentDraft(get()), options = currentOptions(get()
   };
   let reply: Reply;
   try {
-    reply = createReply({ ...draft, text: prompt }, options, state.assistant);
+    reply = createReply(
+      { ...draft, text: prompt },
+      options,
+      state.assistant,
+      undefined,
+      thread.turns,
+    );
   } catch (e) {
     warn(e);
     return;
@@ -768,6 +774,7 @@ export function regenerate(turnId: string, modelId?: string, edit?: string) {
       thread.options,
       get().assistant,
       modelId,
+      thread.turns.slice(0, thread.turns.indexOf(turn)),
     );
   } catch (e) {
     warn(e);

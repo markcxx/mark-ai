@@ -1,4 +1,19 @@
 import type { Reply, Progress } from "./types";
+export function thoughtParts(reply: Reply) {
+  return reply.thoughts ?? (reply.summary ? [{ afterStep: 0, text: reply.summary }] : []);
+}
+
+export function appendThought(reply: Reply, text: string): Reply {
+  if (!text) return reply;
+  const thoughts = [...thoughtParts(reply)];
+  const last = thoughts.at(-1);
+  const afterStep = reply.steps.length;
+  if (last?.afterStep === afterStep)
+    thoughts[thoughts.length - 1] = { afterStep, text: last.text + text };
+  else thoughts.push({ afterStep, text });
+  return { ...reply, summary: undefined, thoughts };
+}
+
 export function visibleSteps(reply: Reply, progress?: Progress) {
   return progress ? reply.steps.slice(0, progress.doneSteps) : reply.steps;
 }
