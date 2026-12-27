@@ -8,7 +8,6 @@ import {
   ChevronDown,
   Cpu,
   RotateCcw,
-  Route,
   SlidersHorizontal,
   Star,
   Wrench,
@@ -18,7 +17,7 @@ import { ModelIcon } from "@/components/ui/Identity";
 import { IconButton, Picker, Segments, Toggle } from "@/components/ui/Controls";
 import { Jump, PageActions, Section, Slider, TextTabs } from "@/components/studio/Elements";
 import { FilterInput } from "@/components/studio/SplitView";
-import { useAvailableModels } from "@/stores/providers";
+import { useAvailableModels, useProviders } from "@/stores/providers";
 import { setGeneration, sampling, useGeneration } from "@/stores/generation";
 import { setPrefs, useSettings, favorite } from "@/stores/settings";
 import { leaveStudio, openSettings } from "@/stores/studio";
@@ -244,7 +243,8 @@ export function ModelSettings() {
   const gen = useGeneration();
   const models = useAvailableModels();
   const enabled = tools.filter((t) => t.id !== "web" && s.installed.includes(t.id));
-  const model = getModel(s.defaultModel);
+  const autoId = useProviders((state) => state.facilities.autoModel);
+  const model = getModel(s.startWithAuto ? autoId || "other/unavailable" : s.defaultModel);
   const target = useStudio((st) => st.route?.target);
   const [tab, toggle] = useState(
     target === "可用模型"
@@ -299,12 +299,29 @@ export function ModelSettings() {
               </Jump>
             }
           >
-            <Row title="默认模型" help="新建对话时使用，不影响现有对话">
+            <Row title="默认模型" help="新对话默认使用 Auto 指定的站点模型，也可以固定为其他型号。">
               <ModelChoice
                 label="默认模型"
                 filter={(m) => !m.image}
-                value={s.defaultModel}
-                change={(defaultModel) => setPrefs({ defaultModel })}
+                recommend={
+                  autoId
+                    ? [
+                        {
+                          key: "auto",
+                          title: "Auto · " + getModel(autoId).name,
+                          model: getModel(autoId),
+                        },
+                      ]
+                    : []
+                }
+                value={s.startWithAuto ? "auto" : s.defaultModel}
+                change={(id) =>
+                  setPrefs(
+                    id === "auto"
+                      ? { startWithAuto: true }
+                      : { startWithAuto: false, defaultModel: id },
+                  )
+                }
               />
             </Row>
             <div className="selected-model-info row">
@@ -343,42 +360,6 @@ export function ModelSettings() {
             </Row>
           </Section>
 
-          <Section title="智能路由策略" icon={Route} tone="violet">
-            <SwitchRow
-              title="轻量模型判断意图"
-              help="在发送时为 Auto 选模和自动搜索判断一次。轻量模型会收到本轮提问片段，短问题还会附上上一问片段。不含附件正文、引用和助手回复。关闭后使用本地规则。"
-              value={gen.intentRouting}
-              change={(intentRouting) => setGeneration({ intentRouting })}
-            />
-            <Row
-              title="Auto 模型路由偏好"
-              help="日常问答优先轻量模型，编程优先代码能力，复杂推理可选旗舰模型。开启深度思考后，优先在同档模型中选择支持推理的型号。"
-            >
-              <Segments
-                label="Auto 模型路由偏好"
-                value={gen.autoRouteMode}
-                items={[
-                  ["quality", "质量优先"],
-                  ["balanced", "均衡"],
-                  ["speed", "速度优先"],
-                ]}
-                onChange={(autoRouteMode) => setGeneration({ autoRouteMode })}
-              />
-            </Row>
-            <SwitchRow
-              title="包含图片时自动切换视觉模型"
-              help="可在服务模型中指定优先使用的视觉模型。"
-              value={gen.autoVisionRoute}
-              change={(autoVisionRoute) => setGeneration({ autoVisionRoute })}
-            />
-            <SwitchRow
-              title="超长文档自动切换大上下文模型"
-              help="输入估算超出所选模型容量时，优先选择上下文更大的模型。"
-              value={gen.autoLongCtxRoute}
-              change={(autoLongCtxRoute) => setGeneration({ autoLongCtxRoute })}
-            />
-          </Section>
-
           <Section
             title="默认技能"
             tone="emerald"
@@ -390,6 +371,12 @@ export function ModelSettings() {
               help="新建对话时允许搜索网页"
               value={s.defaultSearch}
               change={(defaultSearch) => setPrefs({ defaultSearch })}
+            />
+            <SwitchRow
+              title="联网判断"
+              help="仅在自动搜索时，用轻量模型判断是否需要联网。会发送本轮提问片段，短问题还会附上一问片段。关闭后使用本地规则。"
+              value={gen.intentRouting}
+              change={(intentRouting) => setGeneration({ intentRouting })}
             />
             {enabled.map((t) => (
               <div key={t.id} className="row settings-tool">

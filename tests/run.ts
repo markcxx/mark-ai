@@ -68,7 +68,12 @@ await saveConfig("evaluations", {
     },
   })),
 });
-await saveConfig("facilities", { ...defaults, translation: "local/other", title: "local/test" });
+await saveConfig("facilities", {
+  ...defaults,
+  autoModel: "deepseek/deepseek-v4.1-flash",
+  translation: "local/other",
+  title: "local/test",
+});
 const args = process.argv.slice(2);
 const built = args[0] === "--built";
 let server: { close: () => Promise<void> } | undefined;

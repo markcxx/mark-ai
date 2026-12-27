@@ -55,6 +55,7 @@ export function accessibleModel(id?: string) {
 }
 export function useModelFallback() {
   const available = useAvailableModels();
-  const fallback = useSettings((s) => s.defaultModel);
+  const siteModel = useProviders((s) => s.facilities.autoModel);
+  const fallback = useSettings((s) => (s.startWithAuto && siteModel) || s.defaultModel);
   return (id?: string) => (id && available.some((m) => m.id === id) ? id : fallback);
 }

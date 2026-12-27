@@ -1,7 +1,7 @@
 import { initialTitle, suggestTitle } from "@/lib/thread-title";
 import { firstPreview } from "@/lib/visualization/snippets";
 import { stopSpeech, narrate } from "@/lib/speech";
-import { accessibleModel } from "./registry";
+import { accessibleModel, useProviders } from "./registry";
 import { useSkills } from "./skills";
 import { useAssistants } from "./assistants";
 import { type DiscardedThread, type ThreadLabel } from "@/data/organization";
@@ -51,8 +51,10 @@ interface ChatState {
 export function defaults() {
   const settings = useSettings.getState();
   const options: ChatOptions = {
-    modelId: settings.defaultModel,
-    autoModel: true,
+    modelId:
+      (settings.startWithAuto && useProviders.getState().facilities.autoModel) ||
+      settings.defaultModel,
+    autoModel: settings.startWithAuto,
     web: settings.defaultSearch && settings.installed.includes("web"),
     searchMode: settings.defaultSearchMode,
     thinking: settings.newThinking,
@@ -169,8 +171,10 @@ export function beginTopic(id: string, focus = true) {
   const a = useAssistants.getState().items.find((agent) => agent.id === id);
   const options = defaults();
   if (a) {
-    options.modelId = accessibleModel(a.model);
-    options.autoModel = !a.model;
+    if (a.model) {
+      options.modelId = accessibleModel(a.model);
+      options.autoModel = false;
+    }
     options.tools = (a.tools ?? options.tools).filter((k) =>
       useSettings.getState().installed.includes(k),
     );
@@ -213,7 +217,12 @@ export function restoreThread(id: string) {
   if (!entry) return;
   const thread = {
     ...entry.thread,
-    options: { ...entry.thread.options, modelId: accessibleModel(entry.thread.options.modelId) },
+    options: {
+      ...entry.thread.options,
+      modelId:
+        (entry.thread.options.autoModel && useProviders.getState().facilities.autoModel) ||
+        accessibleModel(entry.thread.options.modelId),
+    },
   };
   set((s) => ({ threads: [thread, ...s.threads], trash: s.trash.filter((t) => t !== entry) }));
   toast.success("已还原对话");

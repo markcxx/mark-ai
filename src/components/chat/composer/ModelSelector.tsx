@@ -7,7 +7,6 @@ import {
   Info,
   LayoutGrid,
   Search,
-  Sparkles,
   Settings2,
   Star,
   X,
@@ -296,11 +295,13 @@ function ModelList({ current, choose }: SelectProps) {
   );
 }
 
-export function ModelSelector({ minimal = false }: { minimal?: boolean }) {
+export function ModelSelector() {
   const [open, setOpen] = useState(false);
   const { modelId, thinking, autoModel } = useChat(currentOptions);
   const automatic = !!autoModel;
-  const model = getModel(modelId);
+  const autoId = useProviders((s) => s.facilities.autoModel);
+  const autoName = autoId ? getModel(autoId).name : "暂不可用";
+  const model = getModel(automatic ? autoId || "" : modelId);
   const mode = model.features.includes("推理") ? modes.find((m) => m[0] === thinking)?.[1] : null;
   const name = model.name.replace(/^Claude |^DeepSeek /, "");
   return (
@@ -311,31 +312,25 @@ export function ModelSelector({ minimal = false }: { minimal?: boolean }) {
       open={open}
       onOpenChange={setOpen}
       className="model-pop"
-      hint={
-        automatic ? "自动选模 · 按提问内容和所需能力选择" : "切换模型与思考模式 · " + model.name
-      }
+      hint={automatic ? "Auto · " + autoName : "切换模型与思考模式 · " + model.name}
       trigger={
         <button
           className="plain-btn model-selector"
           aria-label={
             "选择模型，" +
-            (automatic ? "Auto，按提问自动选择" : model.name) +
-            (mode ? "，" + mode : "")
+            (automatic ? "Auto，" + autoName : model.name) +
+            (mode ? "，思考模式" + mode : "")
           }
         >
+          <span className="model-mini">
+            <ModelIcon id={model.id} size={17} />
+          </span>
           {automatic ? (
-            <>
-              {!minimal && <Sparkles className="auto-sparkles" size={15} />}
-              <span className="model-auto">Auto</span>
-            </>
+            <span className="model-auto">Auto</span>
           ) : (
             <>
-              <span className="model-mini">
-                <ModelIcon id={modelId} size={18} />
-              </span>
               <span className="truncate latin full-name">{model.name}</span>
               <span className="truncate latin short-name">{name}</span>
-              {mode && thinking === "auto" && <span className="effort-name">{mode}</span>}
             </>
           )}
           <ChevronDown size={13} />
@@ -344,17 +339,20 @@ export function ModelSelector({ minimal = false }: { minimal?: boolean }) {
     >
       <button
         className="auto-option menu-item"
+        aria-pressed={automatic}
+        disabled={!autoId}
         onClick={() => {
           setOptions({
             autoModel: true,
-            modelId: useSettings.getState().defaultModel,
+            modelId: autoId,
           });
           setOpen(false);
           ui.focus();
         }}
       >
-        <Sparkles size={16} className="auto-sparkles" />
-        <span className="flex-one">Auto · 自动选择合适的模型</span>
+        <ModelIcon id={autoId || ""} size={18} />
+        <span>Auto</span>
+        <span className="flex-one truncate caption">{autoName}</span>
         {automatic && <Check size={14} />}
       </button>
       <ModelList

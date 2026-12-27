@@ -56,7 +56,10 @@ function Pending() {
       <Clock3 size={15} />
       <span className="caption">
         等待发送
-        <span className="desktop-only queue-model"> · {getModel(queued.options.modelId).name}</span>
+        <span className="desktop-only queue-model">
+          {" "}
+          · {queued.options.autoModel ? "Auto" : getModel(queued.options.modelId).name}
+        </span>
       </span>
       <span className="flex-one truncate">{queued.text || queued.files[0]?.name}</span>
       <button className="plain-btn" onClick={restoreQueue}>
@@ -525,7 +528,7 @@ export function Composer({
             </button>
           </Hint>
         ) : (
-          <ModelSelector minimal={welcome || agentHome} />
+          <ModelSelector />
         )}
         {voice && <VoiceInput />}
         {(!playing || ready) && (

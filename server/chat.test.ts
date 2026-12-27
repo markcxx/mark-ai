@@ -467,11 +467,11 @@ describe("草稿按对话保存", () => {
   });
 });
 
-it("后台切换意图判断服务后立即生效，不向用户暴露后台绑定", async () => {
+it("后台指定 Auto 型号立即生效，联网判断不能覆盖回答模型", async () => {
   const { facilities, publicFacilities } = await import("./catalog");
   const { saveConfig } = await import("./db");
   const initial = facilities();
-  const save = (router?: string) =>
+  const save = (router?: string, autoModel?: string) =>
     app.inject({
       url: "/api/admin/services",
       method: "PUT",
@@ -479,6 +479,7 @@ it("后台切换意图判断服务后立即生效，不向用户暴露后台绑�
       payload: {
         revision: publicFacilities(true).revision,
         router,
+        autoModel,
         title: "",
         translation: "",
         speech: {
@@ -492,32 +493,34 @@ it("后台切换意图判断服务后立即生效，不向用户暴露后台绑�
       },
     });
   const first = "openai/测试模型";
-  const input = {
-    prompt: "诊断卡顿",
-    model: first,
-    candidates: {
-      simple: first,
-      general: first,
-      deep: first,
-      follow: first,
-      code: "openai/备用模型",
-    },
-  };
+  const other = "openai/备用模型";
+  const input = { prompt: "诊断卡顿", model: first, autoModel: true };
+  const decide = async (data: Partial<ChatRequest>) =>
+    (await run(data)).find((e) => e.type === "route")?.decision;
   try {
     expect((await save("local/missing")).statusCode).toBe(400);
-    expect((await save(fixtureRoute)).json().facilities.router).toBe(fixtureRoute);
-    expect((await save()).json().facilities.router).toBe(fixtureRoute);
+    expect((await save(fixtureRoute, "local/other")).statusCode).toBe(400);
+    expect((await save(fixtureRoute, other)).json().facilities.router).toBe(fixtureRoute);
+    expect((await save()).json().facilities.autoModel).toBe(other);
     expect(publicFacilities(false).router).toBeUndefined();
-    expect((await run(input)).find((e) => e.type === "route")?.decision).toMatchObject({
+    expect(publicFacilities(false).autoModel).toBe(other);
+    expect(await decide(input)).toMatchObject({ source: "fixed", model: other, auto: true });
+    expect(await decide({ ...input, tools: ["web"] })).toMatchObject({
       source: "intent",
-      model: "openai/备用模型",
-      task: "code",
+      model: other,
+      web: "off",
     });
-    expect((await save("off")).statusCode).toBe(200);
-    expect((await run(input)).find((e) => e.type === "route")?.decision).toMatchObject({
+    expect(await decide({ ...input, autoModel: false })).toMatchObject({
+      model: first,
+      auto: false,
+    });
+    expect((await save("off", first)).statusCode).toBe(200);
+    expect(await decide({ ...input, model: other, tools: ["web"] })).toMatchObject({
       source: "fixed",
       model: first,
     });
+    await saveConfig("facilities", { ...initial, autoModel: "invalid/removed" });
+    await expect(run(input)).rejects.toThrow("Auto 模型暂不可用");
   } finally {
     await saveConfig("facilities", initial);
   }

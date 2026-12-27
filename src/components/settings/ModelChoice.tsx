@@ -21,6 +21,7 @@ export function ModelChoice({
   recommend = [],
   filter,
   global = false,
+  site = false,
 }: {
   value: string;
   label: string;
@@ -28,12 +29,16 @@ export function ModelChoice({
   recommend?: Choice[];
   filter?: (model: Model) => boolean;
   global?: boolean;
+  site?: boolean;
 }) {
   const available = useAvailableModels(),
     providers = useProviders((s) => s.channels);
-  const models = global
-    ? providers.filter((p) => p.enabled).flatMap((p) => publishedModels(p))
-    : available;
+  const published = useProviders((s) => s.providers);
+  const models = site
+    ? published.flatMap((p) => p.models)
+    : global
+      ? providers.filter((p) => p.enabled).flatMap((p) => publishedModels(p))
+      : available;
   const [open, toggle] = useState(false),
     [query, search] = useState(""),
     [cursor, point] = useState(value);
@@ -67,7 +72,7 @@ export function ModelChoice({
       global ? (
         <ProviderMark logo={item.model.logo} color={item.model.color} size={17} />
       ) : (
-        <ModelIcon id={item.key} size={17} />
+        <ModelIcon id={item.model.id} size={17} />
       )
     ) : item.key === "follow" ? (
       <MessagesSquare size={15} />

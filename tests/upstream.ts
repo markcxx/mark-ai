@@ -56,14 +56,11 @@ async function answer(body: Body, out: ServerResponse) {
     prompt = body.messages.at(-1)?.content ?? "";
   const has = (name: string) => body.tools?.some((t) => t.function.name === name);
   const calculated = body.messages.filter((m) => m.role === "tool");
-  if (!body.stream && system.includes("MarkAI 的请求分类器")) {
+  if (!body.stream && system.includes("MarkAI 的联网判断助手")) {
     const { question } = JSON.parse(prompt);
-    const task = question === "诊断卡顿" ? "code" : question === "继续上一次" ? "follow" : "simple";
     if (question === "等待分类") await delay(1300);
     const content =
-      question === "无效分类"
-        ? "no JSON"
-        : JSON.stringify({ task, web: question === "最新天气预报" });
+      question === "无效分类" ? "no JSON" : JSON.stringify({ web: question === "最新天气预报" });
     return json(out, {
       choices: [{ message: { content }, finish_reason: "stop" }],
       usage: { prompt_tokens: 8, completion_tokens: 4 },

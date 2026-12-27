@@ -16,7 +16,7 @@ import {
   updateAssistant,
   type Assistant,
 } from "@/stores/assistants";
-import { beginTopic, fillExample, setDraft, setOptions, useChat } from "@/stores/chat";
+import { defaults, beginTopic, fillExample, setDraft, setOptions, useChat } from "@/stores/chat";
 import { accessibleModel, useModelFallback } from "@/stores/registry";
 import { useSettings } from "@/stores/settings";
 import { ui } from "@/stores/ui";
@@ -36,8 +36,10 @@ export function editAgent(agent: Assistant, patch: Partial<Assistant>) {
   updateAssistant(agent.id, patch);
   const state = useChat.getState();
   if (state.activeId === "new" && agent.id === state.assistant) {
-    if ("model" in patch)
-      setOptions({ modelId: accessibleModel(patch.model), autoModel: !patch.model });
+    if ("model" in patch) {
+      const { modelId, autoModel } = defaults();
+      setOptions(patch.model ? { modelId: accessibleModel(patch.model) } : { modelId, autoModel });
+    }
     if ("web" in patch) setOptions({ web: patch.web });
     if ("personal" in patch) setOptions({ personal: patch.personal ?? [] });
     if ("tools" in patch)

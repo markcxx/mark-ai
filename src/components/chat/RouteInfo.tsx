@@ -1,4 +1,4 @@
-import { ChevronDown, Globe, Sparkles } from "lucide-react";
+import { ChevronDown, Globe } from "lucide-react";
 import { Popover } from "@/components/ui/Controls";
 import { ModelIcon } from "@/components/ui/Identity";
 import { getModel } from "@/data/catalog";
@@ -32,7 +32,7 @@ export function RouteInfo({ reply }: { reply: Reply }) {
       hint="查看本轮判断"
       trigger={
         <button className="row routing-trigger" aria-label="查看本轮判断">
-          {reply.autoModel ? <Sparkles size={12} /> : <Globe size={12} />}
+          {!reply.autoModel && <Globe size={12} />}
           {reply.autoModel ? "Auto" : "自动搜索"}
           <ChevronDown size={11} />
         </button>
@@ -41,14 +41,24 @@ export function RouteInfo({ reply }: { reply: Reply }) {
       <div className="row spread">
         <b>
           {info.source === "intent"
-            ? "意图判断"
+            ? info.task
+              ? "意图判断"
+              : "联网判断"
             : info.source === "fallback"
               ? "已回退到本地规则"
-              : "按当前设置选择"}
+              : info.auto
+                ? "Auto · 站点指定"
+                : "按当前设置选择"}
         </b>
         {info.source !== "fixed" && <span className="caption">{info.ms} ms</span>}
       </div>
       <dl>
+        {info.auto && info.source !== "fixed" && (
+          <>
+            <dt>选用方式</dt>
+            <dd>站点指定</dd>
+          </>
+        )}
         {info.task && (
           <>
             <dt>任务</dt>

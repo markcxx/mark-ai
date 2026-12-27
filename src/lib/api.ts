@@ -6,6 +6,7 @@ import type { Announcement } from "@/stores/inbox";
 import type { Actor } from "../../shared/account";
 export type { Actor };
 export type Facilities = {
+  autoModel?: string;
   router?: string;
   routerDefault?: string;
   revision: number;

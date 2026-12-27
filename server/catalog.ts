@@ -8,6 +8,7 @@ import { config, revision } from "./db";
 import { ensure } from "./errors";
 
 export type Facilities = {
+  autoModel?: string;
   router?: string;
   analysis?: string;
   translation: string;
@@ -40,10 +41,17 @@ export function defaultRouter() {
     "deepseek/deepseek-v4-flash",
   ].find((id) => models.has(id));
 }
+// Auto binds to one public model. Channel rotation stays inside that model's pool.
+export function autoAnswerModel() {
+  const id = publicModelId(facilities().autoModel ?? "");
+  const model = directory().pools.get(id)?.model;
+  return model && !model.image && !/auto[- ]review/i.test(model.name) ? id : "";
+}
 export function publicFacilities(admin: boolean) {
   const { speech, search, analysis, translation, title } = facilities();
   return {
     revision: revision("facilities"),
+    autoModel: autoAnswerModel(),
     router: admin ? (facilities().router ?? "") : undefined,
     routerDefault: admin ? directory().pools.get(defaultRouter() ?? "")?.model.name : undefined,
     analysis: admin && !!analysis,

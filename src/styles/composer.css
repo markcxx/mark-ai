@@ -899,8 +899,7 @@ progress::-webkit-progress-value {
   color: var(--blue);
 }
 @container work (width<820px) {
-  .composer-bar .mode-button span,
-  .composer-bar .effort-name {
+  .composer-bar .mode-button span {
     display: none;
   }
 }
@@ -956,6 +955,7 @@ progress::-webkit-progress-value {
     padding: 0;
     justify-content: center;
   }
+  .composer .composer-bar .model-selector .model-auto,
   .composer .composer-bar .model-selector > .lucide-chevron-down,
   .composer .composer-bar .model-selector .latin,
   .composer .composer-bar .assigned-agent span.truncate {

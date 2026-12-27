@@ -84,7 +84,7 @@ export function suggestionsFor(text: string, caret: number): Choice[] | null {
       ];
   if (trigger === "/") return skills;
   const agents = useAssistants.getState().items.flatMap((agent) => {
-    const detail = agent.model ? getModel(accessibleModel(agent.model)).name : "自动选择模型";
+    const detail = agent.model ? getModel(accessibleModel(agent.model)).name : "跟随对话模型";
     if (!(agent.id + agent.name + detail + (agent.job ?? "")).toLowerCase().includes(search))
       return [];
     return [

@@ -14,7 +14,7 @@ import { useSettings } from "@/stores/settings";
 
 const services: Record<string, string> = {
   chat: "对话",
-  intent: "意图判断",
+  intent: "联网判断",
   image: "图片生成",
   translate: "翻译",
   speech: "朗读",

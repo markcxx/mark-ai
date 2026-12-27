@@ -48,7 +48,7 @@ export const personalPages: Record<SettingsPage, Entry> = {
     Brain,
     "模型来源 AI 服务商 提供商 供应商 OpenAI Claude Gemini DeepSeek Anthropic Google",
   ],
-  models: ["模型偏好", Boxes, "默认模型 收藏 能力 筛选 默认工具 意图判断 自动选模 路由"],
+  models: ["模型偏好", Boxes, "默认模型 收藏 能力 筛选 默认工具 Auto 联网判断"],
   services: ["服务模型", Settings2, "翻译 标题 摘要 识别 辅助模型"],
   tools: ["技能", Blocks, "插件 连接器 技能 计算器 图表 搜索"],
   voice: ["语音朗读", AudioLines, "语速 音色 试听 音量"],
@@ -67,7 +67,11 @@ export const personalPages: Record<SettingsPage, Entry> = {
 export const consolePages: Record<AdminPage, Entry> = {
   overview: ["管理概览", LayoutDashboard, "趋势 工作台 访问量"],
   providers: ["提供商管理", Server, "服务商 接入 连接配置 API 地址 密钥 连通性"],
-  facilities: ["系统服务", Settings2, "语音服务 搜索 密钥 翻译 对话标题 朗读 意图判断"],
+  facilities: [
+    "系统服务",
+    Settings2,
+    "语音服务 搜索 密钥 翻译 对话标题 朗读 Auto 对话模型 联网判断",
+  ],
   catalog: ["模型管理", Boxes, "发布 模型 开放 能力 别名"],
   members: ["用户管理", UsersRound, "角色 账户 权限 状态"],
   events: ["审计日志", ScrollText, "更新 历史 事件 操作"],

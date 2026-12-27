@@ -2,6 +2,7 @@ import type { CheckMode, CheckStamp } from "../../shared/model-checks";
 import { toast } from "sonner";
 import type { ModelGroup } from "../../shared/model-identity";
 import type { Provider } from "@/data/providers";
+import type { ChatOptions } from "@/lib/types";
 import { replaceModels } from "@/data/catalog";
 import { api, ApiError, warn, type Catalog } from "@/lib/api";
 import { setPrefs, useSettings } from "./settings";
@@ -31,13 +32,20 @@ function applyCatalog(next: Registry, admin = false) {
     ? prefs.defaultModel
     : (available.find((m) => !m.image)?.id ?? available[0]?.id ?? "");
   if (prefs.defaultModel !== fallback) setPrefs({ defaultModel: fallback });
+  const reconcile = (options: ChatOptions) => {
+    const modelId = options.autoModel
+      ? next.facilities.autoModel || fallback
+      : isAvailable(options.modelId)
+        ? options.modelId
+        : fallback;
+    return options.modelId === modelId ? options : { ...options, modelId };
+  };
   useChat.setState((s) => ({
-    threads: s.threads.map((t) =>
-      isAvailable(t.options.modelId) ? t : { ...t, options: { ...t.options, modelId: fallback } },
-    ),
-    newOptions: isAvailable(s.newOptions.modelId)
-      ? s.newOptions
-      : { ...s.newOptions, modelId: fallback },
+    threads: s.threads.map((t) => {
+      const options = reconcile(t.options);
+      return options === t.options ? t : { ...t, options };
+    }),
+    newOptions: reconcile(s.newOptions),
   }));
   return true;
 }

@@ -26,7 +26,7 @@ test("访客可调整模型和思考模式，登录后沿用已有偏好并取�
     await click(guest, /^深度思考/);
     await guest.reload();
     await expect(input(guest)).toHaveValue("这段话尚未发送");
-    await expect(button(guest, /^选择模型/)).toHaveAccessibleName("选择模型，备用模型，深度");
+    await expect(button(guest, /^选择模型/)).toHaveAccessibleName("选择模型，备用模型，思考模式深度");
     await click(guest, "添加助理");
     await expect(guest.locator(".access-form")).toBeVisible();
     await click(guest, "返回首页");

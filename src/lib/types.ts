@@ -318,6 +318,7 @@ export type Preferences = {
   userHandle: string;
   profile: string;
   defaultModel: string;
+  startWithAuto: boolean;
   defaultTools: ToolId[];
   defaultSearch: boolean;
   defaultSearchMode: "auto" | "always";

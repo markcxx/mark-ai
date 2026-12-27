@@ -39,10 +39,8 @@ export const generationDefaults = {
   autoFetchWeb: true,
   searchCacheTtl: "15" as "0" | "15" | "60" | "360",
   toolTimeout: "60" as "15" | "30" | "60" | "180",
-  autoRouteMode: "balanced" as "quality" | "balanced" | "speed",
   intentRouting: true,
   autoVisionRoute: true,
-  autoLongCtxRoute: true,
 };
 export type Generation = typeof generationDefaults;
 export const useGeneration = create<Generation>(() => generationDefaults);

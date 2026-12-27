@@ -168,6 +168,7 @@ const serviceFields = z.object({
   analysis: z.object({ key: key.optional(), remove: z.boolean().optional() }).optional(),
   revision: rev,
   router: z.string().max(640).optional(),
+  autoModel: z.string().min(1).max(640).optional(),
   translation: z.string().max(500),
   title: z.string().max(500),
   speech: z.object({
@@ -382,6 +383,7 @@ export function registerProviders(app: FastifyInstance) {
       analysis,
       keyPools,
       router,
+      autoModel,
       revision: r,
     } = serviceFields.parse(req.body);
     await editConfig(async (saveConfig, tx) => {
@@ -405,7 +407,15 @@ export function registerProviders(app: FastifyInstance) {
           "请选择已发布的文本模型用于意图判断",
         );
       }
+      if (autoModel) {
+        const model = directory().pools.get(autoModel)?.model;
+        ensure(
+          model && !model.image && !/auto[- ]review/i.test(model.name),
+          "Auto 需要已发布的对话模型",
+        );
+      }
       const settings: Facilities = {
+        autoModel: autoModel ?? old.autoModel,
         router: router ?? old.router,
         translation,
         title,

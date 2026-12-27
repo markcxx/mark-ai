@@ -290,6 +290,7 @@ export const initialPrefs: Preferences = {
   userHandle: "",
   profile: "",
   defaultModel: "",
+  startWithAuto: true,
   defaultTools: [],
   defaultSearch: false,
   defaultSearchMode: "auto",

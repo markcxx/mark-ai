@@ -1,8 +1,6 @@
 import { useMemo, useState } from "react";
 import { ChevronRight, Settings } from "lucide-react";
 import { ModalFrame, Picker, Popover, Toggle } from "@/components/ui/Controls";
-import { planAutoModels, lastModel } from "@/lib/autoRoute";
-import { useAvailableModels } from "@/stores/registry";
 import { getModel } from "@/data/catalog";
 import {
   selectedSkills,
@@ -29,7 +27,6 @@ function useContext() {
   const agents = useAssistants((s) => s.items);
   const mention = mentionedAssistant(draft.text, agents);
   const agent = mention ?? agents.find((a) => a.id === current);
-  const models = useAvailableModels();
   const preferred = getModel(mention?.model ?? options.modelId);
   const s = useSettings(),
     g = useGeneration();
@@ -48,14 +45,12 @@ function useContext() {
     };
   }, [thread?.turns, files, limitTurns, history]);
   const auto = options.autoModel && !mention?.model && !preferred.image;
-  const model =
-    (auto &&
-      planAutoModels(preferred, models, draft, options, s.auxiliary.vision, g, {
-        active: selectedSkills(options, mention, s.installed),
-        historyTokens: previous.tokens,
-        previous: lastModel(thread?.turns),
-      }).fallback) ||
-    preferred;
+  const vision =
+    auto &&
+    g.autoVisionRoute &&
+    draft.files.some((f) => f.kind === "image") &&
+    s.auxiliary.vision !== "system";
+  const model = vision ? getModel(s.auxiliary.vision) : preferred;
   const guidance = useMemo(() => {
     const personal = [...(options.personal ?? []), ...(mention?.personal ?? [])];
     const tools = [...selectedSkills(options, mention, s.installed)];
@@ -150,7 +145,7 @@ function ContextDetails({
         ))}
       </div>
       <p className="caption">
-        {auto ? "Auto 发送时选模，暂按 " : "按 "}
+        {auto ? "Auto · 按 " : "按 "}
         {model.name} 估算。用量未计入压缩、附件和工具结果。
       </p>
       {g.autoCompress && previous.count > 1 && percent >= g.compressAt ? (

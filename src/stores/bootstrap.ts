@@ -70,7 +70,9 @@ export function restore(data: Bootstrap) {
     if (!doc.id.startsWith("thread:")) continue;
     const { removed, ...rest } = doc.data;
     const thread = rest as unknown as Thread;
-    if (thread.options && !models.some((m) => m.id === thread.options.modelId))
+    if (thread.options?.autoModel && catalog.facilities.autoModel)
+      thread.options.modelId = catalog.facilities.autoModel;
+    else if (thread.options && !models.some((m) => m.id === thread.options.modelId))
       thread.options.modelId = useSettings.getState().defaultModel;
     for (const turn of thread.turns)
       for (const r of turn.replies)
@@ -165,6 +167,7 @@ function watch() {
         if (previous.autoSaveDraft !== s.autoSaveDraft)
           schedule("drafts", s.autoSaveDraft ? { drafts: useChat.getState().drafts } : null);
         if (
+          s.startWithAuto !== previous.startWithAuto ||
           s.defaultModel !== previous.defaultModel ||
           s.defaultSearch !== previous.defaultSearch ||
           s.defaultSearchMode !== previous.defaultSearchMode ||
@@ -174,8 +177,13 @@ function watch() {
           const chat = useChat.getState();
           if (chat.activeId === "new" && chat.assistant === "mark") {
             const opts = { ...chat.newOptions };
-            if (s.defaultModel !== previous.defaultModel && opts.autoModel)
-              opts.modelId = s.defaultModel;
+            if (
+              s.startWithAuto !== previous.startWithAuto ||
+              (s.defaultModel !== previous.defaultModel && !s.startWithAuto)
+            ) {
+              const { autoModel, modelId } = defaults();
+              Object.assign(opts, { autoModel, modelId });
+            }
             if (s.defaultSearch !== previous.defaultSearch) opts.web = defaults().web;
             if (s.defaultSearchMode !== previous.defaultSearchMode)
               opts.searchMode = s.defaultSearchMode;

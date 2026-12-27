@@ -13,6 +13,8 @@ export const skills = z.enum([
 ]);
 export const inputSchema = z.object({
   model: z.string().min(1).max(640),
+  autoModel: z.boolean().optional(),
+  // Older clients sent a task map for Auto. Only its presence still matters.
   candidates: z.record(z.enum(tasks), z.string().min(1).max(640)).optional(),
   intentRouting: z.boolean().default(true),
   summaryFollows: z.boolean().optional(),

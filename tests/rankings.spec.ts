@@ -52,7 +52,7 @@ test("我的实测只使用自己的完整对话，切回选中模型不丢草�
   await expect(p.getByLabel("消息输入框")).toHaveValue("切回聊天");
   await expect(button(p, /^选择模型/)).not.toHaveAccessibleName(/Auto/);
   await click(p, /^选择模型/);
-  await click(p, /Auto · 自动选择/);
+  await click(p, /^Auto .*Flash/);
   await expect(button(p, /^选择模型/)).toHaveAccessibleName(/Auto/);
 });
 

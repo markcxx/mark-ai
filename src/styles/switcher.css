@@ -1,19 +1,10 @@
-.model-mini,
+.model-selector .model-mini {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+}
 .short-name {
   display: none;
-}
-.model-selector .effort-name {
-  font-size: 12px;
-  color: var(--tertiary);
-  font-weight: 400;
-  flex: none;
-}
-.model-selector:hover .effort-name {
-  color: var(--secondary);
-}
-.auto-sparkles {
-  color: var(--blue);
-  flex: none;
 }
 .model-pop.popover {
   width: 398px;
@@ -306,23 +297,9 @@
   }
 }
 @container work (width < 390px) {
-  .model-selector .model-mini {
-    display: inline-grid;
-  }
-  .model-selector .effort-name {
-    display: none;
-  }
   .composer-bar .model-selector {
     gap: 5px;
     min-width: 44px;
-  }
-}
-@container work (width < 430px) {
-  .composer-bar:has(.queue-button) .model-mini {
-    display: inline-grid;
-  }
-  .composer-bar:has(.queue-button) .effort-name {
-    display: none;
   }
 }
 .model-pick .model-title {

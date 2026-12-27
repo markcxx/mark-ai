@@ -78,6 +78,7 @@ function ServiceForm({ initial }: { initial: Facilities }) {
         revision: initial.revision,
         title: form.title,
         router: form.router,
+        autoModel: form.autoModel || undefined,
         translation: form.translation,
         speech,
         search: {},
@@ -104,11 +105,26 @@ function ServiceForm({ initial }: { initial: Facilities }) {
       <Section
         title="对话辅助"
         icon={Languages}
-        description="设置全站默认模型。用户可以在「服务模型」中单独指定。"
+        description="Auto 使用站点指定的模型。标题与翻译支持用户单独设置。"
       >
-        <Row title="意图判断" help="Auto 选模和自动搜索共用一次快速判断。超过 1.8 秒自动回退。">
+        <Row
+          title="Auto 对话模型"
+          help="选择成本较低的型号。所有 Auto 对话固定使用它，开启深度思考也不会换模型。"
+        >
           <ModelChoice
-            label="意图判断模型"
+            label="Auto 对话模型"
+            site
+            value={form.autoModel || ""}
+            change={(autoModel) => set({ ...form, autoModel })}
+            filter={(m) => !m.image && !/auto[- ]review/i.test(m.name)}
+          />
+        </Row>
+        <Row
+          title="自动搜索判断"
+          help="仅在开启自动搜索时判断是否联网。超时后使用本地规则，不影响回答模型。"
+        >
+          <ModelChoice
+            label="联网判断模型"
             global
             value={form.router || "auto"}
             change={(router) => set({ ...form, router: router === "auto" ? "" : router })}

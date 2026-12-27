@@ -174,7 +174,7 @@ const fields: Partial<Record<SettingsPage, string[]>> = {
   ],
   models: [
     "默认模型",
-    "智能路由策略",
+    "联网判断",
     "默认思考方式",
     "服务模型",
     "默认技能",

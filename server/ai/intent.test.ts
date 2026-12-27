@@ -12,14 +12,7 @@ vi.mock("./services", () => ({ recordUsage: log }));
 vi.mock("../catalog", () => ({
   facilities: () => settings,
   defaultRouter: () => "flash",
-  directory: () => ({
-    pools: new Map(
-      ["simple", "general", "code", "deep", "follow"].map((id) => [
-        id,
-        { model: { id, name: id } },
-      ]),
-    ),
-  }),
+  autoAnswerModel: () => "budget",
   routeFor: (id: string) => ({
     publicId: id,
     model: { image: id === "image", features: id === "textOnly" ? [] : ["工具"], name: id },
@@ -40,14 +33,36 @@ const reply = (content: string) => ({ content, calls: [], input: 200, output: 10
 beforeEach(() => {
   vi.clearAllMocks();
   settings.router = "";
-  infer.mockResolvedValue(reply('{"task":"deep","web":true}'));
+  infer.mockResolvedValue(reply('{"web":true}'));
 });
-it("一次轻量分类同时选模和判断联网，分类器没有技能，费用单独统计", async () => {
+it.each(["你好你是谁", "分析复杂架构", "写一个编译器", "继续上文"])(
+  "Auto 使用后台绑定，不为 %s 请求分类",
+  async (prompt) => {
+    const result = await route({
+      autoModel: true,
+      prompt,
+      sampling: { stream: true, thinking: "deep", maxOutput: 8192 },
+    });
+    expect(result.decision).toMatchObject({
+      auto: true,
+      model: "budget",
+      web: "off",
+      source: "fixed",
+    });
+    expect(infer).not.toHaveBeenCalled();
+  },
+);
+it("兼容旧版候选参数，不读取候选型号。手选和续写保留原模型", async () => {
+  expect((await route({ candidates })).decision.model).toBe("budget");
+  expect((await route({ autoModel: false })).decision.model).toBe("original");
+  expect((await route({ autoModel: true, continuation: "上文" })).decision.model).toBe("original");
+  expect(infer).not.toHaveBeenCalled();
+});
+it("轻量模型只判断联网，不替换站点指定型号，费用单独统计", async () => {
   const result = await route({ candidates, tools: ["web"] });
   expect(result.decision).toMatchObject({
-    model: "deep",
+    model: "budget",
     source: "intent",
-    task: "deep",
     web: "optional",
   });
   expect(infer).toHaveBeenCalledTimes(1);
@@ -69,7 +84,7 @@ it("手选型号保持不变，无工具时根据分类再预检索，自动搜�
     model: "textOnly",
     web: "before",
   });
-  infer.mockResolvedValue(reply('{"task":"simple","web":false}'));
+  infer.mockResolvedValue(reply('{"web":false}'));
   expect(
     (await route({ prompt: "请写出今天新闻这几个字的拼音", tools: ["web"] })).decision,
   ).toMatchObject({ model: "original", web: "off" });
@@ -79,7 +94,7 @@ it("分类不能绕过拒绝联网，关闭联网或改变始终联网", async (
     (await route({ candidates, tools: ["web"], prompt: "不要联网，只用我给的内容" })).decision.web,
   ).toBe("off");
   expect((await route({ candidates })).decision.web).toBe("off");
-  infer.mockResolvedValue(reply('{"task":"simple","web":false}'));
+  infer.mockResolvedValue(reply('{"web":false}'));
   expect((await route({ candidates, tools: ["web"], searchMode: "always" })).decision.web).toBe(
     "before",
   );
@@ -103,7 +118,7 @@ it.each([
   infer.mockResolvedValue(reply(content));
   expect(
     (await route({ candidates, tools: ["web"], prompt: "MarkAI是什么平台" })).decision,
-  ).toMatchObject({ source: "fallback", model: "original", web: "off" });
+  ).toMatchObject({ source: "fallback", model: "budget", web: "off" });
 });
 it("超时自动回退，用户取消不执行回答生成", async () => {
   const controller = new AbortController();
@@ -113,13 +128,16 @@ it("超时自动回退，用户取消不执行回答生成", async () => {
         signal.addEventListener("abort", () => reject(signal.reason), { once: true }),
       ),
   );
-  const stopped = route({ candidates }, controller.signal);
+  const stopped = route({ autoModel: true, tools: ["web"] }, controller.signal);
   controller.abort();
   await expect(stopped).rejects.toMatchObject({ name: "AbortError" });
   const realTimeout = AbortSignal.timeout.bind(AbortSignal);
   const timeout = vi.spyOn(AbortSignal, "timeout").mockImplementation(() => realTimeout(15));
   try {
-    expect((await route({ candidates })).decision.source).toBe("fallback");
+    expect((await route({ autoModel: true, tools: ["web"] })).decision).toMatchObject({
+      source: "fallback",
+      model: "budget",
+    });
     expect(timeout).toHaveBeenCalledWith(1800);
   } finally {
     timeout.mockRestore();

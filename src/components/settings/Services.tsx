@@ -97,7 +97,10 @@ export function Services() {
         ))}
       </Section>
       <Section title="图片与语音" icon={Images} tone="violet">
-        <Row title="图片理解" help="使用 Auto 发送图片时，优先选用支持视觉输入的模型。">
+        <Row
+          title="图片理解"
+          help="默认使用 Auto 对话模型。单独指定其他型号后，含图片的提问会改用指定型号。"
+        >
           {models.some(visual) ? (
             <>
               {autoVisionRoute && (
@@ -105,12 +108,12 @@ export function Services() {
                   label="图片理解"
                   filter={visual}
                   value={auxiliary.vision}
-                  recommend={[{ key: "system", title: "自动选择视觉模型" }]}
+                  recommend={[{ key: "system", title: "跟随 Auto 模型" }]}
                   change={choose("vision")}
                 />
               )}
               <Toggle
-                label="自动选择视觉模型"
+                label="单独配置图片理解模型"
                 value={autoVisionRoute}
                 onChange={(on) => setGeneration({ autoVisionRoute: on })}
               />
