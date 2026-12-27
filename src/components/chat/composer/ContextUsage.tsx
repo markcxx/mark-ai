@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { ChevronRight, Settings } from "lucide-react";
 import { ModalFrame, Picker, Popover, Toggle } from "@/components/ui/Controls";
-import { chooseAutoModel, lastModel } from "@/lib/autoRoute";
+import { planAutoModels, lastModel } from "@/lib/autoRoute";
 import { useAvailableModels } from "@/stores/registry";
 import { getModel } from "@/data/catalog";
 import {
@@ -50,11 +50,11 @@ function useContext() {
   const auto = options.autoModel && !mention?.model && !preferred.image;
   const model =
     (auto &&
-      chooseAutoModel(preferred, models, draft, options, s.auxiliary.vision, g, {
+      planAutoModels(preferred, models, draft, options, s.auxiliary.vision, g, {
         active: selectedSkills(options, mention, s.installed),
         historyTokens: previous.tokens,
         previous: lastModel(thread?.turns),
-      })) ||
+      }).fallback) ||
     preferred;
   const guidance = useMemo(() => {
     const personal = [...(options.personal ?? []), ...(mention?.personal ?? [])];
@@ -150,8 +150,8 @@ function ContextDetails({
         ))}
       </div>
       <p className="caption">
-        {auto ? "Auto 预计使用 " : "当前模型为 "}
-        {model.name}。用量按压缩前的文本估算，未计入附件和工具结果。
+        {auto ? "Auto 发送时选模，暂按 " : "按 "}
+        {model.name} 估算。用量未计入压缩、附件和工具结果。
       </p>
       {g.autoCompress && previous.count > 1 && percent >= g.compressAt ? (
         <p className="caption">预计发送时会将较早的对话整理成摘要，原文仍会保留。</p>

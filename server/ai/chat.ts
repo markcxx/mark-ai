@@ -9,7 +9,8 @@ import { facilities, routeFor, type Route } from "../catalog";
 import { inputSchema, type ChatRequest } from "./validation";
 import { clientSignal, recordUsage } from "./services";
 import { complete, generate } from "./complete";
-import { planSearch, searchText } from "./web-policy";
+import { decideChat } from "./intent";
+import { searchText } from "./web-policy";
 import { renderImage } from "./images";
 import {
   estimateTokens,
@@ -138,7 +139,7 @@ export async function chat(
   library: Library,
 ) {
   const start = Date.now();
-  const route = routeFor(data.model);
+  const { route, decision } = await decideChat(user, data, signal);
   if (route.model.image) {
     const step: Step = {
       kind: "draw",
@@ -186,12 +187,19 @@ export async function chat(
     }
   } else {
     const native = route.model.features.includes("工具");
-    const plan = planSearch(data, native);
-    const request =
-      plan === "off" && data.tools.includes("web")
-        ? { ...data, tools: data.tools.filter((skill) => skill !== "web") }
-        : data;
+    const plan = decision.web;
+    if (!data.continuation) send({ type: "route", decision });
+    const request = {
+      ...data,
+      model: route.publicId,
+      summaryModel: data.summaryFollows ? route.publicId : data.summaryModel,
+      tools: plan === "off" ? data.tools.filter((skill) => skill !== "web") : data.tools,
+    };
     const messages = await context(user, request, route, signal, send, library);
+    if (decision.source === "intent" && plan === "optional" && native) {
+      messages[0].text +=
+        "\n本轮需要外部信息，请先根据提问确定公开查询词并调用检索或阅读工具，核对来源后再回答。";
+    }
     const skills = sessionSkills(user, request, send, signal, approve, library);
     if (plan === "before") {
       const query = searchText(data);

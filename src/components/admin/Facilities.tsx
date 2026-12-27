@@ -77,6 +77,7 @@ function ServiceForm({ initial }: { initial: Facilities }) {
       const next = await api<Catalog>("admin/services", "PUT", {
         revision: initial.revision,
         title: form.title,
+        router: form.router,
         translation: form.translation,
         speech,
         search: {},
@@ -105,6 +106,19 @@ function ServiceForm({ initial }: { initial: Facilities }) {
         icon={Languages}
         description="设置全站默认模型。用户可以在「服务模型」中单独指定。"
       >
+        <Row title="意图判断" help="Auto 选模和自动搜索共用一次快速判断。超过 1.8 秒自动回退。">
+          <ModelChoice
+            label="意图判断模型"
+            global
+            value={form.router || "auto"}
+            change={(router) => set({ ...form, router: router === "auto" ? "" : router })}
+            filter={(m) => !m.image && !/auto[- ]review/i.test(m.name)}
+            recommend={[
+              { key: "auto", title: "自动 · " + (form.routerDefault || "暂无可用轻量模型") },
+              { key: "off", title: "停用 · 仅用本地规则" },
+            ]}
+          />
+        </Row>
         {(["title", "translation"] as const).map((id) => {
           const label = id === "title" ? "生成标题" : "消息翻译";
           return (

@@ -153,6 +153,45 @@
   font: 650 15px/1.45 var(--latin);
   letter-spacing: -0.24px;
 }
+.routing-trigger {
+  color: var(--secondary);
+  font: 500 11.5px var(--latin);
+  flex: none;
+  padding: 3px 6px;
+  border-radius: 6px;
+  gap: 4px;
+  min-height: 25px;
+}
+.routing-trigger:hover,
+.routing-trigger[data-state="open"] {
+  color: var(--text);
+  background: var(--hover);
+}
+.floating.routing-info {
+  width: min(288px, calc(100vw - 24px));
+  padding: 14px 16px;
+  font-size: 13px;
+}
+.routing-info dl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px 16px;
+  margin: 12px 0 0;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.routing-info dt {
+  color: var(--secondary);
+}
+.routing-info dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+@media (pointer: coarse) {
+  .routing-trigger {
+    min-height: 40px;
+  }
+}
 .assistant-heading time {
   font: 450 12px var(--latin);
   color: var(--tertiary);

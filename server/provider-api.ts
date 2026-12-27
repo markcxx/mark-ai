@@ -4,7 +4,14 @@ import { splitKeys, maxKeys } from "../shared/keys";
 import { z } from "zod";
 import { isCompactionModel, manufacturers, modelIdentity } from "../shared/model-identity";
 import { admin } from "./auth";
-import { providers, facilities, operatorCatalog, type Facilities } from "./catalog";
+import {
+  providers,
+  directory,
+  publicModelId,
+  facilities,
+  operatorCatalog,
+  type Facilities,
+} from "./catalog";
 import { audit, config, revision, editConfig } from "./db";
 import { ensure, publicError } from "./errors";
 import { validEndpoint } from "../shared/endpoint";
@@ -160,6 +167,7 @@ const serviceFields = z.object({
     .optional(),
   analysis: z.object({ key: key.optional(), remove: z.boolean().optional() }).optional(),
   revision: rev,
+  router: z.string().max(640).optional(),
   translation: z.string().max(500),
   title: z.string().max(500),
   speech: z.object({
@@ -233,13 +241,14 @@ export function registerProviders(app: FastifyInstance) {
                 409,
               );
               const saved = facilities();
-              if (saved.title === from || saved.translation === from) {
+              if (saved.title === from || saved.translation === from || saved.router === from) {
                 ensure(
                   next.enabled && next.models.some((m) => m.id === to && !m.image && m.published),
-                  "标题和翻译服务需要可用的对话模型",
+                  "对话辅助服务需要可用的文本模型",
                 );
                 saveConfig("facilities", {
                   ...saved,
+                  router: saved.router === from ? to : saved.router,
                   title: saved.title === from ? to : saved.title,
                   translation: saved.translation === from ? to : saved.translation,
                 });
@@ -372,6 +381,7 @@ export function registerProviders(app: FastifyInstance) {
       search,
       analysis,
       keyPools,
+      router,
       revision: r,
     } = serviceFields.parse(req.body);
     await editConfig(async (saveConfig, tx) => {
@@ -388,7 +398,15 @@ export function registerProviders(app: FastifyInstance) {
         !nextKey || (speech.endpoint && speech.model && speech.voice),
         "请填写语音地址、模型和音色",
       );
+      if (router && router !== "off" && router !== old.router) {
+        const model = directory().pools.get(publicModelId(router))?.model;
+        ensure(
+          model && !model.image && !/auto[- ]review/i.test(model.name),
+          "请选择已发布的文本模型用于意图判断",
+        );
+      }
       const settings: Facilities = {
+        router: router ?? old.router,
         translation,
         title,
         analysis: resolvePool(

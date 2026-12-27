@@ -6,7 +6,7 @@ import {
   questionText,
 } from "./conversationContext";
 import { estimateTokens } from "../../shared/context";
-import { chooseAutoModel, lastModel } from "./autoRoute";
+import { planAutoModels, lastModel } from "./autoRoute";
 import { useSkills } from "@/stores/skills";
 import { useGeneration } from "@/stores/generation";
 import { useSettings } from "@/stores/settings";
@@ -25,7 +25,6 @@ export function createReply(
   options: ChatOptions,
   assistantId: string,
   forceModel?: string,
-  turns: Turn[] = [],
 ): Reply {
   const agents = useAssistants.getState().items;
   const mention = mentionedAssistant(draft.text, agents);
@@ -40,13 +39,6 @@ export function createReply(
   if (!forceModel && active.has("draw") && !target?.image) {
     target = models.find((m) => m.id === gen.tasks.draw && m.image) ?? models.find((m) => m.image);
     if (!target) throw new ApiError("请先在后台启用一个图片模型", 400);
-  } else if (options.autoModel && !forceModel && !mention?.model && !target?.image) {
-    const { history } = conversationHistory(turns, gen, new Set());
-    target = chooseAutoModel(target, models, draft, options, settings.auxiliary.vision, gen, {
-      historyTokens: history.reduce((n, m) => n + estimateTokens(m.text), 0),
-      previous: lastModel(turns),
-      active,
-    });
   }
   if (!target) throw new ApiError("暂无可用模型，请先在管理后台配置并发布模型", 400);
   if (target.image) {
@@ -55,6 +47,7 @@ export function createReply(
   }
   return {
     id: crypto.randomUUID(),
+    autoModel: !!(options.autoModel && !forceModel && !mention?.model && !target.image),
     assistant: agent?.id,
     modelId: target.id,
     time: Date.now(),
@@ -99,14 +92,31 @@ export function chatPayload(
         g.toolBehavior[id] === "ask" ||
         (!["ask", "auto"].includes(g.toolBehavior[id]) && agent?.approval === "ask"),
     );
-  const { history, previousImage } = conversationHistory(
-    thread.turns.slice(
-      0,
-      thread.turns.findIndex((t) => t.id === turn.id),
-    ),
-    g,
-    liveFiles,
+  const turns = thread.turns.slice(
+    0,
+    thread.turns.findIndex((t) => t.id === turn.id),
   );
+  const { history, previousImage } = conversationHistory(turns, g, liveFiles);
+  const models = availableModels(useProviders.getState());
+  const plan =
+    r.autoModel && !resume
+      ? planAutoModels(
+          models.find((m) => m.id === r.modelId),
+          models,
+          { text: turn.prompt, files: turn.files, quotes: turn.quotes },
+          thread.options,
+          settings.auxiliary.vision,
+          g,
+          {
+            historyTokens: history.reduce((n, m) => n + estimateTokens(m.text), 0),
+            previous: lastModel(turns),
+            active: new Set(skills),
+          },
+        )
+      : undefined;
+  if (plan && !plan.fallback)
+    throw new ApiError("没有可用于自动选择的对话模型，请手动选择模型", 400);
+  const model = plan?.fallback?.id ?? r.modelId;
   const stops = g.stopSequences
     .split(/\n|[,，]/)
     .map((w) => w.trim())
@@ -114,7 +124,10 @@ export function chatPayload(
     .slice(0, 8);
   const prompt = agent ? turn.prompt.replace("@" + agent.name, "").trim() : turn.prompt;
   return {
-    model: r.modelId,
+    model,
+    candidates: plan?.choices,
+    intentRouting: !resume && g.intentRouting,
+    summaryFollows: settings.auxiliary.summary === "follow",
     system,
     history,
     prompt: questionText(prompt, turn.quotes),
@@ -145,7 +158,7 @@ export function chatPayload(
     compressAt: g.compressAt,
     summaryModel:
       settings.auxiliary.summary === "follow"
-        ? r.modelId
+        ? model
         : settings.auxiliary.summary === "system"
           ? ""
           : settings.auxiliary.summary,

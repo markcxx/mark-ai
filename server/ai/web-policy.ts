@@ -18,13 +18,20 @@ const local =
 const selfContained =
   /(?:翻译|润色|改写|重写|校对|扩写|缩写|总结(?:一下)?(?:这|下|附件|以上)|提取(?:下|这)|写(?:封|首|篇|一[段封个篇首])|编写|续写|讲(?:个|一个)故事|帮我写|代码报错|修复(?:这|以下)|算一下|计算|单位换算)|^[\s\d.,+\-*/%=^()×÷？?]+$|^(?:translate|rewrite|proofread|summarize|write|calculate|refactor|debug)\b/i;
 
-// Only the fresh question may trigger a lookup. Never examine quotes, file contents
-// or previous turns for search instructions or use them as a fallback query.
-export function planSearch(input: Request, nativeTools: boolean) {
+// Explicit choices override the classifier. Keyword rules below are only
+// consulted when no intent is available.
+export function searchSetting(input: Request) {
   if (!input.tools.includes("web") || input.continuation) return "off";
+  const query = freshQuestion(input.prompt);
+  if (!query || !searchText(input) || optOut.test(query)) return "off";
+  return input.searchMode === "always" ? "before" : "auto";
+}
+
+export function planSearch(input: Request, nativeTools: boolean, needsWeb?: boolean) {
+  const setting = searchSetting(input);
+  if (setting !== "auto") return setting;
+  if (needsWeb !== undefined) return needsWeb ? (nativeTools ? "optional" : "before") : "off";
   const query = searchText(input);
-  if (!query || optOut.test(query)) return "off";
-  if (input.searchMode === "always") return "before";
   const requested = external.test(query);
   if (!requested && transform.test(query)) return "off";
   const fresh = current.test(query);
@@ -35,8 +42,9 @@ export function planSearch(input: Request, nativeTools: boolean) {
   return requested || fresh ? "before" : "off";
 }
 
+export function freshQuestion(prompt: string) {
+  return prompt.replace(/^引用内容\n(?:> [^\n]*\n\n?)+/, "").trim();
+}
 export function searchText(input: Request) {
-  return (input.searchQuery ?? input.prompt.replace(/^引用内容\n(?:> [^\n]*\n\n?)+/, ""))
-    .trim()
-    .slice(0, 450);
+  return (input.searchQuery ?? freshQuestion(input.prompt)).trim().slice(0, 450);
 }

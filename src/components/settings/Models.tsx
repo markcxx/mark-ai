@@ -344,6 +344,12 @@ export function ModelSettings() {
           </Section>
 
           <Section title="智能路由策略" icon={Route} tone="violet">
+            <SwitchRow
+              title="轻量模型判断意图"
+              help="在发送时为 Auto 选模和自动搜索判断一次。轻量模型会收到本轮提问片段，短问题还会附上上一问片段。不含附件正文、引用和助手回复。关闭后使用本地规则。"
+              value={gen.intentRouting}
+              change={(intentRouting) => setGeneration({ intentRouting })}
+            />
             <Row
               title="Auto 模型路由偏好"
               help="均衡模式按任务选择模型，简短问答用轻量型号，编程优先代码能力，复杂推理用旗舰型号。也可以优先速度或质量。"

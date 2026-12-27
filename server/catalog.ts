@@ -8,6 +8,7 @@ import { config, revision } from "./db";
 import { ensure } from "./errors";
 
 export type Facilities = {
+  router?: string;
   analysis?: string;
   translation: string;
   title: string;
@@ -28,10 +29,23 @@ export const defaults: Facilities = {
   search: { tavily: "", firecrawl: "" },
 };
 export const facilities = () => config("facilities", defaults);
+// Explicitly prefer measured low-latency text models. Never substitute a
+// random flagship when an operator disables the classifier or its channel.
+export function defaultRouter() {
+  const models = directory().pools;
+  return [
+    "deepseek/deepseek-v4.1-flash",
+    "qwen/qwen-3.8-flash",
+    "doubao/doubao-2.1-lite",
+    "deepseek/deepseek-v4-flash",
+  ].find((id) => models.has(id));
+}
 export function publicFacilities(admin: boolean) {
   const { speech, search, analysis, translation, title } = facilities();
   return {
     revision: revision("facilities"),
+    router: admin ? (facilities().router ?? "") : undefined,
+    routerDefault: admin ? directory().pools.get(defaultRouter() ?? "")?.model.name : undefined,
     analysis: admin && !!analysis,
     keyCounts: admin
       ? {

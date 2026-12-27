@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import type { Model } from "@/data/catalog";
 import { generationDefaults } from "@/stores/generation";
-import { chooseAutoModel } from "./autoRoute";
+import { planAutoModels } from "./autoRoute";
 import type { ChatOptions, Draft, ToolId } from "./types";
 
 function model(name: string, context = 128, features = ["工具", "推理"]): Model {
@@ -37,38 +37,38 @@ const options: ChatOptions = {
   web: true,
   tools: [],
 };
-function pick(
-  text: string,
-  apply: Partial<ChatOptions> = {},
+function plan(
   settings: Partial<typeof generationDefaults> = {},
-  previous?: string,
+  thinking: ChatOptions["thinking"] = "auto",
   historyTokens = 0,
 ) {
-  return chooseAutoModel(
+  return planAutoModels(
     astra,
     models,
-    { text, files: [] },
-    { ...options, ...apply },
+    { text: "短句", files: [] },
+    { ...options, thinking },
     "system",
     { ...generationDefaults, ...settings },
-    { historyTokens, previous, active: new Set(["web"]) },
+    { previous: sonnet.id, historyTokens, active: new Set(["web"]) },
   );
 }
-it("均衡根据提问类型与工具能力选模，保留追问上下文", () => {
-  expect(pick("MarkAI 是什么平台")).toBe(flash);
-  expect(pick("请帮我准备一份下季度新产品推广计划，目标受众为大学生。")).toBe(sol);
-  expect(pick("帮我重构 React 组件")).toBe(sonnet);
-  expect(pick("设计一个分布式订单系统")).toBe(astra);
-  expect(pick("继续", {}, {}, sonnet.id)).toBe(sonnet);
-  expect(pick("继续", {}, {}, "unavailable")).toBe(flash);
+it("均衡模式只为意图类别提供已启用的候选型号，保留追问模型", () => {
+  expect(plan().choices).toEqual({
+    simple: flash.id,
+    general: sol.id,
+    code: sonnet.id,
+    deep: astra.id,
+    follow: sonnet.id,
+  });
+  expect(plan().fallback).toBe(flash);
 });
-it("显式偏好、深度思考和长对话优先匹配", () => {
-  expect(pick("简单问答", {}, { autoRouteMode: "quality" })).toBe(astra);
-  expect(pick("普通对话", { thinking: "deep" })).toBe(astra);
-  expect(pick("证明这个结论", { thinking: "quick" })).toBe(flash);
-  expect(pick("证明这个结论", {}, { autoRouteMode: "speed" })).toBe(flash);
-  expect(pick("证明这个结论", {}, {}, astra.id, 126000)).toBe(sol);
-  expect(pick("证明这个结论", {}, { autoLongCtxRoute: false }, astra.id, 126000)).toBe(astra);
+it("显式偏好和长对话优先于分类结果，单一候选不发起选模", () => {
+  expect(plan({ autoRouteMode: "quality" })).toMatchObject({ fallback: astra, choices: undefined });
+  expect(plan({}, "deep").fallback).toBe(astra);
+  expect(plan({}, "quick").fallback).toBe(flash);
+  expect(plan({ autoRouteMode: "speed" }).fallback).toBe(flash);
+  expect(plan({}, "auto", 126000).fallback).toBe(sol);
+  expect(plan({ autoLongCtxRoute: false }, "auto", 126000).choices?.deep).toBe(astra.id);
 });
 it("图片使用支持视觉的绑定，不能自动选中绘图专用型号", () => {
   const custom = model("Vision", 64, ["工具", "视觉"]);
@@ -80,7 +80,7 @@ it("图片使用支持视觉的绑定，不能自动选中绘图专用型号", (
   };
   const context = { active: new Set<ToolId>(), historyTokens: 0 };
   expect(
-    chooseAutoModel(
+    planAutoModels(
       astra,
       [...models, custom],
       draft,
@@ -88,10 +88,10 @@ it("图片使用支持视觉的绑定，不能自动选中绘图专用型号", (
       custom.id,
       generationDefaults,
       context,
-    ),
+    ).fallback,
   ).toBe(custom);
   expect(
-    chooseAutoModel(
+    planAutoModels(
       astra,
       [...models, { ...custom, image: true }],
       draft,
@@ -99,6 +99,6 @@ it("图片使用支持视觉的绑定，不能自动选中绘图专用型号", (
       custom.id,
       generationDefaults,
       context,
-    ),
+    ).fallback,
   ).toBe(sol);
 });

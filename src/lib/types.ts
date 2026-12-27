@@ -106,6 +106,8 @@ export type Block =
   | { kind: "calculation"; expression: string; result: string };
 
 export interface Reply {
+  autoModel?: boolean;
+  routing?: import("../../shared/intent").RoutingDecision;
   assistant?: string;
   id: string;
   modelId: string;

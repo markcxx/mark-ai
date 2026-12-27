@@ -504,6 +504,9 @@ function play(thread: Thread, turn: Turn, reply: Reply, continuing = false, roll
     )
       accumulated.firstTokenMs = Date.now() - requestAt;
     switch (event.type) {
+      case "route":
+        accumulated = { ...accumulated, modelId: event.decision.model, routing: event.decision };
+        break;
       case "reasoning":
         accumulated = appendThought(accumulated, event.text);
         progress = { ...progress, stage: "thinking", units: progress.units + event.text.length };
@@ -662,13 +665,7 @@ export function send(draft = currentDraft(get()), options = currentOptions(get()
   };
   let reply: Reply;
   try {
-    reply = createReply(
-      { ...draft, text: prompt },
-      options,
-      state.assistant,
-      undefined,
-      thread.turns,
-    );
+    reply = createReply({ ...draft, text: prompt }, options, state.assistant);
   } catch (e) {
     warn(e);
     return;
@@ -774,7 +771,6 @@ export function regenerate(turnId: string, modelId?: string, edit?: string) {
       thread.options,
       get().assistant,
       modelId,
-      thread.turns.slice(0, thread.turns.indexOf(turn)),
     );
   } catch (e) {
     warn(e);

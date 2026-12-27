@@ -1,3 +1,4 @@
+import { tasks } from "../../shared/intent";
 import { z } from "zod";
 export const skills = z.enum([
   "web",
@@ -12,6 +13,9 @@ export const skills = z.enum([
 ]);
 export const inputSchema = z.object({
   model: z.string().min(1).max(640),
+  candidates: z.record(z.enum(tasks), z.string().min(1).max(640)).optional(),
+  intentRouting: z.boolean().default(true),
+  summaryFollows: z.boolean().optional(),
   searchMode: z.enum(["auto", "always"]).optional(),
   searchQuery: z.string().max(500).optional(),
   prompt: z.string().max(500000),

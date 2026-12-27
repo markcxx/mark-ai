@@ -467,6 +467,62 @@ describe("草稿按对话保存", () => {
   });
 });
 
+it("后台切换意图判断服务后立即生效，不向用户暴露后台绑定", async () => {
+  const { facilities, publicFacilities } = await import("./catalog");
+  const { saveConfig } = await import("./db");
+  const initial = facilities();
+  const save = (router?: string) =>
+    app.inject({
+      url: "/api/admin/services",
+      method: "PUT",
+      headers,
+      payload: {
+        revision: publicFacilities(true).revision,
+        router,
+        title: "",
+        translation: "",
+        speech: {
+          provider: "openai",
+          model: "tts",
+          voice: "alloy",
+          language: "Auto",
+          endpoint: "https://speech.example.org/v1/audio/speech",
+        },
+        search: {},
+      },
+    });
+  const first = "openai/测试模型";
+  const input = {
+    prompt: "诊断卡顿",
+    model: first,
+    candidates: {
+      simple: first,
+      general: first,
+      deep: first,
+      follow: first,
+      code: "openai/备用模型",
+    },
+  };
+  try {
+    expect((await save("local/missing")).statusCode).toBe(400);
+    expect((await save(fixtureRoute)).json().facilities.router).toBe(fixtureRoute);
+    expect((await save()).json().facilities.router).toBe(fixtureRoute);
+    expect(publicFacilities(false).router).toBeUndefined();
+    expect((await run(input)).find((e) => e.type === "route")?.decision).toMatchObject({
+      source: "intent",
+      model: "openai/备用模型",
+      task: "code",
+    });
+    expect((await save("off")).statusCode).toBe(200);
+    expect((await run(input)).find((e) => e.type === "route")?.decision).toMatchObject({
+      source: "fixed",
+      model: first,
+    });
+  } finally {
+    await saveConfig("facilities", initial);
+  }
+});
+
 it("系统服务密钥池只向管理端返回数量，旧版逗号配置可逐个保留，换地址不可复用", async () => {
   const { facilities, publicFacilities } = await import("./catalog");
   const { saveConfig } = await import("./db");

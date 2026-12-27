@@ -4,6 +4,7 @@ import { streamingText } from "@/lib/answerText";
 import { memo, useState } from "react";
 import {
   ArrowRightLeft,
+  Sparkles,
   ListEnd,
   Check,
   ChevronDown,
@@ -30,6 +31,7 @@ import { IconButton } from "@/components/ui/Controls";
 import { getModel, getTool } from "@/data/catalog";
 import { timeLabel } from "@/lib/actions";
 import type { Block, Reply, Turn } from "@/lib/types";
+import { RouteInfo } from "./RouteInfo";
 import { Trace } from "./Trace";
 import { RichText } from "./RichText";
 import { Calculation, Chart } from "./Artifacts";
@@ -158,6 +160,13 @@ function Response({ turn }: { turn: Turn }) {
     (s) => s.threads.find((t) => t.id === s.activeId)?.turns.at(-1)?.id === turn.id,
   );
   const anyRun = useChat((s) => !!s.run);
+  const selecting =
+    run &&
+    reply.autoModel &&
+    !reply.routing &&
+    !reply.blocks.length &&
+    !reply.steps.length &&
+    !reply.thoughts?.length;
   const blocks = reply.blocks;
   const writing = run?.stage === "writing";
   const current = run && reply.steps[run.doneSteps];
@@ -167,15 +176,24 @@ function Response({ turn }: { turn: Turn }) {
       <div className="assistant-mark">
         {agent ? (
           <Portrait icon={agent.icon} size={27} />
+        ) : selecting ? (
+          <Sparkles size={22} className="muted" />
         ) : (
           <ModelIcon id={reply.modelId} size={25} />
         )}
       </div>
       <div className="response-inner">
         <div className="assistant-heading">
-          <span className="model-name">{agent?.name || getModel(reply.modelId).name}</span>
+          <span className="model-name truncate">
+            {agent?.name || (selecting ? "Auto" : getModel(reply.modelId).name)}
+          </span>
           {reply.edited && <span className="caption">已编辑</span>}
-          {agent && <span className="caption latin truncate">{getModel(reply.modelId).name}</span>}
+          {selecting ? (
+            <span className="caption shimmer">正在选择模型</span>
+          ) : (
+            agent && <span className="caption latin truncate">{getModel(reply.modelId).name}</span>
+          )}
+          <RouteInfo reply={reply} />
           {showTime && (
             <time dateTime={new Date(reply.time).toISOString()}>{timeLabel(reply.time)}</time>
           )}

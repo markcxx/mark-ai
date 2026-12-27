@@ -6,6 +6,8 @@ import type { Announcement } from "@/stores/inbox";
 import type { Actor } from "../../shared/account";
 export type { Actor };
 export type Facilities = {
+  router?: string;
+  routerDefault?: string;
   revision: number;
   analysis?: boolean;
   keyCounts?: Record<"tavily" | "firecrawl" | "speech" | "analysis", number>;

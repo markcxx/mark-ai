@@ -1,3 +1,4 @@
+import type { Task, Choices } from "../../shared/intent";
 import type { Model } from "@/data/catalog";
 import type { Generation } from "@/stores/generation";
 import type { ChatOptions, Draft, ToolId, Turn } from "./types";
@@ -11,15 +12,6 @@ const chatCandidate = (model: Model) =>
   !model.image &&
   !isCompactionModel(model) &&
   !/\bcompact(?:ion)?\b|auto[- ]review/i.test(model.name + " " + model.id.split("/").at(-1));
-const codeTask =
-  /代码|编程|编写.{0,12}(?:函数|脚本|程序)|重构|调试|报错|算法|接口|正则|堆栈|```|\b(?:python|sql|javascript|typescript|rust|react|debug|refactor|code|function|java|css|html|golang|api)\b/i;
-const hardTask =
-  /架构设计|系统设计|设计.{0,20}(?:架构|分布式|系统)|分布式|多步|深入分析|深度分析|严谨|推导|证明|推理题|复杂度分析|全面评估|综合分析|权衡|排查.{0,10}(?:并发|性能)|\b(?:prove|derive|architecture|trade-?offs?|in.depth|distributed)\b/i;
-const shortTask =
-  /翻译|润色|改写|改错|取名|纠错|提取|一句话|简短|问好|\b(?:translate|rewrite|proofread|summarize)\b/i;
-const followup =
-  /^(?:继续|接着|然后呢|再来|展开|详细说|补充|换个说法|go on|continue|tell me more)/i;
-
 export function lastModel(turns?: Turn[]) {
   const last = turns?.at(-1);
   return last?.replies[last.current]?.modelId;
@@ -31,8 +23,9 @@ type Routing = Pick<
 >;
 type Context = { historyTokens: number; previous?: string; active: Set<ToolId> };
 
-// Estimate locally so routing never sends a copy of the conversation to a classifier.
-export function chooseAutoModel(
+// Construct a closed set of model IDs from the user's visible catalog. Task
+// classification happens once on send, never while the user is still typing.
+export function planAutoModels(
   preferred: Model | undefined,
   models: Model[],
   draft: Draft,
@@ -41,12 +34,16 @@ export function chooseAutoModel(
   settings: Routing,
   { historyTokens, previous, active }: Context,
 ) {
+  const fixed = (fallback: Model | undefined) => ({
+    fallback,
+    choices: undefined as Choices | undefined,
+  });
   const images = draft.files.some((f) => f.kind === "image");
   const chat = models.filter(chatCandidate);
   const fallback = chat.find((m) => m.id === preferred?.id) ?? chat[0];
-  if (images && !settings.autoVisionRoute) return fallback;
+  if (images && !settings.autoVisionRoute) return fixed(fallback);
   let candidates = chat.filter((m) => !images || m.features.includes("视觉"));
-  if (!candidates.length) return fallback;
+  if (!candidates.length) return fixed(fallback);
   const tools =
     (active.has("web") && options.searchMode !== "always") ||
     [...active].some((t) => ["calculator", "chart", "canvas"].includes(t));
@@ -55,7 +52,7 @@ export function chooseAutoModel(
     if (capable.length) candidates = capable;
   }
   const forced = images && candidates.find((m) => m.id === vision);
-  if (forced) return forced;
+  if (forced) return fixed(forced);
 
   const text = draft.text.trim();
   const size =
@@ -70,43 +67,53 @@ export function chooseAutoModel(
   if (settings.autoLongCtxRoute) {
     const budget = historyTokens + size + settings.maxOutput + 1024;
     const fits = candidates.filter((m) => m.context * 1000 >= budget);
-    if (!fits.length) return candidates.reduce((a, b) => (a.context >= b.context ? a : b));
+    if (!fits.length) return fixed(candidates.reduce((a, b) => (a.context >= b.context ? a : b)));
     candidates = fits;
   }
   const mode = settings.autoRouteMode;
-  const coding =
-    active.has("canvas") || codeTask.test(text) || draft.files.some((f) => f.kind === "code");
-  const deep =
-    options.thinking === "deep" ||
-    (options.thinking !== "quick" &&
-      (mode === "quality" || (mode === "balanced" && (hardTask.test(text) || size > 6000))));
-  const quick =
-    !deep &&
-    (mode === "speed" ||
-      options.thinking === "quick" ||
-      (!images &&
-        !coding &&
-        !draft.files.length &&
-        (size < 24 || (size < 600 && shortTask.test(text)))));
-  const keepLast =
-    mode === "balanced" &&
-    options.thinking === "auto" &&
-    size < 40 &&
-    followup.test(text) &&
-    !coding &&
-    !hardTask.test(text);
-
-  // Prefer the right class before breaking ties by the configured default and catalog order.
-  function rank(model: Model) {
+  const hasCode = active.has("canvas") || draft.files.some((f) => f.kind === "code");
+  const ranked = candidates.map((model) => {
     const name = model.name + " " + model.id.split("/").at(-1);
     const tier = light.test(name) ? "light" : flagship.test(name) ? "strong" : "standard";
+    return { model, tier, code: codeModel.test(name) };
+  });
+  function pick(task: Task) {
+    const coding = task === "code" || hasCode;
+    const deep =
+      options.thinking === "deep" ||
+      (options.thinking !== "quick" &&
+        (mode === "quality" || (mode === "balanced" && task === "deep")));
+    const quick =
+      mode === "speed" || options.thinking === "quick" || (task === "simple" && !images && !coding);
     const preferredTier = deep ? "strong" : quick ? "light" : "standard";
-    let score = tier === preferredTier ? 8 : tier === "standard" ? 4 : 0;
-    if (deep && model.features.includes("推理")) score += 6;
-    if (coding && codeModel.test(name)) score += 5;
-    if (keepLast && model.id === previous) score += 20;
-    if (model.id === preferred?.id) score += 1;
-    return score;
+    const keepLast = task === "follow" && mode === "balanced" && options.thinking === "auto";
+    function rank({ model, tier, code }: (typeof ranked)[number]) {
+      let score = tier === preferredTier ? 8 : tier === "standard" ? 4 : 0;
+      if (deep && model.features.includes("推理")) score += 6;
+      if (coding && code) score += 5;
+      if (keepLast && model.id === previous) score += 20;
+      if (model.id === preferred?.id) score += 1;
+      return score;
+    }
+    return ranked.reduce((a, b) => (rank(b) > rank(a) ? b : a)).model;
   }
-  return candidates.reduce((best, model) => (rank(model) > rank(best) ? model : best));
+  const simple = pick("simple"),
+    general = pick("general"),
+    code = pick("code"),
+    deep = pick("deep");
+  const backup = hasCode
+    ? code
+    : size > 6000
+      ? deep
+      : size < 24 && !draft.files.length
+        ? simple
+        : general;
+  const choices: Choices = {
+    simple: simple.id,
+    general: general.id,
+    code: code.id,
+    deep: deep.id,
+    follow: pick("follow").id,
+  };
+  return new Set(Object.values(choices)).size === 1 ? fixed(backup) : { fallback: backup, choices };
 }

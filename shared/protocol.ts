@@ -1,5 +1,6 @@
 import type { Block, Source, Step } from "../src/lib/types";
 export type ChatEvent =
+  | { type: "route"; decision: import("./intent").RoutingDecision }
   | { type: "content" | "reasoning"; text: string }
   | { type: "step"; step: Step; done: boolean }
   | { type: "sources"; sources: Source[] }
