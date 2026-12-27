@@ -1,5 +1,24 @@
 import { ask, click, expect, test, button } from "./helpers";
 
+test("Auto 开启深度思考且关闭搜索时，问候仍经过分类并由轻量模型回答", async ({ page: p }) => {
+  await p.goto("/");
+  await click(p, /^思考模式/);
+  await click(p, /^深度思考/);
+  const sent = p.waitForRequest((r) => r.url().endsWith("/api/chat"));
+  await ask(p, "你好你是谁");
+  const body = (await sent).postDataJSON();
+  expect(body.tools).not.toContain("web");
+  expect(body.sampling.thinking).toBe("deep");
+  expect(body.candidates.simple).toBe("deepseek/deepseek-v4.1-flash");
+  expect(body.candidates.general).not.toBe(body.candidates.simple);
+  expect(body.model).toBe(body.candidates.simple);
+  await expect(p.locator(".assistant-heading").last()).toContainText("DeepSeek V4.1 Flash");
+  await click(p, "查看本轮判断");
+  const detail = p.locator(".routing-info");
+  await expect(detail).toContainText("日常问答");
+  await expect(detail).toContainText("已关闭");
+});
+
 test("Auto 按分类改用实际回答模型，搜索随意图关闭，刷新和追问保留选择", async ({ page: p }) => {
   await p.goto("/");
   await click(p, "联网搜索");

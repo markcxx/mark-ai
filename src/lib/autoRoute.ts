@@ -79,17 +79,17 @@ export function planAutoModels(
   });
   function pick(task: Task) {
     const coding = task === "code" || hasCode;
-    const deep =
-      options.thinking === "deep" ||
-      (options.thinking !== "quick" &&
-        (mode === "quality" || (mode === "balanced" && task === "deep")));
-    const quick =
-      mode === "speed" || options.thinking === "quick" || (task === "simple" && !images && !coding);
-    const preferredTier = deep ? "strong" : quick ? "light" : "standard";
-    const keepLast = task === "follow" && mode === "balanced" && options.thinking === "auto";
+    // Thinking controls inference on the selected model. It must not collapse
+    // every task into the same flagship candidate and bypass classification.
+    const fast = mode === "speed" || options.thinking === "quick";
+    const simple = task === "simple" && !images && !coding;
+    const complex = task === "deep" || (mode === "quality" && task === "general");
+    const preferredTier = fast || simple ? "light" : complex ? "strong" : "standard";
+    const preferReasoning = options.thinking === "deep" || preferredTier === "strong";
+    const keepLast = task === "follow" && mode === "balanced" && !fast;
     function rank({ model, tier, code }: (typeof ranked)[number]) {
       let score = tier === preferredTier ? 8 : tier === "standard" ? 4 : 0;
-      if (deep && model.features.includes("推理")) score += 6;
+      if (preferReasoning && model.features.includes("推理")) score += 2;
       if (coding && code) score += 5;
       if (keepLast && model.id === previous) score += 20;
       if (model.id === preferred?.id) score += 1;

@@ -41,15 +41,16 @@ function plan(
   settings: Partial<typeof generationDefaults> = {},
   thinking: ChatOptions["thinking"] = "auto",
   historyTokens = 0,
+  web = true,
 ) {
   return planAutoModels(
     astra,
     models,
-    { text: "短句", files: [] },
-    { ...options, thinking },
+    { text: "你好你是谁", files: [] },
+    { ...options, thinking, web },
     "system",
     { ...generationDefaults, ...settings },
-    { previous: sonnet.id, historyTokens, active: new Set(["web"]) },
+    { previous: sonnet.id, historyTokens, active: new Set(web ? ["web"] : []) },
   );
 }
 it("均衡模式只为意图类别提供已启用的候选型号，保留追问模型", () => {
@@ -62,9 +63,22 @@ it("均衡模式只为意图类别提供已启用的候选型号，保留追问�
   });
   expect(plan().fallback).toBe(flash);
 });
+it.each(["balanced", "quality", "speed"] as const)(
+  "%s 模式的深度思考保留轻量问答和超时备选，开关联网都不强制升档",
+  (autoRouteMode) => {
+    for (const web of [false, true]) {
+      const { choices, fallback } = plan({ autoRouteMode }, "deep", 0, web);
+      expect(fallback).toBe(flash);
+      expect(choices?.simple ?? fallback?.id).toBe(flash.id);
+    }
+  },
+);
+it("深度思考按任务选档，只有复杂推理需要旗舰，追问沿用上轮模型", () => {
+  expect(plan({}, "deep").choices).toEqual(plan().choices);
+  expect(plan({ autoRouteMode: "quality" }).choices?.simple).toBe(flash.id);
+  expect(plan({ autoRouteMode: "quality" }).choices?.deep).toBe(astra.id);
+});
 it("显式偏好和长对话优先于分类结果，单一候选不发起选模", () => {
-  expect(plan({ autoRouteMode: "quality" })).toMatchObject({ fallback: astra, choices: undefined });
-  expect(plan({}, "deep").fallback).toBe(astra);
   expect(plan({}, "quick").fallback).toBe(flash);
   expect(plan({ autoRouteMode: "speed" }).fallback).toBe(flash);
   expect(plan({}, "auto", 126000).fallback).toBe(sol);
